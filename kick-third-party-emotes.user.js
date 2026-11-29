@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.21.3
+// @version      2.21.4
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -27,7 +27,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.21.3';
+  const VERSION = '2.21.4';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -2159,6 +2159,17 @@
 
   const _style = document.createElement('style');
   _style.textContent = `
+    /* Words stay whole. Kick's panels (chat settings, the emote picker, the
+       chat) set word-break: break-all, which UI mounted inside them inherits,
+       so a label that runs out of room split mid-word ("Načíst d / alší").
+       Reset it on everything this script paints; a word too long for its box
+       on its own still wraps (overflow-wrap) instead of spilling out. :where()
+       keeps it at zero specificity, so a rule below that wraps on purpose
+       wins, and unlayered it still beats Kick's layered utilities. */
+    :where(#kte-ac, #kte-ac *, #kte-menu, #kte-menu *, #kte-panel, #kte-panel *, .kte-panel-backdrop, .kte-panel-backdrop *, #kte-picker-content, #kte-picker-content *, #kte-picker-tab, #kte-picker-tab *, #kte-tip, #kte-tip *, #kte-chat-settings-row, #kte-chat-settings-row *, .kte-picker-footer, .kte-picker-footer *) {
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
     /* Emote base wrapper */
     .kte-wrap {
       display: inline-block;
@@ -2610,11 +2621,16 @@
     }
     .kte-picker-actions {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
     }
     .kte-picker-more {
       width: fit-content;
+      /* One line, never squeezed: in a narrow picker the button moves to
+         the next row instead of folding its label. */
+      flex: none;
+      white-space: nowrap;
       border: 1px solid rgba(34,197,94,.5);
       border-radius: 8px;
       background: rgba(34,197,94,.14);
@@ -2659,6 +2675,10 @@
        buttons' height — keep the two in step. */
     .kte-picker-less {
       width: fit-content;
+      /* One line, never squeezed: in a narrow picker the button moves to
+         the next row instead of folding its label. */
+      flex: none;
+      white-space: nowrap;
       border: 1px solid rgba(255,255,255,.09);
       border-radius: 8px;
       background: rgba(255,255,255,.05);

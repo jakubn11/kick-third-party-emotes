@@ -4,9 +4,9 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
-**2.21.3** — Tab stays inside the settings panel
+**2.21.4** — Button labels no longer split mid-word
 
-- **Keyboard focus** — Tab on the settings panel's last control wraps back to the first, Shift+Tab on the first wraps to the last, and Tab from elsewhere moves into the panel, so focus no longer wanders off to the page behind it.
+- **Words stay whole** — Load more, Show less and the rest of the script's labels used to pick up Kick's break-anywhere wrapping and split mid-word ("Načíst d / alší") when short of room. They now wrap only between words, and a button that doesn't fit moves to the next row.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes/blob/main/CHANGELOG.md)
 

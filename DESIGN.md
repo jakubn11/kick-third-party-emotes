@@ -80,6 +80,8 @@ Always the family stack: `system-ui, -apple-system, "Segoe UI", sans-serif`. Nev
 
 Numbers that line up (times, counts) use `font-variant-numeric: tabular-nums`.
 
+**Words stay whole.** Kick's panels (chat settings, the emote picker, the chat) set `word-break: break-all`, and UI mounted inside them inherits it, so a label short of room splits mid-word. Every script resets it on everything it paints: `:where(root, root *) { word-break: normal; overflow-wrap: break-word; }` near the top of its stylesheet, one entry per root it mounts (inline styles get `wordBreak` / `overflowWrap`). `:where()` keeps the reset at zero specificity so a rule that wraps on purpose still wins. Button labels that must stay on one line add `white-space: nowrap` and `flex: none`, and their row wraps instead.
+
 ## Shape and depth
 
 **Radii.** `8px` for controls, buttons, toasts and small popups; `11px` for groups; `14px` for cards and large panels; `9px` for a card's header mark; `999px` for pills, switches and scrollbar thumbs; `50%` for dots and switch thumbs. A box inset in another keeps its corners concentric: outer radius = inner radius + inset (a `6px` inset around `8px` chips gives `14px`). The one reason to depart is mirroring Kick where the element sits inside Kick's own component (the emote picker's `4px` cells, kick-vod-resume's `4px` card badge).

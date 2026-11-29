@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.21.4] - 2026-11-29
+
+### Fixed
+- **Words no longer split mid-word.** The emote picker tab (Load more, Show less, section headers), autocomplete, tooltip, settings panel and chat-settings row inherited Kick's `word-break: break-all` from the panels they sit in, so a label short of room broke inside a word (Czech "Načíst d / alší"). They now wrap only between words. A label that runs short of room now moves to the next row whole.
+
 ## [2.21.3] - 2026-11-28
 
 ### Fixed
