@@ -36,7 +36,7 @@ The userscript header controls permissions and host access. Keep it valid across
 - Keep `@grant GM_xmlhttpRequest` if fetching third-party APIs cross-origin.
 - `@grant GM_registerMenuCommand` only adds **Emote settings** (`uiText().menuSettings`, in Kick's language at page load since 2.20.0) to the manager's menu. Keep the call behind its `typeof` check: Safari's Userscripts and Greasemonkey 4 don't define it, and the row in Kick's chat settings menu is the entry point there.
 - `@updateURL` / `@downloadURL` point at the latest GitHub release's attached script, `https://github.com/jakubn11/kick-third-party-emotes/releases/latest/download/kick-third-party-emotes.user.js`. Pushing to `main` reaches no one; publishing a release ships it. **Every release must attach the script as exactly `kick-third-party-emotes.user.js`** — a release without it breaks auto-update until the next one. If the repo moves, update both URLs.
-- Bump `@version` when changing user-facing behavior or provider logic.
+- Bump `@version` on every change — see **Before Every Commit** for which part.
 
 Do not add `Co-Authored-By:` trailers to git commits.
 
