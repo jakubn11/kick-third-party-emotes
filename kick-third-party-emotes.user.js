@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.21.7
+// @version      2.21.8
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -25,7 +25,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.21.7';
+  const VERSION = '2.21.8';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -3256,13 +3256,25 @@
   }
 
   function fetchJSON(url) {
-    return new Promise((resolve, reject) => {
+    return new Promise((settleOk, settleError) => {
       const request = gmRequest();
       if (!request) {
-        reject(new Error('the userscript manager provides neither GM_xmlhttpRequest nor GM.xmlHttpRequest'));
+        settleError(new Error('the userscript manager provides neither GM_xmlhttpRequest nor GM.xmlHttpRequest'));
         return;
       }
-      const pending = request({
+      // The script's own deadline, on top of the manager's `timeout`. With
+      // `anonymous: true` Tampermonkey makes the request with fetch(), where
+      // `timeout` is not applied, so a hung provider left the picker on
+      // "Loading…" for good. A little later than `timeout`, so a manager that
+      // does apply it still reports its own timeout first.
+      let pending = null;
+      const deadline = setTimeout(() => {
+        try { pending?.abort?.(); } catch (_) { /* the manager's abort is best effort */ }
+        settleError(new Error('timeout'));
+      }, FETCH_TIMEOUT + 1000);
+      const resolve = value => { clearTimeout(deadline); settleOk(value); };
+      const reject = err => { clearTimeout(deadline); settleError(err); };
+      pending = request({
         method: 'GET',
         url,
         headers: { Accept: 'application/json' },

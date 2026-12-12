@@ -5,6 +5,11 @@ var logs = [];
 var log = (...a) => logs.push(a.join(' '));
 
 // ─── fetchJSON ────────────────────────────────────────────────────────────
+// fetchJSON's own deadline needs timers; these are replaced again below.
+var fetchTimers = new Map();
+var nextFetchTimer = 1;
+setTimeout = (fn, delay) => { var id = nextFetchTimer++; fetchTimers.set(id, { fn, delay }); return id; };
+clearTimeout = id => { fetchTimers.delete(id); };
 var nextGM;
 var GM_xmlhttpRequest = o => nextGM(o);
 load(['httpError', 'gmRequest', 'fetchJSON']);
@@ -60,6 +65,30 @@ check('its failures keep their status', via[2] === 'HTTP 503/503');
 check('neither: a rejected Error that names both, not a ReferenceError',
   /GM_xmlhttpRequest/.test(via[3]) && /GM\.xmlHttpRequest/.test(via[3]) && via[4] === via[3]);
 GM_xmlhttpRequest = legacy;
+check('a settled request leaves no deadline behind', fetchTimers.size === 0);
+
+// A request the manager never settles — Tampermonkey ignores `timeout` for an
+// anonymous request — is ended by the script's own deadline, and aborted.
+var aborted = 0;
+nextGM = () => ({ abort() { aborted++; } });
+var hung = null;
+fetchJSON('https://7tv.io/v3/x').catch(err => { hung = err.message; });
+drainMicrotasks();
+check('a hung request is pending until the deadline', hung === null && fetchTimers.size === 1);
+var deadline = [...fetchTimers.values()][0];
+check('…which comes after the manager\'s own timeout', deadline.delay > FETCH_TIMEOUT);
+fetchTimers.clear();
+deadline.fn();
+drainMicrotasks();
+check('…then it rejects with a timeout and aborts the request', hung === 'timeout' && aborted === 1);
+// A manager whose request object has no abort still gets the rejection.
+nextGM = () => undefined;
+hung = null;
+fetchJSON('x').catch(err => { hung = err.message; });
+[...fetchTimers.values()][0].fn();
+fetchTimers.clear();
+drainMicrotasks();
+check('…also when the manager gives nothing to abort', hung === 'timeout');
 
 // ─── init() retries ───────────────────────────────────────────────────────
 var timers = [];

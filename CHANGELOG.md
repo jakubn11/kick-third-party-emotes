@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.21.8] - 2026-12-12
+
+### Fixed
+- **A 7TV, BTTV or FFZ request that never answers no longer leaves the picker on "Loading…".** Since 2.21.6 the emote lists are fetched without cookies, and Tampermonkey does such a request in a way that ignores its time limit. A provider that never answered then left its emotes, and the picker, waiting for good, and no retry ever started. The script now gives up on a request itself after 16 seconds and retries it as it does any other failure. Found from Tampermonkey's documentation, not seen happen; covered by checks in `test/fetch-retry.test.js`.
+
 ## [2.21.7] - 2026-12-12
 
 ### Fixed
