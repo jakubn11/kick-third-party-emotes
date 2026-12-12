@@ -44,7 +44,7 @@
 
 ## Requirements
 
-The script works with any userscript manager (Tampermonkey, Violentmonkey, Greasemonkey, ScriptCat or other) but is developed and tested on **Safari + Userscripts** only. Other browsers and managers may work but are untested.
+The script works with any userscript manager (Tampermonkey, Violentmonkey, Greasemonkey, ScriptCat or other) but is developed and tested on **Safari + Userscripts** only. Other browsers and managers may work but are untested. Greasemonkey 4 is the doubtful one: it documents the request API only as `GM.xmlHttpRequest`, and the script calls `GM_xmlhttpRequest`, so in Firefox prefer Violentmonkey or Tampermonkey.
 
 **Recommended setup:**
 - macOS with Safari

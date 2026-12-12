@@ -43,6 +43,8 @@ The script uses standard GM APIs (`GM_xmlhttpRequest`, plus `GM_registerMenuComm
 2. Click the Greasemonkey icon → **New user script…**.
 3. Fill in any name, click **OK**, then paste the contents of `kick-third-party-emotes.user.js` over the template and save.
 
+Greasemonkey 4 documents the request API only under its new name, `GM.xmlHttpRequest`; the script calls the older `GM_xmlhttpRequest`. If no emotes load and the console shows `GM_xmlhttpRequest is not defined`, use Violentmonkey or Tampermonkey in Firefox instead. Not tested in Greasemonkey.
+
 **[ScriptCat](https://scriptcat.org)** (Chrome, Firefox, Edge):
 1. Install the ScriptCat extension.
 2. Open the ScriptCat manager → **+** → **New script**.
