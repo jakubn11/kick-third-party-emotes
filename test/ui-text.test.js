@@ -17,7 +17,7 @@ document.documentElement.lang = 'toString';
 check('an inherited property name is not a language', uiText() === UI_TEXT.en);
 
 var en = UI_TEXT.en;
-var keys = Object.keys(en).filter(k => k !== 'usedOne');
+var keys = Object.keys(en).filter(k => k !== 'usedOne' && k !== 'statusOne');
 var langs = Object.keys(UI_TEXT);
 check('the same languages as the chat settings row',
   langs.slice().sort().join() === Object.keys(CHAT_SETTINGS_ROW_LABELS).sort().join());
@@ -29,6 +29,8 @@ check('every chip has its label', langs.every(l =>
 check('the count goes in {n}, once, and the empty note has none', langs.every(l =>
   UI_TEXT[l].usedNote.split('{n}').length === 2 && UI_TEXT[l].usedNone.indexOf('{n}') < 0));
 check('English says "1 emote" for one', en.usedOne.indexOf('1 emote remembered') === 0);
+check('the status line\'s count goes in {n}, once', langs.every(l => UI_TEXT[l].statusProviders.split('{n}').length === 2));
+check('English says "1 provider" for one', en.statusOne === '1 provider' && en.statusProviders === '{n} providers');
 check('each placeholder is there, once', langs.every(l => [['insert', '{code}'], ['chipTip', '{provider}'],
   ['showing', '{shown}'], ['showing', '{total}'], ['openOn', '{provider}']].every(([k, ph]) => UI_TEXT[l][k].split(ph).length === 2)));
 

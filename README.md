@@ -103,12 +103,13 @@ Open any Kick channel. Emotes load automatically and replace matching words in c
 **Settings:** the 7TV+ picker tab opens with a row of chips that turn 7TV, BTTV and FFZ on or off. Changes apply straight away — already-rendered messages update in place. The row hides itself as soon as you scroll the grid and slides back when you scroll to the top, so it never covers emotes. Hidden providers are still fetched in the background so switching one back on is instant. The tab, the settings panel, the right-click menu, autocomplete, the manager-menu entry and the console lines follow Kick's language, like the menu row (English otherwise). Everything else is in the settings panel: open **Third-party emotes** in Kick's chat settings menu (the gear beside **Chat**), or **Emote settings** in your userscript manager's menu where it has one:
 
 - **Providers** — the same switches as the chips.
-- **Global emotes** — each provider's global set on or off. Turn them off to keep only the streamer's own emotes.
-- **Animated emotes** — *Always*, *On hover* (7TV and FFZ emotes stay on their still frame until you point at them) or *Never*. BTTV has no still frames, so its animated emotes always move.
 - **Emote size in chat** — Small, Medium or Large.
-- **Suggest emotes while typing** — autocomplete on or off.
-- **Large preview on hover** — off leaves just the name and provider.
-- **Recently used** — the emotes in the picker's *Recently used* section, and **Clear recently used** to empty it and the usage ranking, after a confirm click. Favourites stay.
+- **Animated emotes** — *Always*, *On hover* (7TV and FFZ emotes stay on their still frame until you point at them) or *Never*. BTTV has no still frames, so its animated emotes always move.
+- **Global emotes** — each provider's global set on or off. Turn them off to keep only the streamer's own emotes.
+- **Recently used** — the emotes in the picker's *Recently used* section, and **Clear recently used** to empty it and the usage ranking, after a confirm click (Cancel or Esc backs out). The button shows only when there is something to clear. Favourites stay.
+- **Options** — **Suggest emotes while typing** (autocomplete on or off) and **Large preview on hover** (off leaves just the name and provider).
+
+A line under the panel's title sums up what applies: how many providers are on and how animated emotes play.
 
 Your choices are stored locally in `kte_v2_settings`.
 

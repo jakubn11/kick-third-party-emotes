@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.21.10] - 2026-12-13
+
+### Changed
+- **The settings panel's header says what applies.** Under the title, a status line shows how many providers are on, in green, then how animated emotes play right now ("3 providers · Always"; Never while your system's *Reduce motion* is on). It follows every change. The other kick-* cards have the same line.
+- **The panel's groups are in the family order:** Providers, Emote size in chat, Animated emotes, Global emotes, Recently used, then Options. Emote size moved up from fourth to second, Global emotes down from second to fourth, and Options to the end, after Recently used.
+- **Clear recently used follows the family's one rule for destructive actions.** It is shown only when there is something to clear (it used to sit there greyed out), last in its group and full width. The first click still arms it into Confirm clear beside a Cancel button; Cancel, Esc or closing the panel disarms it.
+- **Nothing remembered yet** is the family empty state: centred in the Recently used group where the emotes would be, instead of a note under the label. The 7TV+ tab's empty and loading messages take the same layout in Kick's grey, and "Emotes loading…" is announced to screen readers.
+- **The right-click menu works like the family rows.** Its rows run to the menu's edges, the top and bottom row take its rounded corners, and the keyboard focus shows a green ring inside the row (it showed only the hover tint).
+- **One hover for every chip.** Chips, Show less and the Recently used emotes in the panel hover with the family's green tint instead of a lighter grey; an enabled 7TV, BTTV or FFZ chip hovers a touch quieter, like every selected chip. Chip colours fade over .15s, as elsewhere in the family.
+- **New icon.** `icon.svg` is the winking face drawn as a green line on the family's 108px grid, and the panel's header mark and the tile on the chat settings row draw the same line.
+- **Quieter details, one step each.** Section labels, notes and the autocomplete hint are a little brighter (`rgba(255,255,255,.45)`, readable at 4.5:1), the off switch has a clearer border, and a few borders and tints moved to the family's shared steps. The Third-party emotes row in Kick's chat settings menu no longer has extra space at the top and bottom of its card, so a hovered row looks centred.
+- The autocomplete names and the menu header set their own line height (`600 13px/1.2`), and menu rows `line-height: 1`, instead of inheriting Kick's.
+- **Small colour steps.** The tooltip's `·` separator is brighter (white `.45` instead of `.25`), the Recently used tiles' resting fill is a touch lighter (`.05` instead of `.04`, like a chip), the disc behind Show less's minus is `.72` instead of `.7`, and the shadow under picker labels is `.85` black instead of `.9`. The test now checks every alpha against DESIGN.md.
+
 ## [2.21.9] - 2026-12-13
 
 ### Fixed

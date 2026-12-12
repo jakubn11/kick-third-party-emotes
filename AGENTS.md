@@ -16,7 +16,7 @@ This file holds the rules. The reasons behind them, the verification history and
 
 There is no package manager, build step, or linter. Tests run on macOS's built-in JavaScript engine, with no Node or dependencies:
 
-- Tests: `test/run.sh` — the one entry point: runs the syntax check below, then every `test/*.test.js`, then `test/family-style.js` (shared by all five kick-* repos; only its config block differs) checks that every colour in the script is a family colour or a listed exception with its reason, and that the *Family rows* CSS block (up to its `/* End of family rows` marker) matches the copy in kick-chat-utils, when that repo is checked out next to this one, that `DESIGN.md` matches every sibling repo's copy and names every family colour. It exits non-zero on any failure, including a test file that throws partway (jsc's exit code is checked, not just the FAIL/PASS lines).
+- Tests: `test/run.sh` — the one entry point: runs the syntax check below, then every `test/*.test.js`, then `test/family-style.js` (shared by all five kick-* repos; only its config block differs) checks that every colour in the script is a family colour at an alpha DESIGN.md documents, or a listed exception with its reason, and that the *Family rows* CSS block (up to its `/* End of family rows` marker) matches the copy in kick-chat-utils, when that repo is checked out next to this one, that `DESIGN.md` matches every sibling repo's copy and names every family colour. It exits non-zero on any failure, including a test file that throws partway (jsc's exit code is checked, not just the FAIL/PASS lines).
 - There is no CI — don't add GitHub workflows. `test/run.sh` is the gate, run locally before every commit.
 
 - Syntax check: `node --check kick-third-party-emotes.user.js`. Without Node installed, macOS ships a JavaScript engine that can parse-check without executing (the file is an IIFE, so it must not be *run* to be checked):
@@ -131,10 +131,14 @@ The pre-commit security checks (each restates a rule above) — in [docs/impleme
 The family spec is [DESIGN.md](DESIGN.md), identical in every kick-* repo and checked by `test/family-style.js`. Where it and this file disagree, DESIGN.md wins. Full component notes and reference implementations are in the notes (*UI Design System*).
 
 - Every value is a literal in `_style.textContent`. The script defines **no CSS variables** for colours; don't add `var(--kte-…)`.
-- Allowed non-family colours, and no others without the same kind of reason: provider badges (7TV `#4da6ff`, BTTV `#ff6b6b`, FFZ `#c084fc`, other `#22c55e`, at `opacity: .85`, 10px, 600), the favourite star `#facc15`, hint grey `rgba(255,255,255,.4)`, the tooltip separator `rgba(255,255,255,.25)`, and `#71717a` / `#efeff1` in the 7TV+ tab to match Kick's picker.
-- `#kte-tip` and `#kte-menu` are small popups; `#kte-ac` is a large one. Picker cells use `4px` radius like Kick's grid.
+- Allowed non-family colours, and no others without the same kind of reason: provider badges (7TV `#4da6ff`, BTTV `#ff6b6b`, FFZ `#c084fc`, other `#22c55e`, at `opacity: .85`, 10px, 600), the favourite star `#facc15`, and `#71717a` / `#efeff1` in the 7TV+ tab to match Kick's picker.
+- `#kte-tip` and `#kte-menu` are small popups; `#kte-ac` is a large one. Picker cells use `4px` radius like Kick's grid. `#kte-menu` works like the family rows: no padding, the end items take its `7px` inner corners, and the focus ring sits inside the row (`outline-offset: -2px`).
+- Neutral chips and buttons hover with the green `.1` tint, border unchanged; `.kte-picker-btn` keeps its white `.1` hover to mirror Kick's grid, and danger/close keep the red one.
 - Tooltips only through `showTooltip()` / `hideTooltip()`, never a native `title`. The tooltip tracks its anchor via `tipAnchor` plus a capture-phase `scroll` listener.
 - `#kte-panel` is the family settings card, identical to kqs's `.kqs-card` and kfc's `#kfc-settings-panel`. Its card and groups are **grid**, not flex (a Safari bug). Change it together with the siblings.
+- The panel's header has the family status line (`.kte-panel-sub`, kqs's `.kqs-sub`): providers on, then the animation mode. Its groups keep the family order: Providers · Emote size in chat · Animated emotes · Global emotes · Recently used · Options.
+- *Clear recently used* follows the family destructive-action rule: shown only with something to clear, last in its group, full width; armed, it splits into the armed danger chip and *Cancel*. With nothing remembered, the group shows the family empty state (`.kte-panel-empty`) in place of the list.
+- `panelMarkIcon()` draws `icon.svg`'s face as a line (same path data, 6px stroke, round caps and joins, no dark square); `pickerBuildTabIcon()` draws it filled. Change all three together.
 - The picker's chip row uses the panel's inset-group surface, not `#101013`. Under reduced motion it only fades.
 
 ## Code Style

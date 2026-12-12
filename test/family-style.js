@@ -11,6 +11,8 @@
 // 3. DESIGN.md: the family design spec is in this repo, word for word the
 //    same as in every sibling repo checked out next to it, and its palette
 //    names every colour in FAMILY.
+// 4. Alphas: every rgba() of a family colour uses an alpha DESIGN.md
+//    documents for that colour, or its exact rgba string is in EXCEPTIONS.
 //
 // Only the config block differs between repos.
 
@@ -38,6 +40,7 @@ var FAMILY = [
   '#4ade80',          // green text on a green tint
   '#f87171',          // red: bans, danger
   '#fca5a5',          // red glyphs (close, danger chips)
+  'rgb(252,165,165)', // the same red, quieter: a count on a pressed red chip
   '#fb923c',          // amber: timeouts
   'rgb(255,255,255)', // white alphas: borders, chips, muted text
   'rgb(0,0,0)',       // shadows
@@ -129,6 +132,60 @@ if (design !== null) {
   });
   if (missing.length) fail('family colours missing from DESIGN.md\'s palette: ' + missing.join(', '));
   else ok('DESIGN.md names every family colour');
+}
+
+// 4. Alphas: every rgba(r,g,b,a) of a family colour the script uses has an
+// alpha DESIGN.md documents for that colour, in one of its alpha tables (a
+// line naming `rgba(r,g,b,…)` followed by a table whose first column holds
+// the alphas) or as an rgba(...) literal in its text; or the exact rgba
+// string is in EXCEPTIONS with the reason. Colours outside FAMILY are check 1's
+// business. ALPHA_MODE 'report' lists the undocumented ones without failing;
+// 'enforce' fails on them.
+var ALPHA_MODE = 'enforce';
+function alphaKey(a) { return String(Number(a)).replace(/^0\./, '.'); }
+function rgbaKey(r, g, b, a) { return 'rgba(' + r + ',' + g + ',' + b + ',' + alphaKey(a) + ')'; }
+if (design !== null) {
+  var documented = {};
+  var note = function (rgbStr, a) { (documented[rgbStr] = documented[rgbStr] || {})[alphaKey(a)] = true; };
+  var table = null;
+  design.split('\n').forEach(function (line) {
+    var head = line.match(/`rgba\((\d+),(\d+),(\d+),…\)`/);
+    if (line[0] !== '|' && head) { table = 'rgb(' + head[1] + ',' + head[2] + ',' + head[3] + ')'; return; }
+    if (line[0] === '|') {
+      if (!table) return;
+      var cell = line.split('|')[1] || '';
+      var am, aRe = /`(0?\.\d+|1)`/g;
+      while ((am = aRe.exec(cell))) note(table, am[1]);
+      return;
+    }
+    if (line.trim()) table = null; // prose after the table ends it
+  });
+  var lit, litRe = /rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(0?\.\d+|0|1)\s*\)/g;
+  while ((lit = litRe.exec(design))) note('rgb(' + lit[1] + ',' + lit[2] + ',' + lit[3] + ')', lit[4]);
+
+  var undocumented = {};
+  var um, useRe = /rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(0?\.\d+|0|1)\s*\)/g;
+  while ((um = useRe.exec(source))) {
+    var col = 'rgb(' + um[1] + ',' + um[2] + ',' + um[3] + ')';
+    if (FAMILY.indexOf(col) < 0) continue;
+    var exact = rgbaKey(um[1], um[2], um[3], um[4]);
+    if ((documented[col] || {})[alphaKey(um[4])] || EXCEPTIONS[exact]) continue;
+    undocumented[exact] = (undocumented[exact] || 0) + 1;
+  }
+  var staleAlpha = Object.keys(EXCEPTIONS).filter(function (k) {
+    if (!/^rgba\(/.test(k)) return false;
+    var p = k.match(/[\d.]+/g);
+    var re = new RegExp('rgba\\(\\s*' + p[0] + '\\s*,\\s*' + p[1] + '\\s*,\\s*' + p[2] + '\\s*,\\s*0?' + alphaKey(p[3]).replace('.', '\\.') + '\\s*\\)');
+    return !re.test(source);
+  });
+  if (staleAlpha.length) fail('EXCEPTIONS lists alphas the script no longer uses: ' + staleAlpha.join(', '));
+  var list = Object.keys(undocumented).sort();
+  if (!list.length) ok('every alpha of a family colour is documented in DESIGN.md or a listed exception');
+  else if (ALPHA_MODE === 'enforce') fail('alphas DESIGN.md doesn\'t document (document them, move to a documented step, or list the exact rgba in EXCEPTIONS with why): ' + list.join(', '));
+  else {
+    print('note alphas DESIGN.md doesn\'t document yet (report mode, not failing):');
+    list.forEach(function (k) { print('       ' + k + (undocumented[k] > 1 ? '  ×' + undocumented[k] : '')); });
+  }
 }
 
 if (failures) throw new Error(failures + ' family style check(s) failed');

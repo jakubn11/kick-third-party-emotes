@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.21.9
+// @version      2.21.10
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -25,7 +25,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.21.9';
+  const VERSION = '2.21.10';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -41,9 +41,10 @@
   // so it can stay with the chat settings row). Provider names stay as they
   // are, and so do the error-style console lines (a provider's failure), for
   // bug reports. `usedNote` takes the count as {n}, phrased so no plural form
-  // is needed; English alone has a `usedOne` for a count of 1. `insert`,
-  // `chipTip`, `openOn` and `showing` take {code}, {provider} and
-  // {shown}/{total}; `active` and `duplicate` take {v} and {running},
+  // is needed; English alone has a `usedOne` for a count of 1. The panel's
+  // status line, `statusProviders`, works the same way, with English's
+  // `statusOne`. `insert`, `chipTip`, `openOn` and `showing` take {code},
+  // {provider} and {shown}/{total}; `active` and `duplicate` take {v} and {running},
   // `loadingFor` and `ready` {slug} (and {n}), `retrying` {n} and {s},
   // `givingUp` the failing loaders as {providers}. `acHint` keeps the key
   // names (↑↓, Tab/Enter, Esc) as they are on the keyboard.
@@ -56,6 +57,8 @@
       size: 'Emote size in chat',
       options: 'Options',
       recent: 'Recently used',
+      statusProviders: '{n} providers',
+      statusOne: '1 provider',
       providersNote: 'Hiding a provider removes all of its emotes, from chat too.',
       globalsNote: 'Each provider\'s emotes for every channel. Turn them off to keep only the streamer\'s own set.',
       reducedNote: 'Your system\'s Reduce motion setting is on, so emotes stay still whatever you pick.',
@@ -114,6 +117,7 @@
       size: 'حجم الرموز في الدردشة',
       options: 'خيارات',
       recent: 'المستخدمة مؤخرًا',
+      statusProviders: 'المزوّدون: {n}',
       providersNote: 'إخفاء مزوّد يزيل كل رموزه، من الدردشة أيضًا.',
       globalsNote: 'رموز كل مزوّد المتاحة في جميع القنوات. أوقفها لتبقى رموز صاحب القناة فقط.',
       reducedNote: 'إعداد تقليل الحركة في نظامك مفعّل، لذا تبقى الرموز ثابتة مهما اخترت.',
@@ -171,6 +175,7 @@
       size: 'Размер на емоутите в чата',
       options: 'Опции',
       recent: 'Наскоро използвани',
+      statusProviders: 'Доставчици: {n}',
       providersNote: 'Скриването на доставчик премахва всичките му емоути, и от чата.',
       globalsNote: 'Емоутите на всеки доставчик за всички канали. Изключи ги, за да остане само наборът на стриймъра.',
       reducedNote: 'Системната настройка „Намаляване на движението“ е включена, така че емоутите остават неподвижни, каквото и да избереш.',
@@ -228,6 +233,7 @@
       size: 'Velikost emotů v chatu',
       options: 'Možnosti',
       recent: 'Nedávno použité',
+      statusProviders: 'Poskytovatelé: {n}',
       providersNote: 'Skrytím poskytovatele zmizí všechny jeho emoty, i z chatu.',
       globalsNote: 'Emoty každého poskytovatele pro všechny kanály. Vypni je a zůstane jen vlastní sada streamera.',
       reducedNote: 'V systému je zapnuté Omezit pohyb, takže emoty zůstanou v klidu, ať vybereš cokoli.',
@@ -285,6 +291,7 @@
       size: 'Emote-størrelse i chatten',
       options: 'Indstillinger',
       recent: 'Senest brugt',
+      statusProviders: 'Udbydere: {n}',
       providersNote: 'Skjuler du en udbyder, forsvinder alle dens emotes, også fra chatten.',
       globalsNote: 'Hver udbyders emotes til alle kanaler. Slå dem fra for kun at beholde streamerens eget sæt.',
       reducedNote: 'Systemets Reducer bevægelse er slået til, så emotes står stille, uanset hvad du vælger.',
@@ -342,6 +349,7 @@
       size: 'Emote-Größe im Chat',
       options: 'Optionen',
       recent: 'Zuletzt verwendet',
+      statusProviders: 'Anbieter: {n}',
       providersNote: 'Ein ausgeblendeter Anbieter verliert alle seine Emotes, auch im Chat.',
       globalsNote: 'Die Emotes jedes Anbieters für alle Kanäle. Aus, und es bleibt nur das eigene Set des Streamers.',
       reducedNote: 'In deinem System ist „Bewegung reduzieren“ an, daher bleiben Emotes still, egal was du wählst.',
@@ -399,6 +407,7 @@
       size: 'Μέγεθος emotes στη συνομιλία',
       options: 'Επιλογές',
       recent: 'Πρόσφατα',
+      statusProviders: 'Πάροχοι: {n}',
       providersNote: 'Η απόκρυψη ενός παρόχου αφαιρεί όλα τα emotes του, και από τη συνομιλία.',
       globalsNote: 'Τα emotes κάθε παρόχου για όλα τα κανάλια. Απενεργοποίησέ τα για να μείνει μόνο το σετ του streamer.',
       reducedNote: 'Η ρύθμιση Μείωση κίνησης του συστήματος είναι ενεργή, οπότε τα emotes μένουν ακίνητα ό,τι κι αν διαλέξεις.',
@@ -456,6 +465,7 @@
       size: 'Tamaño de los emotes en el chat',
       options: 'Opciones',
       recent: 'Usados recientemente',
+      statusProviders: 'Proveedores: {n}',
       providersNote: 'Ocultar un proveedor quita todos sus emotes, también del chat.',
       globalsNote: 'Los emotes de cada proveedor para todos los canales. Desactívalos para quedarte solo con los del streamer.',
       reducedNote: 'La opción Reducir movimiento de tu sistema está activada, así que los emotes quedan quietos elijas lo que elijas.',
@@ -513,6 +523,7 @@
       size: 'Emotejen koko chatissa',
       options: 'Asetukset',
       recent: 'Viimeksi käytetyt',
+      statusProviders: 'Palveluntarjoajat: {n}',
       providersNote: 'Piilotetun palveluntarjoajan kaikki emotet katoavat, myös chatista.',
       globalsNote: 'Jokaisen palveluntarjoajan emotet kaikilla kanavilla. Poista ne käytöstä, niin jäljelle jää vain striimaajan oma setti.',
       reducedNote: 'Järjestelmän Vähennä liikettä on päällä, joten emotet pysyvät paikallaan valinnasta riippumatta.',
@@ -570,6 +581,7 @@
       size: 'Taille des emotes dans le chat',
       options: 'Options',
       recent: 'Utilisées récemment',
+      statusProviders: 'Fournisseurs : {n}',
       providersNote: 'Masquer un fournisseur retire toutes ses emotes, du chat aussi.',
       globalsNote: 'Les emotes de chaque fournisseur pour toutes les chaînes. Désactivez-les pour ne garder que celles du streamer.',
       reducedNote: 'Le réglage Réduire les animations de votre système est activé : les emotes restent fixes, quel que soit votre choix.',
@@ -627,6 +639,7 @@
       size: 'Emote-méret a chatben',
       options: 'Beállítások',
       recent: 'Legutóbb használt',
+      statusProviders: 'Szolgáltatók: {n}',
       providersNote: 'Egy szolgáltató elrejtése az összes emote-ját eltünteti, a chatből is.',
       globalsNote: 'Minden szolgáltató emote-jai minden csatornán. Kapcsold ki, és csak a streamer saját készlete marad.',
       reducedNote: 'A rendszerben be van kapcsolva a Mozgás csökkentése, így az emote-ok állók maradnak, bármit is választasz.',
@@ -684,6 +697,7 @@
       size: 'Ukuran emote di chat',
       options: 'Opsi',
       recent: 'Baru dipakai',
+      statusProviders: 'Penyedia: {n}',
       providersNote: 'Menyembunyikan penyedia menghapus semua emote-nya, dari chat juga.',
       globalsNote: 'Emote tiap penyedia untuk semua channel. Matikan agar hanya set milik streamer yang tersisa.',
       reducedNote: 'Pengaturan Kurangi gerakan di sistemmu aktif, jadi emote tetap diam apa pun pilihanmu.',
@@ -741,6 +755,7 @@
       size: 'Dimensione delle emote in chat',
       options: 'Opzioni',
       recent: 'Usate di recente',
+      statusProviders: 'Fornitori: {n}',
       providersNote: 'Nascondere un fornitore rimuove tutte le sue emote, anche dalla chat.',
       globalsNote: 'Le emote di ogni fornitore per tutti i canali. Disattivale per tenere solo il set dello streamer.',
       reducedNote: 'L’impostazione Riduci movimento del sistema è attiva, quindi le emote restano ferme qualunque cosa scegli.',
@@ -798,6 +813,7 @@
       size: 'チャットでのエモートサイズ',
       options: 'オプション',
       recent: '最近使用',
+      statusProviders: 'プロバイダー: {n}',
       providersNote: 'プロバイダーを非表示にすると、そのエモートはチャットからも消えます。',
       globalsNote: '各プロバイダーの全チャンネル共通エモート。オフにすると配信者自身のセットだけが残ります。',
       reducedNote: 'システムの「視差効果を減らす」がオンなので、どれを選んでもエモートは静止したままです。',
@@ -855,6 +871,7 @@
       size: '채팅 이모트 크기',
       options: '옵션',
       recent: '최근 사용',
+      statusProviders: '제공자: {n}개',
       providersNote: '제공자를 숨기면 해당 이모트가 채팅에서도 모두 사라집니다.',
       globalsNote: '모든 채널에서 쓰는 각 제공자의 이모트입니다. 끄면 스트리머 자신의 세트만 남습니다.',
       reducedNote: '시스템의 동작 줄이기 설정이 켜져 있어 무엇을 고르든 이모트가 멈춰 있습니다.',
@@ -912,6 +929,7 @@
       size: 'Emotegrootte in de chat',
       options: 'Opties',
       recent: 'Recent gebruikt',
+      statusProviders: 'Aanbieders: {n}',
       providersNote: 'Een verborgen aanbieder verliest al zijn emotes, ook in de chat.',
       globalsNote: 'De emotes van elke aanbieder voor alle kanalen. Zet ze uit om alleen de eigen set van de streamer te houden.',
       reducedNote: 'De systeeminstelling Verminder beweging staat aan, dus emotes blijven stil wat je ook kiest.',
@@ -969,6 +987,7 @@
       size: 'Emote-størrelse i chatten',
       options: 'Alternativer',
       recent: 'Nylig brukt',
+      statusProviders: 'Leverandører: {n}',
       providersNote: 'Skjuler du en leverandør, forsvinner alle emotene dens, også fra chatten.',
       globalsNote: 'Hver leverandørs emotes for alle kanaler. Slå dem av for å beholde bare streamerens eget sett.',
       reducedNote: 'Systemets Reduser bevegelse er på, så emotes står stille uansett hva du velger.',
@@ -1026,6 +1045,7 @@
       size: 'Rozmiar emotek na czacie',
       options: 'Opcje',
       recent: 'Ostatnio używane',
+      statusProviders: 'Dostawcy: {n}',
       providersNote: 'Ukrycie dostawcy usuwa wszystkie jego emotki, także z czatu.',
       globalsNote: 'Emotki każdego dostawcy na wszystkich kanałach. Wyłącz je, by zostawić tylko zestaw streamera.',
       reducedNote: 'Systemowe Ogranicz ruch jest włączone, więc emotki pozostają nieruchome bez względu na wybór.',
@@ -1083,6 +1103,7 @@
       size: 'Tamanho dos emotes no chat',
       options: 'Opções',
       recent: 'Usados recentemente',
+      statusProviders: 'Provedores: {n}',
       providersNote: 'Ocultar um provedor remove todos os emotes dele, do chat também.',
       globalsNote: 'Os emotes de cada provedor para todos os canais. Desative para manter só o conjunto do streamer.',
       reducedNote: 'A opção Reduzir movimento do sistema está ativa, então os emotes ficam parados seja qual for a escolha.',
@@ -1140,6 +1161,7 @@
       size: 'Mărimea emote-urilor în chat',
       options: 'Opțiuni',
       recent: 'Folosite recent',
+      statusProviders: 'Furnizori: {n}',
       providersNote: 'Ascunderea unui furnizor elimină toate emote-urile lui, și din chat.',
       globalsNote: 'Emote-urile fiecărui furnizor pentru toate canalele. Dezactivează-le ca să rămână doar setul streamerului.',
       reducedNote: 'Setarea Reducere mișcare a sistemului este activă, deci emote-urile rămân statice orice ai alege.',
@@ -1197,6 +1219,7 @@
       size: 'Размер эмоутов в чате',
       options: 'Настройки',
       recent: 'Недавние',
+      statusProviders: 'Источники: {n}',
       providersNote: 'Если скрыть источник, исчезнут все его эмоуты, и в чате тоже.',
       globalsNote: 'Эмоуты каждого источника для всех каналов. Выключите, чтобы остался только набор стримера.',
       reducedNote: 'В системе включено «Уменьшение движения», поэтому эмоуты не двигаются, что бы вы ни выбрали.',
@@ -1254,6 +1277,7 @@
       size: 'Veľkosť emotov v chate',
       options: 'Možnosti',
       recent: 'Nedávno použité',
+      statusProviders: 'Poskytovatelia: {n}',
       providersNote: 'Skrytím poskytovateľa zmiznú všetky jeho emoty, aj z chatu.',
       globalsNote: 'Emoty každého poskytovateľa pre všetky kanály. Vypni ich a ostane len vlastná sada streamera.',
       reducedNote: 'V systéme je zapnuté Obmedziť pohyb, takže emoty ostanú v pokoji, nech vyberieš čokoľvek.',
@@ -1311,6 +1335,7 @@
       size: 'Emote-storlek i chatten',
       options: 'Alternativ',
       recent: 'Senast använda',
+      statusProviders: 'Leverantörer: {n}',
       providersNote: 'Döljer du en leverantör försvinner alla dess emotes, även från chatten.',
       globalsNote: 'Varje leverantörs emotes för alla kanaler. Stäng av dem för att bara behålla streamerns egen uppsättning.',
       reducedNote: 'Systemets Minska rörelse är på, så emotes står still vad du än väljer.',
@@ -1368,6 +1393,7 @@
       size: 'ขนาดอีโมตในแชท',
       options: 'ตัวเลือก',
       recent: 'ใช้ล่าสุด',
+      statusProviders: 'ผู้ให้บริการ: {n}',
       providersNote: 'การซ่อนผู้ให้บริการจะลบอีโมตทั้งหมดของผู้ให้บริการนั้น รวมถึงในแชทด้วย',
       globalsNote: 'อีโมตของผู้ให้บริการแต่ละรายสำหรับทุกช่อง ปิดไว้เพื่อเหลือเฉพาะชุดของสตรีมเมอร์',
       reducedNote: 'การตั้งค่าลดการเคลื่อนไหวของระบบเปิดอยู่ อีโมตจึงหยุดนิ่งไม่ว่าคุณจะเลือกอะไร',
@@ -1425,6 +1451,7 @@
       size: 'Sohbette emote boyutu',
       options: 'Seçenekler',
       recent: 'Son kullanılanlar',
+      statusProviders: 'Sağlayıcılar: {n}',
       providersNote: 'Bir sağlayıcıyı gizlemek tüm emote’larını sohbetten de kaldırır.',
       globalsNote: 'Her sağlayıcının tüm kanallardaki emote’ları. Kapatırsan yalnızca yayıncının kendi seti kalır.',
       reducedNote: 'Sistemindeki Hareketi azalt ayarı açık; ne seçersen seç emote’lar sabit kalır.',
@@ -1482,6 +1509,7 @@
       size: 'Розмір емоутів у чаті',
       options: 'Налаштування',
       recent: 'Нещодавні',
+      statusProviders: 'Джерела: {n}',
       providersNote: 'Якщо приховати джерело, зникнуть усі його емоути, і в чаті теж.',
       globalsNote: 'Емоути кожного джерела для всіх каналів. Вимкніть, щоб лишився тільки набір стримера.',
       reducedNote: 'У системі ввімкнено «Зменшення руху», тому емоути не рухаються, хоч би що ви вибрали.',
@@ -1539,6 +1567,7 @@
       size: 'Cỡ emote trong chat',
       options: 'Tùy chọn',
       recent: 'Dùng gần đây',
+      statusProviders: 'Nhà cung cấp: {n}',
       providersNote: 'Ẩn một nhà cung cấp sẽ gỡ mọi emote của họ, cả trong chat.',
       globalsNote: 'Emote của từng nhà cung cấp cho mọi kênh. Tắt đi để chỉ giữ bộ riêng của streamer.',
       reducedNote: 'Cài đặt Giảm chuyển động của hệ thống đang bật, nên emote đứng yên dù bạn chọn gì.',
@@ -1596,6 +1625,7 @@
       size: '聊天中的表情大小',
       options: '选项',
       recent: '最近使用',
+      statusProviders: '提供方：{n}',
       providersNote: '隐藏某个提供方会移除它的所有表情，聊天中也是。',
       globalsNote: '每个提供方在所有频道通用的表情。关闭后只保留主播自己的表情。',
       reducedNote: '系统已开启“减弱动态效果”，所以无论选什么，表情都保持静止。',
@@ -2282,8 +2312,7 @@
     }
     .kte-ac-code {
       color: #fff;
-      font-size: 13px;
-      font-weight: 600;
+      font: 600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
       flex: 1;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -2315,7 +2344,7 @@
       color: #fff;
     }
     .kte-tip-sep {
-      color: rgba(255,255,255,.25);
+      color: rgba(255,255,255,.45);
       font-weight: 600;
     }
     .kte-tip-source {
@@ -2326,9 +2355,9 @@
     #kte-ac-footer {
       font-size: 10px;
       font-weight: 500;
-      color: rgba(255,255,255,.4);
+      color: rgba(255,255,255,.45);
       padding: 4px 12px 7px;
-      border-top: 1px solid rgba(255,255,255,.08);
+      border-top: 1px solid rgba(255,255,255,.1);
     }
 
     /* Emote context menu */
@@ -2344,17 +2373,18 @@
       backdrop-filter: blur(10px);
       overflow: hidden;
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      padding: 4px 0;
+      /* No padding, as in the family rows card: full-width rows meet the
+         menu's edges, and the end rows take its corners. */
+      padding: 0;
     }
     .kte-menu-header {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 12px 5px;
-      margin-bottom: 3px;
-      border-bottom: 1px solid rgba(255,255,255,.08);
-      font-size: 13px;
-      font-weight: 600;
+      padding: 7px 12px;
+      margin-bottom: 0;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      font: 600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
       color: #fff;
     }
     .kte-menu-item {
@@ -2367,14 +2397,30 @@
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
       font-size: 12px;
       font-weight: 600;
+      line-height: 1;
       padding: 7px 12px;
       cursor: pointer;
       transition: background .08s;
+    }
+    /* 7px: the menu's 8px corners less its 1px border. The rows between
+       stay square. */
+    .kte-menu-item:first-child {
+      border-top-left-radius: 7px;
+      border-top-right-radius: 7px;
+    }
+    .kte-menu-item:last-child {
+      border-bottom-left-radius: 7px;
+      border-bottom-right-radius: 7px;
     }
     .kte-menu-item:hover,
     .kte-menu-item:focus-visible {
       background: rgba(34,197,94,.1);
       outline: none;
+    }
+    /* Inset: #kte-menu's overflow: hidden would clip a ring outside the row. */
+    .kte-menu-item:focus-visible {
+      outline: 2px solid rgba(34,197,94,.65);
+      outline-offset: -2px;
     }
 
     /* Native emote picker tab content */
@@ -2453,7 +2499,7 @@
       font-size: 9px;
       line-height: 1;
       pointer-events: none;
-      text-shadow: 0 1px 2px rgba(0,0,0,.9);
+      text-shadow: 0 1px 2px rgba(0,0,0,.85);
     }
     /* Kick sizes the tab strip to fit exactly the tabs it ships with, so our
        extra one tips its scroller (overflow-x: auto) into scrolling. Tighten the row
@@ -2493,7 +2539,7 @@
       right: 0;
       bottom: 6px;
       height: 2px;
-      background: var(--color-surface-fg-decorative, rgba(255,255,255,.15));
+      background: var(--color-surface-fg-decorative, rgba(255,255,255,.14));
       pointer-events: none;
     }
     div:has(> #kte-picker-tab) + div.absolute[class~="h-0.5"] {
@@ -2554,16 +2600,16 @@
       border: 1px solid rgba(255,255,255,.09);
       border-radius: 8px;
       background: rgba(255,255,255,.05);
-      color: rgba(255,255,255,.85);
+      color: rgba(255,255,255,.88);
       font: 600 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
       padding: 6px 10px;
       cursor: pointer;
-      transition: background .12s ease, border-color .12s ease, color .12s ease;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
     }
+    /* The family hover: the green tint, border unchanged. */
     .kte-chip:hover,
     .kte-chip:focus-visible {
-      background: rgba(255,255,255,.09);
-      border-color: rgba(255,255,255,.16);
+      background: rgba(34,197,94,.1);
       color: #fff;
       outline: none;
     }
@@ -2584,27 +2630,29 @@
     }
     .kte-chip[data-on="1"][data-provider="7TV"]:hover,
     .kte-chip[data-on="1"][data-provider="7TV"]:focus-visible {
-      background: rgba(77,166,255,.2); border-color: rgba(77,166,255,.6);
+      background: rgba(77,166,255,.18); border-color: rgba(77,166,255,.6);
     }
     .kte-chip[data-on="1"][data-provider="BTTV"] {
       background: rgba(255,107,107,.14); border-color: rgba(255,107,107,.5); color: #ff6b6b;
     }
     .kte-chip[data-on="1"][data-provider="BTTV"]:hover,
     .kte-chip[data-on="1"][data-provider="BTTV"]:focus-visible {
-      background: rgba(255,107,107,.2); border-color: rgba(255,107,107,.6);
+      background: rgba(255,107,107,.18); border-color: rgba(255,107,107,.6);
     }
     .kte-chip[data-on="1"][data-provider="FFZ"] {
       background: rgba(192,132,252,.14); border-color: rgba(192,132,252,.5); color: #c084fc;
     }
     .kte-chip[data-on="1"][data-provider="FFZ"]:hover,
     .kte-chip[data-on="1"][data-provider="FFZ"]:focus-visible {
-      background: rgba(192,132,252,.2); border-color: rgba(192,132,252,.6);
+      background: rgba(192,132,252,.18); border-color: rgba(192,132,252,.6);
     }
+    /* The family empty state (kick-chat-utils' .kcu-h-empty) in Kick's muted
+       grey, as it sits inside Kick's picker. */
     .kte-picker-empty {
       color: #71717a;
-      font-size: 12px;
+      font: 500 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
       text-align: center;
-      padding: 18px 8px;
+      padding: 14px 10px;
       margin: 0;
     }
     .kte-picker-limit {
@@ -2644,7 +2692,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      transition: background .12s ease, border-color .12s ease, color .12s ease;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
     }
     .kte-picker-more::before {
       content: '';
@@ -2682,7 +2730,7 @@
       border: 1px solid rgba(255,255,255,.09);
       border-radius: 8px;
       background: rgba(255,255,255,.05);
-      color: rgba(255,255,255,.85);
+      color: rgba(255,255,255,.88);
       cursor: pointer;
       font-size: 12px;
       font-weight: 600;
@@ -2692,7 +2740,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      transition: background .12s ease, border-color .12s ease, color .12s ease;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
     }
     .kte-picker-less::before {
       content: '';
@@ -2701,13 +2749,12 @@
       border-radius: 999px;
       background:
         linear-gradient(#101013, #101013) center / 9px 2px no-repeat,
-        rgba(255,255,255,.7);
+        rgba(255,255,255,.72);
       flex: none;
     }
     .kte-picker-less:hover,
     .kte-picker-less:focus-visible {
-      background: rgba(255,255,255,.09);
-      border-color: rgba(255,255,255,.16);
+      background: rgba(34,197,94,.1);
       color: #fff;
       outline: none;
     }
@@ -2780,7 +2827,7 @@
       background: transparent;
     }
     #kte-panel::-webkit-scrollbar-thumb {
-      background: rgba(255,255,255,.13);
+      background: rgba(255,255,255,.14);
       border: 2px solid transparent;
       background-clip: padding-box;
       border-radius: 999px;
@@ -2832,6 +2879,19 @@
       letter-spacing: -.01em;
       color: #fff;
     }
+    /* The status line, kick-quality-saver's .kqs-sub: one line, the first
+       value in green. */
+    .kte-panel-sub {
+      font: 500 11px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: rgba(255,255,255,.45);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .kte-panel-sub b {
+      font-weight: 600;
+      color: #4ade80;
+    }
     /* A red glyph on the neutral chip surface, red tint on hover — the
        siblings' close button. */
     .kte-panel-close {
@@ -2878,7 +2938,7 @@
       font: 600 10px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
       letter-spacing: .09em;
       text-transform: uppercase;
-      color: rgba(255,255,255,.4);
+      color: rgba(255,255,255,.45);
     }
     .kte-panel-chips {
       display: grid;
@@ -2958,12 +3018,11 @@
       aspect-ratio: 1;
       border: 1px solid rgba(255,255,255,.06);
       border-radius: 8px;
-      background: rgba(255,255,255,.04);
+      background: rgba(255,255,255,.05);
       transition: background .15s ease, border-color .15s ease;
     }
     .kte-panel-recent-emote:hover {
-      background: rgba(255,255,255,.09);
-      border-color: rgba(255,255,255,.16);
+      background: rgba(34,197,94,.1);
     }
     .kte-panel-recent-emote img {
       max-width: 70%;
@@ -2973,7 +3032,15 @@
     }
     .kte-panel-note {
       font: 500 11px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: rgba(255,255,255,.4);
+      color: rgba(255,255,255,.45);
+    }
+    /* In place of an empty list, inside its group: kick-chat-utils'
+       .kcu-h-empty. */
+    .kte-panel-empty {
+      padding: 14px 10px;
+      font: 500 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: rgba(255,255,255,.45);
+      text-align: center;
     }
     /* Switch rows sit in a gap-less container, so each row's own 7px padding
        is the only spacing and the hairline falls midway between rows. When the
@@ -3004,7 +3071,7 @@
       width: 34px;
       height: 19px;
       padding: 0;
-      border: 1px solid rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.35);
       border-radius: 999px;
       background: rgba(255,255,255,.14);
       cursor: pointer;
@@ -3012,7 +3079,7 @@
     }
     .kte-switch[aria-checked="true"] {
       background: #22c55e;
-      border-color: rgba(34,197,94,.75);
+      border-color: rgba(34,197,94,.65);
       box-shadow: 0 0 0 3px rgba(34,197,94,.1);
     }
     .kte-switch::after {
@@ -3040,7 +3107,7 @@
     #chat-settings-panel li[data-kick-family-row] {
       cursor: pointer;
       box-sizing: content-box;
-      border: 0 solid rgba(255,255,255,.08);
+      border: 0 solid rgba(255,255,255,.1);
       border-left-width: 1px;
       border-right-width: 1px;
       border-radius: 0;
@@ -3049,7 +3116,6 @@
     /* First of the group: the card's top edge, apart from Kick's rows. */
     #chat-settings-panel li:not([data-kick-family-row]) + li[data-kick-family-row] {
       margin-top: 8px;
-      padding-top: 4px;
       border-top-width: 1px;
       border-top-left-radius: 10px;
       border-top-right-radius: 10px;
@@ -3057,7 +3123,6 @@
     }
     /* Last of the group: the card's bottom edge. */
     #chat-settings-panel li[data-kick-family-row]:not(:has(+ li[data-kick-family-row])) {
-      padding-bottom: 4px;
       border-bottom-width: 1px;
       border-bottom-left-radius: 10px;
       border-bottom-right-radius: 10px;
@@ -3106,8 +3171,8 @@
     }
     #chat-settings-panel li[data-kick-family-row]:hover [data-kick-family-tile],
     #chat-settings-panel li[data-kick-family-row]:focus-visible [data-kick-family-tile] {
-      border-color: rgba(34,197,94,.45);
-      background: rgba(34,197,94,.16);
+      border-color: rgba(34,197,94,.5);
+      background: rgba(34,197,94,.18);
     }
     @media (prefers-reduced-motion: reduce) {
       #chat-settings-panel li[data-kick-family-row],
@@ -4587,13 +4652,15 @@
   // Never survives a close, so the panel can't reopen one click from wiping.
   let panelConfirmClear = false;
 
-  // The 7TV+ face as a line glyph in currentColor, for the header mark: the
-  // siblings put a flat green icon on that tinted tile, and the filled tab
-  // icon reads as a solid blob at 16px.
+  // The project icon's face as a line glyph in currentColor, for the header
+  // mark and the chat settings row's tile: the family puts a flat green line
+  // icon on that tinted tile. The path data and the 6px stroke are icon.svg's
+  // (108 grid, round caps and joins), without its dark square; keep the two in
+  // step. Only the viewBox differs: it crops to just outside the face.
   function panelMarkIcon() {
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '5.5 5.5 53 53');
+    svg.setAttribute('viewBox', '22.7 22.7 62.6 62.6');
     svg.setAttribute('fill', 'none');
     svg.setAttribute('aria-hidden', 'true');
     const add = (name, attrs) => {
@@ -4601,12 +4668,38 @@
       for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
       svg.appendChild(node);
     };
-    const line = { fill: 'none', stroke: 'currentColor', 'stroke-linecap': 'round' };
-    add('circle', { cx: '32', cy: '32', r: '22', ...line, 'stroke-width': '5' });
-    add('circle', { cx: '24.5', cy: '27.5', r: '3.5', fill: 'currentColor' });
-    add('path', { d: 'M36 27.5 Q39.5 24 43 27.5', ...line, 'stroke-width': '4.5' });
-    add('path', { d: 'M22 38 Q32 48 42 38', ...line, 'stroke-width': '5' });
+    const line = {
+      fill: 'none', stroke: 'currentColor', 'stroke-width': '6',
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+    };
+    add('circle', { cx: '54', cy: '54', r: '26', ...line });
+    add('path', { d: 'M58.7 48.7Q62.9 44.5 67 48.7', ...line });
+    add('path', { d: 'M42.2 61.1Q54 72.9 65.8 61.1', ...line });
+    add('circle', { cx: '45.1', cy: '48.7', r: '4.1', fill: 'currentColor' });
     return svg;
+  }
+
+  function panelDisarmClear() {
+    panelConfirmClear = false;
+    settingsPanelRender();
+  }
+
+  // The status line under the title, kick-quality-saver's .kqs-sub: the
+  // providers shown, in green, then how emotes animate right now (Reduce
+  // motion forces Never, as motionMode() does). Returns [lead, rest] so the
+  // test can read it without a DOM.
+  function panelStatusText(store, t) {
+    const n = PROVIDERS.filter(provider => store.providers[provider] ?? true).length;
+    const lead = n === 1 && t.statusOne ? t.statusOne : t.statusProviders.replace('{n}', String(n));
+    const mode = prefersReducedMotion() ? 'never' : store.motion;
+    return [lead, ` · ${t[mode]}`];
+  }
+
+  function panelStatusLine(store, t) {
+    const [lead, rest] = panelStatusText(store, t);
+    const sub = panelEl('div', 'kte-panel-sub');
+    sub.append(panelEl('b', null, lead), document.createTextNode(rest));
+    return sub;
   }
 
   function panelSwitch(key, label, on, flip) {
@@ -4681,7 +4774,7 @@
     const mark = panelEl('div', 'kte-panel-mark');
     mark.appendChild(panelMarkIcon());
     const titles = panelEl('div', 'kte-panel-titles');
-    titles.appendChild(panelEl('div', 'kte-panel-title', chatSettingsRowLabel()));
+    titles.append(panelEl('div', 'kte-panel-title', chatSettingsRowLabel()), panelStatusLine(store, t));
     const close = panelEl('button', 'kte-panel-close', '✕');
     close.type = 'button';
     close.dataset.kteKey = 'close';
@@ -4696,6 +4789,9 @@
     card.appendChild(head);
 
     card.setAttribute('aria-label', chatSettingsRowLabel());
+    // Group order (DESIGN.md, the same in every card): what applies right now,
+    // the main choice, secondary choices, saved data with its destructive
+    // action, then Options.
     card.appendChild(panelGroup(t.providers,
       panelProviderChips('providers', providerEnabled, (store, provider) => {
         store.providers[provider] = !store.providers[provider];
@@ -4703,12 +4799,18 @@
       panelEl('div', 'kte-panel-note', t.providersNote),
     ));
 
-    card.appendChild(panelGroup(t.globals,
-      panelProviderChips('globals', globalsEnabled, (store, provider) => {
-        store.globals[provider] = !store.globals[provider];
-      }),
-      panelEl('div', 'kte-panel-note', t.globalsNote),
-    ));
+    const sizeRow = panelEl('div', 'kte-panel-chips');
+    for (const size of Object.keys(EMOTE_SIZES)) {
+      const chip = panelChip(t[size], store.size === size, () => {
+        settingsUpdate(store => { store.size = size; });
+        applyEmoteSize();
+        hideTooltip(); // anchored to an emote that just changed size
+        settingsPanelRender();
+      });
+      chip.dataset.kteKey = `size:${size}`;
+      sizeRow.appendChild(chip);
+    }
+    card.appendChild(panelGroup(t.size, sizeRow));
 
     const motionRow = panelEl('div', 'kte-panel-chips');
     for (const mode of MOTION_MODES) {
@@ -4724,18 +4826,53 @@
     const motionNote = prefersReducedMotion() ? t.reducedNote : t.bttvNote;
     card.appendChild(panelGroup(t.animated, motionRow, panelEl('div', 'kte-panel-note', motionNote)));
 
-    const sizeRow = panelEl('div', 'kte-panel-chips');
-    for (const size of Object.keys(EMOTE_SIZES)) {
-      const chip = panelChip(t[size], store.size === size, () => {
-        settingsUpdate(store => { store.size = size; });
-        applyEmoteSize();
-        hideTooltip(); // anchored to an emote that just changed size
+    card.appendChild(panelGroup(t.globals,
+      panelProviderChips('globals', globalsEnabled, (store, provider) => {
+        store.globals[provider] = !store.globals[provider];
+      }),
+      panelEl('div', 'kte-panel-note', t.globalsNote),
+    ));
+
+    // The family's destructive action: last in its group, full width, and
+    // only while there is something to clear. The first click arms it into
+    // two columns, the armed chip and a neutral Cancel.
+    const used = usageLoad().size;
+    if (!used) panelConfirmClear = false;
+    const recentGroup = [];
+    if (used) {
+      const recent = pickerRecentEmotes('');
+      if (recent.length) recentGroup.push(panelRecentStrip(recent));
+      const usedNote = used === 1 && t.usedOne ? t.usedOne : t.usedNote.replace('{n}', String(used));
+      recentGroup.push(panelEl('div', 'kte-panel-note', usedNote));
+      const clearRow = panelEl('div', 'kte-panel-chips');
+      clearRow.style.gridTemplateColumns = panelConfirmClear ? 'repeat(2, minmax(0, 1fr))' : '1fr';
+      const clear = panelChip(panelConfirmClear ? t.confirmClear : t.clear, panelConfirmClear, () => {
+        if (!panelConfirmClear) {
+          panelConfirmClear = true;
+          settingsPanelRender();
+          return;
+        }
+        panelConfirmClear = false;
+        usageClear();
+        pickerRefreshIfBuilt();
+        acRefreshOpen();
         settingsPanelRender();
       });
-      chip.dataset.kteKey = `size:${size}`;
-      sizeRow.appendChild(chip);
+      clear.classList.add('kte-chip-danger');
+      clear.dataset.kteKey = 'clear';
+      clearRow.appendChild(clear);
+      if (panelConfirmClear) {
+        const cancel = panelChip(t.cancel, false, panelDisarmClear);
+        cancel.dataset.kteKey = 'cancel';
+        clearRow.appendChild(cancel);
+      }
+      recentGroup.push(clearRow);
+    } else {
+      // The empty state stands in for the list, as kick-chat-utils'
+      // .kcu-h-empty does.
+      recentGroup.push(panelEl('div', 'kte-panel-empty', t.usedNone));
     }
-    card.appendChild(panelGroup(t.size, sizeRow));
+    card.appendChild(panelGroup(t.recent, ...recentGroup));
 
     const switches = panelEl('div', 'kte-switches');
     switches.append(
@@ -4749,51 +4886,14 @@
     );
     card.appendChild(panelGroup(t.options, switches));
 
-    const used = usageLoad().size;
-    const clearRow = panelEl('div', 'kte-panel-chips');
-    clearRow.style.gridTemplateColumns = panelConfirmClear ? 'repeat(2, minmax(0, 1fr))' : '1fr';
-    const clear = panelChip(panelConfirmClear ? t.confirmClear : t.clear, panelConfirmClear, () => {
-      if (!panelConfirmClear) {
-        panelConfirmClear = true;
-        settingsPanelRender();
-        return;
-      }
-      panelConfirmClear = false;
-      usageClear();
-      pickerRefreshIfBuilt();
-      acRefreshOpen();
-      settingsPanelRender();
-    });
-    clear.classList.add('kte-chip-danger');
-    clear.dataset.kteKey = 'clear';
-    clear.disabled = !used;
-    clearRow.appendChild(clear);
-    if (panelConfirmClear) {
-      const cancel = panelChip(t.cancel, false, () => {
-        panelConfirmClear = false;
-        settingsPanelRender();
-      });
-      cancel.dataset.kteKey = 'cancel';
-      clearRow.appendChild(cancel);
-    }
-    const usedNote = !used ? t.usedNone
-      : used === 1 && t.usedOne ? t.usedOne
-      : t.usedNote.replace('{n}', String(used));
-    const recent = pickerRecentEmotes('');
-    card.appendChild(panelGroup(t.recent,
-      ...(recent.length ? [panelRecentStrip(recent)] : []),
-      panelEl('div', 'kte-panel-note', usedNote),
-      clearRow,
-    ));
-
     card.scrollTop = scrollTop;
     if (focusKey) panelFocusTarget(card, focusKey)?.focus({ preventScroll: true });
   }
 
   // The rebuilt control to focus after a render. Cancel is gone once used, so
-  // its focus goes to the Clear button beside it; a control that is now
-  // disabled (Clear, once there is nothing left to clear) hands it to Close,
-  // which keeps focus inside the dialog.
+  // its focus goes to the Clear button beside it; a control that is now gone
+  // or disabled (Clear, once there is nothing left to clear) hands it to
+  // Close, which keeps focus inside the dialog.
   function panelFocusTarget(card, key) {
     const find = name => card.querySelector(`[data-kte-key="${name}"]:not(:disabled)`);
     return find(key) ?? (key === 'cancel' ? find('clear') : null) ?? find('close');
@@ -5726,6 +5826,8 @@
       const msg = document.createElement('p');
       msg.className = 'kte-picker-empty';
       msg.textContent = pickerEmptyMessage(query);
+      // Loading is announced; the other messages are the answer itself.
+      if (msg.textContent === uiText().emptyLoading) msg.setAttribute('role', 'status');
       wrap.appendChild(msg);
     } else {
       wrap.appendChild(sectionsContainer);
@@ -5959,12 +6061,14 @@
     pickerApplyActiveState(panel);
   }
 
-  // The project icon (`icon.svg`) — the same winking face, minus its dark rounded
-  // plate, since the tab icons sit on the panel background and the buttons round
-  // them anyway (`[&_svg]:rounded-full`, which would shave a plate's corners off).
-  // The path data below is icon.svg's, unchanged; keep the two in step. Only the
-  // viewBox differs: it crops to just outside the face (which spans 10-54) so the
-  // circle fills ~83% of the icon box. Kick's own emote icons are images with
+  // The project icon's winking face, filled like Kick's own tab icons, minus
+  // icon.svg's dark rounded plate, since the tab icons sit on the panel
+  // background and the buttons round them anyway (`[&_svg]:rounded-full`, which
+  // would shave a plate's corners off). icon.svg draws the same face as a line
+  // on its 108 grid (panelMarkIcon() copies that); this is it filled on a 64
+  // grid, every point icon.svg's scaled by 22/26 about the centre, so a change
+  // to the face changes both. The viewBox crops to just outside the face
+  // (which spans 10-54) so the circle fills ~83% of the icon box. Kick's own emote icons are images with
   // their own transparent margin, so a face drawn edge to edge reads too large.
   // Widen the crop to shrink the face, tighten it to grow it.
   function pickerBuildTabIcon() {
