@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.21.5
+// @version      2.21.6
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -25,7 +25,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.21.5';
+  const VERSION = '2.21.6';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -3266,6 +3266,11 @@
         method: 'GET',
         url,
         headers: { Accept: 'application/json' },
+        // The three APIs are public and need no login, so the user's cookies
+        // for 7tv.io, betterttv.net and frankerfacez.com are not sent along:
+        // nothing ties these lookups to a provider account. Managers without
+        // the option ignore it.
+        anonymous: true,
         // Without this a hung provider request never settles, which blocks the
         // failed-provider retry pass in init() forever.
         timeout: FETCH_TIMEOUT,
@@ -4478,6 +4483,12 @@
   // Enter go straight to Kick.
   function acOnInput(e) {
     if (!settingsLoad().autocomplete) return;
+    // While an input method (Japanese, Korean, Chinese, …) is composing, the
+    // text before the cursor is unfinished romaji or pinyin, not a word the
+    // user means; suggesting emotes for it, and opening the popup, would also
+    // take the keys the IME needs (see acOnKeydown). compositionend runs this
+    // again with the committed text.
+    if (e.isComposing) { acHide(); return; }
     const word = acWordBeforeCursor(e.currentTarget);
     const matches = acSearch(word);
     matches.length ? acRender(matches, e.currentTarget) : acHide();
@@ -4490,6 +4501,10 @@
   // send the half-typed message.
   function acOnKeydown(e) {
     if (!acDropdown || !acInput?.contains(e.target)) return;
+    // Arrows, Enter and Tab drive the IME's own candidate list while composing
+    // (keyCode 229 is Safari's composing keydown, sent before isComposing is
+    // set). They are the IME's, not the popup's.
+    if (e.isComposing || e.keyCode === 229) return;
     const take = () => { e.preventDefault(); e.stopPropagation(); };
     if (e.key === 'ArrowDown') { take(); acSetFocus(Math.min(acFocusIdx + 1, acMatches.length - 1)); }
     else if (e.key === 'ArrowUp') { take(); acSetFocus(Math.max(acFocusIdx - 1, 0)); }
@@ -4514,6 +4529,7 @@
     if (el._kteAC) return;
     el._kteAC = true;
     el.addEventListener('input', acOnInput);
+    el.addEventListener('compositionend', acOnInput);
     // Lexical intercepts beforeinput for deletions so input doesn't always fire;
     // keyup is a reliable fallback for backspace/delete.
     el.addEventListener('keyup', e => {
@@ -6360,6 +6376,19 @@
   // ── SPA Routing ──────────────────────────────────────────────────────────
 
   function handleNavigation() {
+    // A page of the same channel (/chan → /chan/videos/…, /chan/about) has the
+    // same emotes. The chat observer watches document.body and re-attaches
+    // autocomplete when the input changes, so only the floating UI tied to
+    // the old page is closed; tearing everything down left chat without
+    // third-party emotes for at least 300 ms and reloaded every provider.
+    if (channelSlug && currentChannelSlug() === channelSlug) {
+      lastNavigationAt = Date.now();
+      acHide();
+      hideTooltip();
+      hideEmoteMenu();
+      queueVisibleEmoteRefresh(routeChatRefreshDelay());
+      return;
+    }
     initSeq++;
     emotesSettled = false;
     lastNavigationAt = Date.now();

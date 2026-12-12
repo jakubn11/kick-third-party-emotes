@@ -15,8 +15,8 @@ function reset(focus) {
 function acCommit(code) { committed = code; }
 function acHide() { hidden++; }
 function acSetFocus(i) { acFocusIdx = i; }
-function key(k, target) {
-  var e = { key: k, target: target ?? inner, prevented: false, stopped: false };
+function key(k, target, extra) {
+  var e = Object.assign({ key: k, target: target ?? inner, prevented: false, stopped: false }, extra);
   e.preventDefault = () => { e.prevented = true; };
   e.stopPropagation = () => { e.stopped = true; };
   acOnKeydown(e);
@@ -59,3 +59,25 @@ check('with the popup closed every key passes', committed === null && !e.stopped
 reset(-1);
 e = key('a');
 check('other keys pass', !e.stopped && !e.prevented);
+
+// An input method (Japanese, Korean, Chinese) uses the arrows, Enter and Tab
+// for its own candidate list while composing; the popup leaves them alone.
+reset(1);
+e = key('Enter', null, { isComposing: true });
+check('Enter while composing goes to the IME', committed === null && !e.stopped && !e.prevented);
+reset(1);
+e = key('ArrowDown', null, { keyCode: 229 });
+check('Safari\'s composing keydown (229) goes to the IME', acFocusIdx === 1 && !e.stopped && !e.prevented);
+
+// acOnInput: no suggestions for unfinished composition text.
+var rendered = 0, searched = [];
+var settingsLoad = () => ({ autocomplete: true });
+var acWordBeforeCursor = () => 'nihon';
+var acSearch = w => { searched.push(w); return [{ code: 'NiHon' }]; };
+var acRender = () => { rendered++; };
+load(['acOnInput']);
+reset(-1);
+acOnInput({ isComposing: true, currentTarget: editor });
+check('while composing: popup closed, nothing searched', hidden === 1 && searched.length === 0 && rendered === 0);
+acOnInput({ isComposing: false, currentTarget: editor });
+check('the committed text is searched again', searched.length === 1 && rendered === 1);

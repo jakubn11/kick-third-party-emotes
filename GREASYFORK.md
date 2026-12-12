@@ -4,12 +4,11 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
-**2.21.5** — Fixes from a code review
+**2.21.6** — No cookies to the emote APIs, IME-friendly autocomplete, steadier navigation
 
-- **A 7TV hiccup no longer costs a channel its BTTV and FFZ emotes** — when 7TV couldn't be asked for a streamer's Twitch account, the script could save "no emotes" (or a same-named stranger's emotes) over the right set. A guess is now never saved, and finding nothing is retried.
-- **Shorter permission list** — the three image hosts are gone from `@connect`; images never used that permission.
-- **Greasemonkey 4** — the script now also tries `GM.xmlHttpRequest`. Still untested there.
-- **Smaller fixes** — a tooltip left behind when the 7TV+ tab redraws, Kick's tab losing its underline after a visit to 7TV+, and emotes named `__proto__` or containing `$&`.
+- **No cookies sent** — emote lists from BTTV, 7TV and FFZ are now fetched without any cookies you have for those sites.
+- **Typing with an IME** — while you compose Japanese, Korean or Chinese text, the emote popup stays closed and the arrow keys, Enter and Tab stay with your input method.
+- **Same-channel pages** — going from a channel to its videos, about page or a VOD keeps the emotes loaded instead of reloading them all.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes/blob/main/CHANGELOG.md)
 
@@ -42,7 +41,7 @@ Open Kick's emote picker and choose the **7TV+** tab to browse, search and toggl
 
 ## Privacy & permissions
 
-- `@grant GM_xmlhttpRequest` and `@grant GM.xmlHttpRequest` (the same function under Greasemonkey 4's name), used only to fetch emote lists from `api.betterttv.net`, `7tv.io` and `api.frankerfacez.com`, the three hosts in `@connect`.
+- `@grant GM_xmlhttpRequest` and `@grant GM.xmlHttpRequest` (the same function under Greasemonkey 4's name), used only to fetch emote lists from `api.betterttv.net`, `7tv.io` and `api.frankerfacez.com`, the three hosts in `@connect`. Those requests are sent without cookies.
 - Emote images are ordinary page images, loaded only from `cdn.betterttv.net`, `cdn.7tv.app` and `cdn.frankerfacez.com`. They don't go through the grant.
 - `@grant GM_registerMenuCommand`, used only to add **Emote settings** to your userscript manager's menu.
 - Settings (`kte_v2_settings`), favourites (`kte_v2_favs`), emote usage counts (`kte_v2_usage`) and the emote-set cache (`kte_v5_*` keys) are kept in `localStorage` and never leave your machine. No analytics, no tracking.

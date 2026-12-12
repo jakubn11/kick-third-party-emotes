@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.21.6] - 2026-12-12
+
+### Changed
+- **Emote lists are fetched without your cookies.** The BTTV, 7TV and FFZ APIs are public, but the userscript manager sent along any cookies you have for `7tv.io`, `betterttv.net` or `frankerfacez.com`. Requests now go out anonymously (`anonymous: true`), so nothing ties the lookups to a provider account. Managers without the option ignore it.
+- **Moving between pages of the same channel keeps the emotes.** Going from a channel to its videos or about page, or to one of its VODs, tore everything down and reloaded every provider, so chat showed plain text codes for at least 300 ms and the picker was reset. A page of the same channel now keeps the loaded emotes; only the tooltip, the emote menu and the autocomplete popup close, and chat is refreshed.
+
+### Fixed
+- **Autocomplete waits for an input method to finish.** While typing Japanese, Korean or Chinese with an IME, the romaji or pinyin being composed could open the emote popup, and the popup then took the arrow keys, Enter and Tab the IME uses to pick a candidate. Nothing is suggested while composing, those keys go to the IME, and the committed text is checked once composition ends. Not yet tried with a real IME.
+
 ## [2.21.5] - 2026-12-12
 
 ### Fixed

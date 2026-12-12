@@ -34,7 +34,7 @@ nextGM = o => { legacyCalls++; o.onload({ status: 200, responseText: '{"via":"GM
 var gmSeen = null;
 var gm4 = {
   xmlHttpRequest(o) {
-    gmSeen = { self: this, url: o.url, method: o.method, timeout: o.timeout };
+    gmSeen = { self: this, url: o.url, method: o.method, timeout: o.timeout, anonymous: o.anonymous };
     o.onload({ status: 200, responseText: '{"via":"GM."}' });
   },
 };
@@ -55,6 +55,7 @@ check('GM_xmlhttpRequest is used when the manager has it', via[0] === 'GM_' && l
 check('otherwise GM.xmlHttpRequest, called on GM with the same options', via[1] === 'GM.'
   && gmSeen.self === gm4 && gmSeen.url === 'https://7tv.io/v3/x' && gmSeen.method === 'GET'
   && gmSeen.timeout === FETCH_TIMEOUT);
+check('provider requests go without the user\'s cookies', gmSeen.anonymous === true);
 check('its failures keep their status', via[2] === 'HTTP 503/503');
 check('neither: a rejected Error that names both, not a ReferenceError',
   /GM_xmlhttpRequest/.test(via[3]) && /GM\.xmlHttpRequest/.test(via[3]) && via[4] === via[3]);

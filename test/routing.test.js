@@ -61,3 +61,29 @@ var second = { isConnected: true };
 found = second;
 waitForInput();
 check('a new channel attaches its own input', attachedAcInput === second && attached.length === 2);
+
+// ─── Navigation within one channel (2.21.6) ───────────────────────────────
+// /chan → /chan/videos/… has the same emotes: nothing is torn down or reloaded.
+var calls = [];
+var initSeq = 0, emotesSettled = true, lastNavigationAt = 0, chatObserver = { disconnect: () => calls.push('disconnect') };
+var visibleRefreshTimer = null, messageProcessQueue = [], messageProcessQueued = false, emoteVersion = 0;
+var emoteMap = new Map([['KEKW', {}]]), activePickerImageLoader = null;
+var channelSlug = 'xqc';
+acHide = () => calls.push('acHide');
+var hideTooltip = () => calls.push('hideTooltip');
+var hideEmoteMenu = () => calls.push('hideEmoteMenu');
+var queueVisibleEmoteRefresh = () => calls.push('refresh');
+var routeChatRefreshDelay = () => 0;
+var pickerMarkContentStale = () => {};
+var resetPicker = () => calls.push('resetPicker');
+var waitForDOMThenInit = () => calls.push('init');
+load(['handleNavigation']);
+location.pathname = '/xqc/videos/abc';
+handleNavigation();
+check('same channel: the emotes stay', emoteMap.size === 1 && emoteVersion === 0 && initSeq === 0);
+check('…no reload, no picker reset, the observer kept', !calls.includes('init') && !calls.includes('resetPicker') && !calls.includes('disconnect'));
+check('…the floating UI closes and chat is refreshed', ['acHide', 'hideTooltip', 'hideEmoteMenu', 'refresh'].every(c => calls.includes(c)));
+calls = [];
+location.pathname = '/trainwreckstv';
+handleNavigation();
+check('another channel: torn down and reloaded', emoteMap.size === 0 && initSeq === 1 && calls.includes('init') && calls.includes('disconnect'));
