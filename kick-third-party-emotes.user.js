@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.21.6
+// @version      2.21.7
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -25,7 +25,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.21.6';
+  const VERSION = '2.21.7';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -3407,18 +3407,21 @@
         const cachedData = record.data;
         fetchAndCache(key, fetcher).then(({ entries, degraded }) => {
           // A guessed set never replaces a cached one, which came from a full lookup.
-          if (degraded) return;
+          if (degraded) { options.onIncomplete?.(); return; }
           if (typeof options.onRefresh === 'function' && !sameEmoteEntries(cachedData, entries)) {
             options.onRefresh(entries, cachedData, key);
           }
         }).catch(() => {
           // Keep serving stale cache when a background refresh fails.
+          options.onIncomplete?.();
         });
       }
       return record.data;
     }
 
-    return (await fetchAndCache(key, fetcher)).entries;
+    const { entries, degraded } = await fetchAndCache(key, fetcher);
+    if (degraded) options.onIncomplete?.();
+    return entries;
   }
 
   // Provider layers for the current channel, kept at module scope so a settings
@@ -3426,6 +3429,11 @@
   // picker down under the user while they click a chip inside it.
   let loadedProviders = new Map(); // loader key → validated entries
   let activeLoaders = [];          // loader descriptors for the current channel
+  // Set by init(): runs again this channel's loaders that gave up, found only a
+  // guessed set, or kept a stale one. A page of the same channel keeps the
+  // emotes instead of re-running init(), so this is what still gives those
+  // loaders another go on the next navigation.
+  let rerunIncompleteLoaders = null;
 
   // When two layers share a code, the higher-ranked one wins: every channel set
   // outranks every global set, and within a tier 7TV beats BTTV beats FFZ (the
@@ -6220,6 +6228,7 @@
     emotesSettled = false;
     loadedProviders = new Map();
     activeLoaders = [];
+    rerunIncompleteLoaders = null;
     preconnectEmoteHosts();
 
     if (!slug) {
@@ -6262,7 +6271,15 @@
     ];
 
     const failedLoaders = [];
+    const incompleteLoaders = new Set();
     activeLoaders = allLoaders;
+
+    // Each run of a loader clears its mark; a guessed, stale or failed-for-good
+    // result sets it again (see cachedLoad's onIncomplete).
+    function runLoader(loader, options = {}) {
+      incompleteLoaders.delete(loader);
+      return loader.fn({ ...options, onIncomplete: () => incompleteLoaders.add(loader) });
+    }
 
     function applyProviderEntries(loader, entries) {
       if (seq !== initSeq || currentChannelSlug() !== slug) return;
@@ -6280,7 +6297,7 @@
     }
 
     // Update chat, autocomplete, and picker incrementally as each provider resolves.
-    const promises = allLoaders.map(loader => loader.fn({
+    const promises = allLoaders.map(loader => runLoader(loader, {
       onRefresh: entries => applyProviderEntries(loader, entries),
     }).then(entries => applyProviderEntries(loader, entries)).catch(err => {
       log(`${loader.key} failed:`, err?.message ?? err);
@@ -6305,7 +6322,7 @@
       log(uiText().retrying.replace('{n}', loaders.length).replace('{s}', delay / 1000));
       setTimeout(async () => {
         if (seq !== initSeq || currentChannelSlug() !== slug) return;
-        const results = await Promise.allSettled(loaders.map(loader => loader.fn()));
+        const results = await Promise.allSettled(loaders.map(loader => runLoader(loader)));
         if (seq !== initSeq || currentChannelSlug() !== slug) return;
         const stillFailing = [];
         let added = 0;
@@ -6326,11 +6343,26 @@
           retryFailedLoaders(stillFailing, attempt + 1);
         } else {
           log(uiText().givingUp.replace('{providers}', stillFailing.map(loader => loader.key).join(', ')));
+          stillFailing.forEach(loader => incompleteLoaders.add(loader));
         }
       }, delay);
     }
 
     if (failedLoaders.length) retryFailedLoaders(failedLoaders, 0);
+
+    rerunIncompleteLoaders = () => {
+      if (seq !== initSeq || currentChannelSlug() !== slug || !incompleteLoaders.size) return;
+      const loaders = [...incompleteLoaders];
+      log(uiText().retrying.replace('{n}', loaders.length).replace('{s}', 0));
+      for (const loader of loaders) {
+        runLoader(loader, { onRefresh: entries => applyProviderEntries(loader, entries) })
+          .then(entries => applyProviderEntries(loader, entries))
+          .catch(err => {
+            log(`${loader.key} failed again:`, err?.message ?? err);
+            incompleteLoaders.add(loader);
+          });
+      }
+    };
   }
 
   // ── Cross-tab sync ───────────────────────────────────────────────────────
@@ -6387,6 +6419,7 @@
       hideTooltip();
       hideEmoteMenu();
       queueVisibleEmoteRefresh(routeChatRefreshDelay());
+      rerunIncompleteLoaders?.();
       return;
     }
     initSeq++;

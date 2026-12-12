@@ -4,6 +4,10 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
+**2.21.7** — Failed emote sources get another go on the same channel
+
+- **Another go for failed sources** — moving to another page of the same channel loads again any provider that had failed or only found a guessed set, while the emotes that loaded fine stay as they are.
+
 **2.21.6** — No cookies to the emote APIs, IME-friendly autocomplete, steadier navigation
 
 - **No cookies sent** — emote lists from BTTV, 7TV and FFZ are now fetched without any cookies you have for those sites.

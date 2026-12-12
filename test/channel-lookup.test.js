@@ -98,19 +98,22 @@ var good = [['realBTTV', { url: 'https://cdn.betterttv.net/emote/abc/2x', source
 function withStaleCache(table) {
   scene(table);
   stored.set('bttv_c_streamer-one', { ts: now - CHANNEL_CACHE_TTL - 1, data: good });
-  var refreshed = [];
-  var result = loadBoth({ onRefresh: entries => refreshed.push(entries) });
-  return { result, refreshed };
+  var refreshed = [], incomplete = [];
+  var result = loadBoth({ onRefresh: entries => refreshed.push(entries), onIncomplete: () => incomplete.push(1) });
+  return { result, refreshed, incomplete };
 }
 var s = withStaleCache({ [SEVENTV_KICK]: 502, [FFZ_BY_NAME]: 404 });
 check('with a stale cached set: it is served', s.result.bttv.entries === good);
 check('and not replaced by an empty one', s.refreshed.length === 0 && stored.get('bttv_c_streamer-one').data === good
   && memoryCache.get('bttv_c_streamer-one').data === good);
+check('the failed refresh is reported as incomplete, to be run again on the next navigation (2.21.7)', s.incomplete.length === 1);
 
 // ─── 7TV fails, the Kick name is someone's Twitch login ───────────────────
 var guess = { [SEVENTV_KICK]: 502, [FFZ_BY_NAME]: ffzSet(555, 'nameFFZ'), [BTTV_OTHER]: bttvSet('nameBTTV') };
 scene(guess);
-r = loadBoth();
+var guessedIncomplete = 0;
+r = loadBoth({ onIncomplete: () => guessedIncomplete++ });
+check('a guessed set is reported as incomplete (2.21.7)', guessedIncomplete === 2);
 check('the by-name sets still load: 7TV being down does not take BTTV and FFZ down',
   codes(r.bttv) === 'nameBTTV' && codes(r.ffz) === 'nameFFZ');
 check('but are not cached, in memory or in storage', stored.size === 0 && memoryCache.size === 0);
@@ -119,7 +122,9 @@ check('nor is the degraded lookup kept', !channelLookups.has('ffz:streamer-one')
 // 7TV is back for the next load: it is asked again, and the real sets land.
 routes = { [SEVENTV_KICK]: linked7tv, [FFZ_BY_ID]: ffzSet(999, 'realFFZ'), [BTTV_REAL]: bttvSet('realBTTV') };
 requested = [];
-r = loadBoth();
+guessedIncomplete = 0;
+r = loadBoth({ onIncomplete: () => guessedIncomplete++ });
+check('a full lookup is not reported as incomplete', guessedIncomplete === 0);
 check('once 7TV answers again the linked account\'s sets replace the guess',
   codes(r.bttv) === 'realBTTV' && codes(r.ffz) === 'realFFZ' && requested.includes(SEVENTV_KICK));
 check('and those are cached', stored.get('bttv_c_streamer-one')?.data[0][0] === 'realBTTV'
@@ -128,6 +133,7 @@ check('and those are cached', stored.get('bttv_c_streamer-one')?.data[0][0] === 
 s = withStaleCache(guess);
 check('a guessed set does not replace a cached one', s.result.bttv.entries === good && s.refreshed.length === 0
   && stored.get('bttv_c_streamer-one').data === good && memoryCache.get('bttv_c_streamer-one').data === good);
+check('…and is reported as incomplete, as is the FFZ set guessed with it', s.incomplete.length === 2);
 
 // The name belongs to an account with no emotes there: not proof of anything.
 scene({ [SEVENTV_KICK]: 502, [FFZ_BY_NAME]: { room: { twitch_id: 555 }, sets: {} }, [BTTV_OTHER]: 404 });

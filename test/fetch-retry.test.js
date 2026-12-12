@@ -105,3 +105,40 @@ check('a provider that never recovers stays out', !loadedProviders.has('7tv_c'))
 check('later passes retry only the still-failing', logs.filter(l => /retrying/.test(l)).join('|')
   === '2 provider(s) failed, retrying in 5s…|2 provider(s) failed, retrying in 15s…|1 provider(s) failed, retrying in 45s…');
 check('giving up is logged', logs.some(l => /^Giving up on 7tv_c until the next page load$/.test(l)));
+
+// ─── Another go on a page of the same channel (2.21.7) ───────────────────
+// Navigating within the channel keeps the emotes instead of re-running
+// init(), so loaders that gave up, or found only a guessed set, run again then.
+fails['7tv_c'] = 0;
+rerunIncompleteLoaders();
+drainMicrotasks();
+check('a provider given up on loads on the next navigation in the channel', loadedProviders.has('7tv_c'));
+var runs = 0;
+load7TVChannel = async () => { runs++; return [['7tv_c', {}]]; };
+rerunIncompleteLoaders();
+drainMicrotasks();
+check('…and is not run again once it loaded', runs === 0);
+
+var guessRuns = 0, guessing = true;
+loadBTTVChannel = async (slug, options) => {
+  guessRuns++;
+  if (guessing) options?.onIncomplete?.();
+  return [['guess' + guessRuns, {}]];
+};
+init();
+drainMicrotasks();
+check('a guessed set is shown', loadedProviders.get('bttv_c')?.[0][0] === 'guess1');
+rerunIncompleteLoaders();
+drainMicrotasks();
+check('…and its loader runs again on the next navigation', guessRuns === 2 && loadedProviders.get('bttv_c')?.[0][0] === 'guess2');
+guessing = false;
+rerunIncompleteLoaders();
+drainMicrotasks();
+check('…until it finds the real set', guessRuns === 3);
+rerunIncompleteLoaders();
+drainMicrotasks();
+check('…after which it is left alone', guessRuns === 3);
+initSeq++;
+fails['7tv_c'] = 99;
+check('an old channel\'s loaders are not rerun after leaving it', (() => { var before = guessRuns; rerunIncompleteLoaders(); drainMicrotasks(); return guessRuns === before; })());
+

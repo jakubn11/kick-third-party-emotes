@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.21.7] - 2026-12-12
+
+### Fixed
+- **Moving to another page of the same channel gives failed emote sources another go again.** Since 2.21.6 such a page keeps the loaded emotes instead of reloading everything, but that reload was also what tried again a provider the script had given up on (after three retries, for example while 7TV was down), a guessed BTTV or FFZ set, and a stale set whose refresh failed. Those stayed until you switched channel or reloaded. Now just those providers are loaded again when you move to another page of the channel; the emotes that loaded fine stay as they are. Checked with stubbed fetches in the tests, not during a real outage.
+
 ## [2.21.6] - 2026-12-12
 
 ### Changed
