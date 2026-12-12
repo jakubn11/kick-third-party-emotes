@@ -4,9 +4,9 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
-**2.21.8** — No more endless "Loading…" when an emote source hangs
+**2.21.9** — Less memory kept after moving around a channel
 
-- **Hung requests end** — a 7TV, BTTV or FFZ request that never answers is given up after 16 seconds and tried again, instead of leaving the emote picker on "Loading…".
+- **Picker images released** — going to another page of the same channel, such as its videos, now releases the images of an emote picker Kick closed with the old page.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes/blob/main/CHANGELOG.md)
 

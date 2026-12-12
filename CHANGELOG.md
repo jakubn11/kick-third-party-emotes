@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.21.9] - 2026-12-13
+
+### Fixed
+- **Moving to another page of the same channel releases a closed emote picker's images.** Since 2.21.6, going from a channel to its videos or about page keeps the emotes instead of reloading them. When Kick removed the open picker with the old page, its loaded emote images stayed in memory, which a channel change has always released. They are now released in both cases. Covered by checks in `test/routing.test.js`.
+
 ## [2.21.8] - 2026-12-12
 
 ### Fixed
