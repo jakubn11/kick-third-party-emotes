@@ -22,7 +22,13 @@ if (typeof URL === 'undefined') {
 function fnSource(name) {
   var m = new RegExp('\\n  (async )?function ' + name + '\\(').exec(SRC);
   if (!m) throw new Error('no function ' + name);
-  var i = SRC.indexOf('{', m.index), depth = 0, j = i;
+  // Past the parameter list first: a default like `options = {}` has braces too.
+  var p = SRC.indexOf('(', m.index), parens = 0;
+  for (; p < SRC.length; p++) {
+    if (SRC[p] === '(') parens++;
+    else if (SRC[p] === ')' && --parens === 0) break;
+  }
+  var i = SRC.indexOf('{', p), depth = 0, j = i;
   for (; j < SRC.length; j++) {
     var c = SRC[j];
     if (c === '{') depth++;

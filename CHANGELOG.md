@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.21.5] - 2026-12-12
+
+### Fixed
+- **A 7TV hiccup no longer costs a channel its BTTV and FFZ emotes.** BTTV and FFZ find a streamer's Twitch account through 7TV, and fall back to a Twitch channel with the same name as the Kick one. When 7TV failed to answer, the script treated that as "no linked account": for a streamer whose Kick name differs from their Twitch name it then found nothing, saved "no emotes" and dropped the set it already had for 15 minutes, or, if the name belonged to someone else on Twitch, saved that person's emotes for hours. Now, when 7TV can't be asked, a same-named channel's emotes are still shown but never saved, and never replace a saved set; finding nothing counts as a failure, which is retried after 5, 15 and 45 seconds like any other. Reproduced and checked offline with simulated provider answers, not during a real 7TV outage.
+- **The tooltip no longer stays behind when the 7TV+ tab redraws.** With the pointer resting on an emote in the picker, a redraw (a provider finishing a refresh, an emote sent from another Kick tab) removed the emote and left its tooltip on screen. The settings panel already handled this. Checked in the test suite, not on live Kick.
+- **Kick's emote tab gets its underline back after a visit to 7TV+.** Choosing the 7TV+ tab takes the highlight off Kick's tab; clicking that same Kick tab again showed its emotes with no tab highlighted, because Kick only redraws the highlight when its active tab changes. The script now puts back the highlight it removed, unless Kick has highlighted another tab itself. Found by reading the code and checked against a stand-in for Kick's tabs; not yet checked on live Kick.
+- **An emote called `__proto__` keeps its usage count**, and one with `$&` in its name no longer garbles its picker button's screen-reader label.
+
+### Changed
+- **Three fewer hosts in the permission list.** `@connect` no longer names `cdn.betterttv.net`, `cdn.7tv.app` and `cdn.frankerfacez.com`. Emote images load as ordinary page images and never went through the userscript manager's request permission; only the three emote-list hosts do (`api.betterttv.net`, `7tv.io`, `api.frankerfacez.com`). Which images may load is unchanged.
+- **Greasemonkey 4: the script now also tries `GM.xmlHttpRequest`**, the only name Greasemonkey 4 documents for the request function, when `GM_xmlhttpRequest` isn't there (`@grant GM.xmlHttpRequest` is new in the header). With neither, each provider fails with a line that says so instead of a `ReferenceError`. Still not tested in Greasemonkey.
+
 ## [2.21.4] - 2026-11-29
 
 ### Fixed

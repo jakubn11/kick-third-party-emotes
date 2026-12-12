@@ -51,6 +51,15 @@ check('another tab\'s inserts are read in', usageCount('Z') === 5 && usageCount(
 check('and refresh the picker, autocomplete and panel', calls.picker === 1 && calls.ac === 1 && calls.panel === 1);
 check('without re-rendering chat', calls.rerender === 0);
 
+// An emote can be named after an Object.prototype key; on a plain object
+// `counts['__proto__'] = …` sets the prototype and JSON drops it.
+usageClear();
+usageBump('__proto__'); usageBump('__proto__'); usageBump('constructor');
+check('an emote named __proto__ keeps its count in storage',
+  /"__proto__":\[2,/.test(localStorage.getItem(USAGE_KEY)));
+usageMap = null;
+check('and reads back', usageCount('__proto__') === 2 && usageCount('constructor') === 1 && usageLoad().size === 2);
+
 // ─── Favourites ───────────────────────────────────────────────────────────
 favToggle('X');
 localStorage.setItem(FAVS_KEY, JSON.stringify({ codes: ['X', 'Y'] })); // another tab stars Y

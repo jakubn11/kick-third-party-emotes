@@ -32,8 +32,8 @@ What each test file covers and how the bundle is built — in [docs/implementati
 The userscript header controls permissions and host access. Keep it valid across all common userscript managers (Tampermonkey, Violentmonkey, Greasemonkey, ScriptCat, or other):
 
 - `@match` should remain scoped to `https://kick.com/*` unless the target changes.
-- Add any new remote domains to `@connect`.
-- Keep `@grant GM_xmlhttpRequest` if fetching third-party APIs cross-origin.
+- Add any new remote domains to `@connect`. It lists only hosts requested through the GM request function (the three provider APIs). The image CDNs are `<img>` loads: they belong in `ALLOWED_CDN_HOSTS`, not `@connect`.
+- Keep `@grant GM_xmlhttpRequest` and `@grant GM.xmlHttpRequest` (Greasemonkey 4's only name for it) if fetching third-party APIs cross-origin. `gmRequest()` picks whichever exists; call it through `fetchJSON`, never directly.
 - `@grant GM_registerMenuCommand` only adds **Emote settings** (`uiText().menuSettings`, in Kick's language at page load since 2.20.0) to the manager's menu. Keep the call behind its `typeof` check: Safari's Userscripts and Greasemonkey 4 don't define it, and the row in Kick's chat settings menu is the entry point there.
 - `@updateURL` / `@downloadURL` point at the latest GitHub release's attached script, `https://github.com/jakubn11/kick-third-party-emotes/releases/latest/download/kick-third-party-emotes.user.js`. Pushing to `main` reaches no one; publishing a release ships it. **Every release must attach the script as exactly `kick-third-party-emotes.user.js`** — a release without it breaks auto-update until the next one. If the repo moves, update both URLs.
 - Bump `@version` on every change — see **Before Every Commit** for which part.
@@ -54,7 +54,7 @@ The function-by-function map — in [docs/implementation-notes.md](docs/implemen
 - `size` is the `--kte-emote-size` CSS variable, not a re-render. `autocomplete: false` leaves the listeners attached and returns early. `preview: false` drops only the image.
 - Context-menu item actions stay inside the menu's guard, not their own `click` listeners.
 - `waitForInput()` observes nothing; the chat observer re-attaches autocomplete.
-- **Picker tab**: `pickerBuildTab()` clones a native tab button (one with an `svg`) and swaps the icon via `pickerBuildTabIcon()`. Don't hand-write it. Size lives in `flex-basis` with `width: auto`, and the floor stays above the 28px icon. Don't copy size attributes onto the icon or give it a backplate. Don't hide the strip's scrollbar.
+- **Picker tab**: `pickerBuildTab()` clones a native tab button (one with an `svg`) and swaps the icon via `pickerBuildTabIcon()`. A `data-active` the script clears on Kick's tab is remembered and put back (`pickerClearNativeActive()` / `pickerRestoreNativeActive()`). Don't hand-write it. Size lives in `flex-basis` with `width: auto`, and the floor stays above the 28px icon. Don't copy size attributes onto the icon or give it a backplate. Don't hide the strip's scrollbar.
 - The sticky chip row hides by `IntersectionObserver` sentinel, not a scroll listener (the scroller varies).
 
 ## External APIs
@@ -63,9 +63,9 @@ The function-by-function map — in [docs/implementation-notes.md](docs/implemen
 - BTTV `https://api.betterttv.net/3`, 7TV `https://7tv.io/v3`, FFZ `https://api.frankerfacez.com/v1`. Endpoints, quirks and the channel-lookup steps are in the notes (*External APIs*).
 
 Rules:
-- The slug is not an identity: resolve through the Kick lookup (slug dashes can be username underscores). 7TV is Kick first, then Twitch. BTTV and FFZ are Twitch only. A 7TV outage is swallowed in `linkedTwitchId` so BTTV and FFZ degrade to the by-name lookup.
+- The slug is not an identity: resolve through the Kick lookup (slug dashes can be username underscores). 7TV is Kick first, then Twitch. BTTV and FFZ are Twitch only. A 7TV outage is swallowed in `linkedTwitchId` so BTTV and FFZ degrade to the by-name lookup. That lookup is then `degraded`, a guess: pass its result through `channelEntries()`, which rejects an empty one and marks any other so `cachedLoad` returns it without caching it or replacing a cached set.
 - BTTV's user endpoint takes a numeric id, never a name. `BTTV_ZERO_WIDTH` is a hardcoded list. 7TV zero-width is bit `1` on the **set entry**, not `flags & 256`. 7TV stills come from `static_name`. FFZ animated URLs are a second map. FFZ `modifier: true` entries are not emotes.
-- One provider failing never stops the others. A loader returns `[]` only for a 404 (`fetchJSONOrNull` / `fetchKickJSONOrNull`). A rejected loader is retried after `PROVIDER_RETRY_DELAYS` (5, 15, 45 s), keeps any stale cache and caches nothing. `fetchJSON` wraps `GM_xmlhttpRequest`'s `onerror` / `onabort` in a real `Error`.
+- One provider failing never stops the others. A loader returns `[]` only for a 404 (`fetchJSONOrNull` / `fetchKickJSONOrNull`). A rejected loader is retried after `PROVIDER_RETRY_DELAYS` (5, 15, 45 s), keeps any stale cache and caches nothing. `fetchJSON` wraps the GM request's `onerror` / `onabort` in a real `Error`.
 - Small global sets are normal. 7TV returns sporadic 502s.
 
 ## DOM And Routing Notes

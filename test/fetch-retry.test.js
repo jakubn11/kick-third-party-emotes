@@ -7,7 +7,7 @@ var log = (...a) => logs.push(a.join(' '));
 // ─── fetchJSON ────────────────────────────────────────────────────────────
 var nextGM;
 var GM_xmlhttpRequest = o => nextGM(o);
-load(['httpError', 'fetchJSON']);
+load(['httpError', 'gmRequest', 'fetchJSON']);
 
 var errors = [];
 nextGM = o => o.onerror({ status: 0, error: 'blocked' });
@@ -27,6 +27,38 @@ check('onerror without detail', errors[1] === 'network error');
 check('onabort rejects instead of hanging', errors[2] === 'aborted');
 check('non-2xx keeps its status', errors[3] === 'HTTP 502/502');
 check('2xx resolves parsed JSON', ok?.ok === 1);
+
+// Greasemonkey 4 has no GM_xmlhttpRequest, only GM.xmlHttpRequest.
+var legacyCalls = 0;
+nextGM = o => { legacyCalls++; o.onload({ status: 200, responseText: '{"via":"GM_"}' }); };
+var gmSeen = null;
+var gm4 = {
+  xmlHttpRequest(o) {
+    gmSeen = { self: this, url: o.url, method: o.method, timeout: o.timeout };
+    o.onload({ status: 200, responseText: '{"via":"GM."}' });
+  },
+};
+var GM = gm4;
+var via = [];
+fetchJSON('both').then(v => via.push(v.via));
+var legacy = GM_xmlhttpRequest;
+GM_xmlhttpRequest = undefined;
+fetchJSON('https://7tv.io/v3/x').then(v => via.push(v.via));
+GM = { xmlHttpRequest: o => o.onload({ status: 503 }) };
+fetchJSON('x').catch(err => via.push(`${err.message}/${err.status}`));
+GM = undefined;
+fetchJSON('x').catch(err => via.push(err instanceof Error && err.message));
+GM = {};
+fetchJSON('x').catch(err => via.push(err instanceof Error && err.message));
+drainMicrotasks();
+check('GM_xmlhttpRequest is used when the manager has it', via[0] === 'GM_' && legacyCalls === 1);
+check('otherwise GM.xmlHttpRequest, called on GM with the same options', via[1] === 'GM.'
+  && gmSeen.self === gm4 && gmSeen.url === 'https://7tv.io/v3/x' && gmSeen.method === 'GET'
+  && gmSeen.timeout === FETCH_TIMEOUT);
+check('its failures keep their status', via[2] === 'HTTP 503/503');
+check('neither: a rejected Error that names both, not a ReferenceError',
+  /GM_xmlhttpRequest/.test(via[3]) && /GM\.xmlHttpRequest/.test(via[3]) && via[4] === via[3]);
+GM_xmlhttpRequest = legacy;
 
 // ─── init() retries ───────────────────────────────────────────────────────
 var timers = [];

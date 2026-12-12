@@ -26,7 +26,7 @@ Safari requires a userscript host app. **[Userscripts](https://apps.apple.com/ap
 
 ## Other browsers (untested)
 
-The script uses standard GM APIs (`GM_xmlhttpRequest`, plus `GM_registerMenuCommand` for an optional menu entry) and should work with any userscript manager that honours `@grant GM_xmlhttpRequest` and `@connect`. Without `GM_registerMenuCommand` (Greasemonkey 4, Safari's Userscripts) the settings panel opens from **Third-party emotes** in Kick's chat settings menu instead. Tested only on Safari + Userscripts; the rest are listed for reference.
+The script uses standard GM APIs (`GM_xmlhttpRequest`, or `GM.xmlHttpRequest` where a manager has only that name, plus `GM_registerMenuCommand` for an optional menu entry) and should work with any userscript manager that honours `@grant GM_xmlhttpRequest` and `@connect`. The grant is used only for the emote lists (`api.betterttv.net`, `7tv.io`, `api.frankerfacez.com`); emote images load as ordinary page images from the providers' CDNs. Without `GM_registerMenuCommand` (Greasemonkey 4, Safari's Userscripts) the settings panel opens from **Third-party emotes** in Kick's chat settings menu instead. Tested only on Safari + Userscripts; the rest are listed for reference.
 
 **[Tampermonkey](https://www.tampermonkey.net)** (Chrome, Firefox, Edge, Safari, Opera):
 1. Install the Tampermonkey extension for your browser.
@@ -43,7 +43,7 @@ The script uses standard GM APIs (`GM_xmlhttpRequest`, plus `GM_registerMenuComm
 2. Click the Greasemonkey icon → **New user script…**.
 3. Fill in any name, click **OK**, then paste the contents of `kick-third-party-emotes.user.js` over the template and save.
 
-Greasemonkey 4 documents the request API only under its new name, `GM.xmlHttpRequest`; the script calls the older `GM_xmlhttpRequest`. If no emotes load and the console shows `GM_xmlhttpRequest is not defined`, use Violentmonkey or Tampermonkey in Firefox instead. Not tested in Greasemonkey.
+Greasemonkey 4 documents the request API only under its new name, `GM.xmlHttpRequest`. Since 2.21.5 the script tries both names: the older `GM_xmlhttpRequest` first, then `GM.xmlHttpRequest`. This is still not tested in Greasemonkey. If no emotes load there (the console then shows `[KickEmotes] … failed:` lines, with `the userscript manager provides neither GM_xmlhttpRequest nor GM.xmlHttpRequest` when neither exists), use Violentmonkey or Tampermonkey in Firefox instead.
 
 **[ScriptCat](https://scriptcat.org)** (Chrome, Firefox, Edge):
 1. Install the ScriptCat extension.
@@ -85,7 +85,7 @@ The userscript metadata includes `@updateURL` and `@downloadURL` pointing at the
 | Emotes from one provider are missing | That provider may be switched off — check its chip at the top of the **7TV+** picker tab. |
 | Global emotes are missing | That provider's global set may be off — check **Global emotes** in the settings panel. |
 | No autocomplete popup | It may be switched off — check **Suggest emotes while typing** in the settings panel. |
-| Emotes appear for global but not channel | The streamer may not have BTTV/7TV/FFZ set up for their channel. BTTV and FFZ only find a channel through a Twitch account linked on the streamer's 7TV profile, or a Twitch channel with the same name. A `[KickEmotes] … failed:` line in the console means a provider was unreachable; it is retried after 5, 15 and 45 seconds, and again on the next page load. |
+| Emotes appear for global but not channel | The streamer may not have BTTV/7TV/FFZ set up for their channel. BTTV and FFZ only find a channel through a Twitch account linked on the streamer's 7TV profile, or a Twitch channel with the same name. A `[KickEmotes] … failed:` line in the console means a provider was unreachable; it is retried after 5, 15 and 45 seconds, and again on the next page load. A line starting `7TV lookup failed` on a BTTV or FFZ channel set means 7TV couldn't be asked for the streamer's Twitch account and no same-named Twitch channel had emotes; it is retried the same way. |
 | 7TV+ tab missing | Close and reopen Kick's native emote picker after the `[KickEmotes] Ready` log appears. |
 | Console says `[KickEmotes] … is standing down` | Two copies of the script are installed — typically a manual copy next to the Greasy Fork or auto-updating one, or two managers both enabled for kick.com. The second copy stopped itself and the first is running normally; remove the duplicate. |
 | Images broken after Kick update | Kick may have changed their chat DOM class names. Open an issue with the new class names found in the browser inspector. |

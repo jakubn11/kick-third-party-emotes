@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.21.4
+// @version      2.21.5
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -9,13 +9,11 @@
 // @match        https://kick.com/*
 // @run-at       document-idle
 // @grant        GM_xmlhttpRequest
+// @grant        GM.xmlHttpRequest
 // @grant        GM_registerMenuCommand
 // @connect      api.betterttv.net
-// @connect      cdn.betterttv.net
 // @connect      7tv.io
-// @connect      cdn.7tv.app
 // @connect      api.frankerfacez.com
-// @connect      cdn.frankerfacez.com
 // @updateURL    https://github.com/jakubn11/kick-third-party-emotes/releases/latest/download/kick-third-party-emotes.user.js
 // @downloadURL  https://github.com/jakubn11/kick-third-party-emotes/releases/latest/download/kick-third-party-emotes.user.js
 // ==/UserScript==
@@ -27,7 +25,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.21.4';
+  const VERSION = '2.21.5';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -1957,7 +1955,9 @@
 
   function usageSave() {
     try {
-      const counts = {};
+      // No prototype: on a plain object, an emote named `__proto__` would set
+      // the prototype instead of adding a key, and its count would not be saved.
+      const counts = Object.create(null);
       for (const [code, v] of usageLoad()) counts[code] = [v.n, v.t];
       localStorage.setItem(USAGE_KEY, JSON.stringify({ ts: Date.now(), counts }));
     } catch { /* quota exceeded – skip silently */ }
@@ -2107,7 +2107,7 @@
 
   const emoteMap = new Map(); // code → { url, source, animated, zeroWidth }
   const memoryCache = new Map(); // provider key → { ts, data }, avoids sync localStorage parse on SPA nav
-  const pendingLoads = new Map(); // provider key → Promise<entries>, deduplicates in-flight API fetches
+  const pendingLoads = new Map(); // provider key → Promise<{ entries, degraded }>, deduplicates in-flight API fetches
 
   // Each channel visit leaves three channel keys in memoryCache, each holding
   // its provider's full entry array. Nothing ever dropped them, so a long
@@ -3244,9 +3244,25 @@
     return err;
   }
 
+  // The manager's cross-origin request function, or null. Most managers
+  // define GM_xmlhttpRequest; Greasemonkey 4 documents only GM.xmlHttpRequest,
+  // which takes the same options.
+  function gmRequest() {
+    if (typeof GM_xmlhttpRequest === 'function') return GM_xmlhttpRequest;
+    if (typeof GM === 'object' && typeof GM?.xmlHttpRequest === 'function') {
+      return options => GM.xmlHttpRequest(options);
+    }
+    return null;
+  }
+
   function fetchJSON(url) {
     return new Promise((resolve, reject) => {
-      GM_xmlhttpRequest({
+      const request = gmRequest();
+      if (!request) {
+        reject(new Error('the userscript manager provides neither GM_xmlhttpRequest nor GM.xmlHttpRequest'));
+        return;
+      }
+      const pending = request({
         method: 'GET',
         url,
         headers: { Accept: 'application/json' },
@@ -3271,6 +3287,9 @@
           : 'network error')),
         onabort: () => reject(new Error('aborted')),
       });
+      // Some managers' GM.xmlHttpRequest also returns a promise that rejects
+      // on failure; the callbacks above already report it.
+      if (typeof pending?.catch === 'function') pending.catch(() => {});
     });
   }
 
@@ -3346,17 +3365,24 @@
     return true;
   }
 
+  // → { entries, degraded }. A fetcher returns its entries, or
+  // `{ entries, degraded: true }` for a set found by guessing (see
+  // channelEntries); that one is handed back but never cached, in memory or in
+  // localStorage, so the next load asks again.
   function fetchAndCache(key, fetcher) {
     if (pendingLoads.has(key)) return pendingLoads.get(key);
 
     const pending = Promise.resolve()
       .then(fetcher)
-      .then(entries => {
+      .then(result => {
+        const degraded = !Array.isArray(result) && result?.degraded === true;
+        const entries = degraded ? result.entries : result;
         const safeEntries = Array.isArray(entries) ? entries.filter(isValidCacheEntry) : [];
-        const record = { ts: Date.now(), data: safeEntries };
-        memoryCacheTouch(key, record);
-        RIC(() => Cache.set(key, safeEntries));
-        return safeEntries;
+        if (!degraded) {
+          memoryCacheTouch(key, { ts: Date.now(), data: safeEntries });
+          RIC(() => Cache.set(key, safeEntries));
+        }
+        return { entries: safeEntries, degraded };
       })
       .finally(() => {
         pendingLoads.delete(key);
@@ -3366,14 +3392,17 @@
     return pending;
   }
 
-  // `fetcher` must return an array of [code, emoteObj] pairs.
+  // `fetcher` must return an array of [code, emoteObj] pairs, or that array
+  // wrapped as `{ entries, degraded: true }` (see fetchAndCache).
   async function cachedLoad(key, fetcher, options = {}) {
     const record = cachedRecord(key);
 
     if (record) {
       if (!isFreshCacheRecord(key, record) && options.revalidate !== false) {
         const cachedData = record.data;
-        fetchAndCache(key, fetcher).then(entries => {
+        fetchAndCache(key, fetcher).then(({ entries, degraded }) => {
+          // A guessed set never replaces a cached one, which came from a full lookup.
+          if (degraded) return;
           if (typeof options.onRefresh === 'function' && !sameEmoteEntries(cachedData, entries)) {
             options.onRefresh(entries, cachedData, key);
           }
@@ -3384,7 +3413,7 @@
       return record.data;
     }
 
-    return fetchAndCache(key, fetcher);
+    return (await fetchAndCache(key, fetcher)).entries;
   }
 
   // Provider layers for the current channel, kept at module scope so a settings
@@ -3437,7 +3466,9 @@
 
   // Shares lookups between the three channel loaders, which all start at once.
   // Short-lived so a background revalidation hours later fetches afresh, and a
-  // rejected lookup is dropped immediately so the retry pass refetches it.
+  // rejected lookup is dropped immediately so the retry pass refetches it. So
+  // is a `degraded` one (see linkedTwitchId), once the loaders already waiting
+  // on it have their answer: the next load should ask 7TV again.
   const CHANNEL_LOOKUP_TTL = 60 * 1000;
   const channelLookups = new Map(); // `${kind}:${slug}` → { ts, promise }
 
@@ -3451,9 +3482,10 @@
     if (!hit) {
       hit = { ts: now, promise: fn() };
       channelLookups.set(key, hit);
-      hit.promise.catch(() => {
+      const drop = () => {
         if (channelLookups.get(key) === hit) channelLookups.delete(key);
-      });
+      };
+      hit.promise.then(value => { if (value?.degraded) drop(); }, drop);
     }
     return hit.promise;
   }
@@ -3495,34 +3527,63 @@
     });
   }
 
-  // The Twitch account linked on 7TV, or null. A 7TV outage also reads as null
-  // here, so it degrades BTTV and FFZ to the by-name lookup instead of failing
-  // them too — one provider being down must not take the others with it.
+  // The Twitch account linked on 7TV → { twitchId, degraded }. `twitchId` is
+  // null both when 7TV says there is none and when 7TV couldn't be asked; only
+  // the second is `degraded` (with the failure in `reason`). A 7TV outage is
+  // swallowed here, so it degrades BTTV and FFZ to the by-name lookup instead
+  // of failing them too — one provider being down must not take the others
+  // with it. But what a degraded lookup finds is a guess: the Kick name may be
+  // another person's Twitch login, or nobody's while the streamer's real
+  // account is linked on 7TV. Callers carry `degraded` along so that guess is
+  // never cached (see channelEntries).
   async function linkedTwitchId(slug) {
-    try { return (await sevenTvKickUser(slug))?.twitchId ?? null; }
-    catch { return null; }
+    try {
+      return { twitchId: (await sevenTvKickUser(slug))?.twitchId ?? null, degraded: false };
+    } catch (e) {
+      return { twitchId: null, degraded: true, reason: String(e?.message ?? e) };
+    }
   }
 
-  // The channel's FFZ room. FFZ has no Kick support, so this is a Twitch room:
-  // the one the streamer linked on 7TV when there is one, otherwise the Kick
-  // username taken as a Twitch login.
+  // The channel's FFZ room → { data, degraded }. FFZ has no Kick support, so
+  // this is a Twitch room: the one the streamer linked on 7TV when there is
+  // one, otherwise the Kick username taken as a Twitch login. `data` is FFZ's
+  // answer, or null when there is no such room.
   function ffzRoom(slug) {
     return channelLookup('ffz', slug, async () => {
       const kick = await kickChannel(slug);
-      if (!kick) return null;
+      if (!kick) return { data: null, degraded: false };
       const linked = await linkedTwitchId(slug);
-      return fetchJSONOrNull(linked
-        ? `${FFZ_API}/room/id/${linked}`
+      const data = await fetchJSONOrNull(linked.twitchId
+        ? `${FFZ_API}/room/id/${linked.twitchId}`
         : `${FFZ_API}/room/${encodeURIComponent(kick.username.toLowerCase())}`);
+      // No room under the Kick name says nothing while 7TV can't be asked for
+      // the linked account. Rejecting gets the loaders retried; "no emotes"
+      // would be cached, and would replace a good cached set.
+      if (!data && linked.degraded) {
+        throw new Error(`7TV lookup failed (${linked.reason}) and FFZ has no room named after the channel`);
+      }
+      return { data, degraded: linked.degraded };
     });
   }
 
-  // → the Twitch account's numeric ID as a string, or null.
+  // → { twitchId, degraded }: the Twitch account's numeric ID as a string, or
+  // null, and whether it was found without 7TV's answer.
   async function channelTwitchId(slug) {
     const linked = await linkedTwitchId(slug);
-    if (linked) return linked;
-    const id = String((await ffzRoom(slug))?.room?.twitch_id ?? '');
-    return isNumericId(id) ? id : null;
+    if (linked.twitchId) return { twitchId: linked.twitchId, degraded: false };
+    const room = await ffzRoom(slug);
+    const id = String(room.data?.room?.twitch_id ?? '');
+    return { twitchId: isNumericId(id) ? id : null, degraded: room.degraded };
+  }
+
+  // What a channel loader hands to cachedLoad once it has gone through
+  // channelTwitchId or ffzRoom. After a degraded lookup a set is a guess: an
+  // empty one rejects, so the loader is retried and nothing is cached, and any
+  // other is marked so it is shown but not cached.
+  function channelEntries(entries, degraded) {
+    if (!degraded) return entries;
+    if (!entries.length) throw new Error('7TV lookup failed and the by-name lookup found no emotes');
+    return { entries, degraded: true };
   }
 
   // ── Emote Loaders ────────────────────────────────────────────────────────
@@ -3547,11 +3608,11 @@
   // first would just add a request that always fails.
   async function loadBTTVChannel(slug, options) {
     return cachedLoad(`bttv_c_${slug}`, async () => {
-      const twitchId = await channelTwitchId(slug);
-      if (!twitchId) return [];
+      const { twitchId, degraded } = await channelTwitchId(slug);
+      if (!twitchId) return channelEntries([], degraded);
       const data = await fetchJSONOrNull(`${BTTV_API}/cached/users/twitch/${twitchId}`);
       const all = [...(data?.channelEmotes ?? []), ...(data?.sharedEmotes ?? [])];
-      return bttvEntries(all, 'BTTV (twitch)');
+      return channelEntries(bttvEntries(all, 'BTTV (twitch)'), degraded);
     }, options);
   }
 
@@ -3605,10 +3666,10 @@
       const user = await sevenTvKickUser(slug);
       if (user) return user.emotes;
       // Kick isn't linked on 7TV — fall back to the channel's Twitch account.
-      const twitchId = await channelTwitchId(slug);
-      if (!twitchId) return [];
+      const { twitchId, degraded } = await channelTwitchId(slug);
+      if (!twitchId) return channelEntries([], degraded);
       const data = await fetchJSONOrNull(`${SEVENTV_API}/users/twitch/${twitchId}`);
-      return parse7TVEmotes(data?.emote_set?.emotes);
+      return channelEntries(parse7TVEmotes(data?.emote_set?.emotes), degraded);
     }, options);
   }
 
@@ -3652,8 +3713,8 @@
 
   async function loadFFZChannel(slug, options) {
     return cachedLoad(`ffz_c_${slug}`, async () => {
-      const room = await ffzRoom(slug);
-      return ffzEntries(room?.sets, 'FFZ (channel)');
+      const { data, degraded } = await ffzRoom(slug);
+      return channelEntries(ffzEntries(data?.sets, 'FFZ (channel)'), degraded);
     }, options);
   }
 
@@ -4970,7 +5031,9 @@
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'kte-picker-btn';
-    btn.setAttribute('aria-label', uiText().insert.replace('{code}', code));
+    // A function, because a replacement string would expand `$&` and the like
+    // in an emote's name.
+    btn.setAttribute('aria-label', uiText().insert.replace('{code}', () => code));
     btn.dataset.code = code;
     setEmoteTooltip(btn, code, emote.source, emoteHoverUrl(emote));
     if (favHas(code)) btn.dataset.kteFav = '1';
@@ -5736,6 +5799,8 @@
     content.hidden = !active;
 
     if (oldContent) {
+      // The hovered button goes without a mouseleave, so its tooltip would stay.
+      if (tipAnchor && oldContent.contains(tipAnchor)) hideTooltip();
       pickerMarkContentStale(oldContent);
       oldContent.replaceWith(content);
     }
@@ -5815,15 +5880,43 @@
     queuePickerInject(panel, pickerProviderInjectDelay());
   }
 
+  // Kick's tabs are highlighted by `data-active`, which Kick writes only when
+  // its own active tab changes. Selecting ours clears it on Kick's tab, and a
+  // click back on that same tab changes nothing on Kick's side, so nothing
+  // would be highlighted. The tabs we clear are therefore remembered
+  // (`data-kte-native-active`) and put back on leaving our tab, unless Kick
+  // has highlighted one itself by then.
+  function pickerNativeTabs(panel) {
+    return [...panel.querySelectorAll('button[data-active]')].filter(button => button.id !== 'kte-picker-tab');
+  }
+
+  function pickerClearNativeActive(panel) {
+    const nativeTabs = pickerNativeTabs(panel);
+    const lit = nativeTabs.filter(button => button.getAttribute('data-active') === 'true');
+    if (!lit.length) return; // already cleared: keep what was remembered then
+    for (const button of nativeTabs) delete button.dataset.kteNativeActive;
+    for (const button of lit) {
+      button.dataset.kteNativeActive = '1';
+      button.setAttribute('data-active', 'false');
+    }
+  }
+
+  function pickerRestoreNativeActive(panel) {
+    const nativeTabs = pickerNativeTabs(panel);
+    const lit = nativeTabs.some(button => button.getAttribute('data-active') === 'true');
+    for (const button of nativeTabs) {
+      if (button.dataset.kteNativeActive !== '1') continue;
+      delete button.dataset.kteNativeActive;
+      if (!lit) button.setAttribute('data-active', 'true');
+    }
+  }
+
   function pickerSetActive(panel, active, refresh = false) {
     const tab = panel.querySelector('#kte-picker-tab');
     if (!tab) return;
 
-    if (active) {
-      panel.querySelectorAll('button[data-active="true"]').forEach(button => {
-        if (button !== tab) button.setAttribute('data-active', 'false');
-      });
-    }
+    if (active) pickerClearNativeActive(panel);
+    else pickerRestoreNativeActive(panel);
 
     tab.setAttribute('data-active', active ? 'true' : 'false');
     if (refresh) pickerRefreshContent(panel);
@@ -6018,6 +6111,7 @@
       child.hidden = false;
       delete child.dataset.kteNativeHidden;
     });
+    pickerRestoreNativeActive(panel);
     panel.querySelector('#kte-picker-tab')?.remove();
     const content = panel.querySelector('#kte-picker-content');
     pickerMarkContentStale(content);
