@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.21.10
+// @version      2.21.11
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -25,7 +25,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.21.10';
+  const VERSION = '2.21.11';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -5823,16 +5823,28 @@
     }
 
     if (!any) {
-      const msg = document.createElement('p');
-      msg.className = 'kte-picker-empty';
-      msg.textContent = pickerEmptyMessage(query);
-      // Loading is announced; the other messages are the answer itself.
-      if (msg.textContent === uiText().emptyLoading) msg.setAttribute('role', 'status');
-      wrap.appendChild(msg);
+      wrap.appendChild(pickerEmptyNode(pickerEmptyMessage(query)));
     } else {
       wrap.appendChild(sectionsContainer);
     }
     return wrap;
+  }
+
+  // The 7TV+ tab's message when it has no emotes to show. Loading is
+  // announced; the other messages are the answer itself. A live region that
+  // arrives with its text already in it is usually not read out, so the
+  // loading one goes in empty and gets its words a moment later.
+  const PICKER_STATUS_DELAY_MS = 100;
+  function pickerEmptyNode(text) {
+    const msg = document.createElement('p');
+    msg.className = 'kte-picker-empty';
+    if (text !== uiText().emptyLoading) {
+      msg.textContent = text;
+      return msg;
+    }
+    msg.setAttribute('role', 'status');
+    setTimeout(() => { msg.textContent = text; }, PICKER_STATUS_DELAY_MS);
+    return msg;
   }
 
   // Provider groups are alphabetical. Under a search, an exact match comes

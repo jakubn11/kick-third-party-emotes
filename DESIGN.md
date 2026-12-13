@@ -133,7 +133,9 @@ Numbers that line up (times, counts) use `font-variant-numeric: tabular-nums`.
 
 ### Floating button
 
-Buttons over the player and on toasts: kick-fullscreen-chat's Chat and control buttons, kick-quality-saver's video button, kick-vod-resume's Start over, skip and mark buttons.
+Buttons over the player and on toasts: kick-fullscreen-chat's Chat and control buttons, kick-quality-saver's video button, kick-vod-resume's Start over and skip buttons.
+
+kick-vod-resume's **Mark watched / unwatched** button on a VOD card is not one of them: it sits inside Kick's card, so it is badge-sized like the card badge beside it (`1px 6px` padding, `600 13px/1.5`, `4px` corners). Making it 34px tall would cover the thumbnail.
 
 - `#101013`, `1px solid rgba(255,255,255,.1)`, `8px` radius, the small shadow, `blur(10px)`, `#fff` text in `500 13px/1.2`
 - Padding `7px 12px` with text, `7px` icon-only; an `18px` icon in `#22c55e`. Every one is 34px tall, so they line up side by side: a text-only button sets `min-height: 34px` with `box-sizing: border-box`, since its text alone comes out at about 32px.

@@ -4,12 +4,9 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
-**2.21.10** — The family look, one step further
+**2.21.11** — Screen readers hear the 7TV+ tab loading
 
-- **Status line** — the settings panel's header shows how many providers are on and how animated emotes play.
-- **Tidier panel** — groups in the same order as the other kick-* cards, and *Clear recently used* only appears when there is something to clear.
-- **One hover style** — chips and the right-click menu hover with the green tint; the menu's keyboard focus shows a ring.
-- **New icon** — the winking face as a green line, like the other kick-* icons.
+- **Accessibility** — while the 7TV+ tab's emotes load, a screen reader now reads out "Emotes loading…". The message used to appear with its words already in it, which screen readers usually skip.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes/blob/main/CHANGELOG.md)
 

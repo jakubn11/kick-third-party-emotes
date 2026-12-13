@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.21.11] - 2026-12-13
+
+### Fixed
+- **"Emotes loading…" is read out.** The 7TV+ tab's loading message was marked for screen readers but appeared with its words already in it, and a live region that arrives filled is usually not announced. It now goes in empty and gets its words a tenth of a second later (`pickerEmptyNode()`, tested in `test/picker-empty.test.js`).
+
 ## [2.21.10] - 2026-12-13
 
 ### Changed
