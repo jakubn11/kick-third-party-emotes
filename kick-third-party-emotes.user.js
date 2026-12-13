@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.21.11
+// @version      2.21.12
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -25,7 +25,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.21.11';
+  const VERSION = '2.21.12';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -2402,12 +2402,9 @@
       cursor: pointer;
       transition: background .08s;
     }
-    /* 7px: the menu's 8px corners less its 1px border. The rows between
-       stay square. */
-    .kte-menu-item:first-child {
-      border-top-left-radius: 7px;
-      border-top-right-radius: 7px;
-    }
+    /* 7px: the menu's 8px corners less its 1px border. The header is the
+       first child, so only the last row needs rounding; the rest stay
+       square. */
     .kte-menu-item:last-child {
       border-bottom-left-radius: 7px;
       border-bottom-right-radius: 7px;

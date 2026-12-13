@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.21.12] - 2026-12-13
+
+### Removed
+- **A CSS rule that never applied.** `.kte-menu-item:first-child` was meant to round the emote menu's top row, but the menu's first child is its header, so no row ever matched. Removed, with its comment corrected. Nothing looks different.
+
 ## [2.21.11] - 2026-12-13
 
 ### Fixed
