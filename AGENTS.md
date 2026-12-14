@@ -36,7 +36,7 @@ The userscript header controls permissions and host access. Keep it valid across
 - Keep `@grant GM_xmlhttpRequest` and `@grant GM.xmlHttpRequest` (Greasemonkey 4's only name for it) if fetching third-party APIs cross-origin. `gmRequest()` picks whichever exists; call it through `fetchJSON`, never directly.
 - `@grant GM_registerMenuCommand` only adds **Emote settings** (`uiText().menuSettings`, in Kick's language at page load since 2.20.0) to the manager's menu. Keep the call behind its `typeof` check: Safari's Userscripts and Greasemonkey 4 don't define it, and the row in Kick's chat settings menu is the entry point there.
 - `@updateURL` / `@downloadURL` point at the latest GitHub release's attached script, `https://github.com/jakubn11/kick-third-party-emotes/releases/latest/download/kick-third-party-emotes.user.js`. Pushing to `main` reaches no one; publishing a release ships it. **Every release must attach the script as exactly `kick-third-party-emotes.user.js`** — a release without it breaks auto-update until the next one. If the repo moves, update both URLs.
-- Bump `@version` on every change — see **Before Every Commit** for which part.
+- `@version` and `VERSION` change only in the `Release x.y.z` commit `./bump-version.sh` makes — see **Before Every Commit**.
 
 Do not add `Co-Authored-By:` trailers to git commits.
 
@@ -175,8 +175,8 @@ Keep docs browser-agnostic. When mentioning installation steps, cover the genera
 ## Before Every Commit
 
 1. `test/run.sh` passes (it must end with `all tests passed`); add or update tests for any logic you change.
-2. Bump `@version` and the `VERSION` constant (what the boot line and the duplicate warning report) together: **minor** for a new user-facing feature (provider, UI component, keyboard shortcut); **patch** for a bug fix, style tweak, refactor or internal change; **major** for a breaking change or full rewrite.
-3. Add a `CHANGELOG.md` entry for the new version.
+2. Add a `CHANGELOG.md` entry under `## [Unreleased]`.
+3. Leave `@version` and the `VERSION` constant (what the boot line and the duplicate warning report) alone: they change only in the `Release x.y.z` commit that `./bump-version.sh x.y.z` makes. It moves `[Unreleased]` under `## [x.y.z] - <date>`, sets both, runs `test/run.sh`, commits and creates the annotated tag `vx.y.z`; it pushes nothing. Pick the number by what has landed since the last release: **minor** for a new user-facing feature, **patch** for a bug fix, style tweak, refactor or internal change, **major** for a breaking change or full rewrite.
 4. Update `README.md` if the change is user-facing (features, behaviour, shortcuts, providers, troubleshooting steps); not for internal refactors or fixes users won't see.
 5. Say "this looks like a good point to publish a GitHub Release" after a commit with a security fix, a user-facing feature, or a fix to core functionality (emotes not loading, autocomplete broken, picker missing). Not for docs, internal refactors, formatting or unnoticeable style tweaks. How to publish (tag, attached file, `release-notes`, `GREASYFORK.md`, Greasy Fork) is in the notes (*Before Every Commit — moved from AGENTS.md*).
 
