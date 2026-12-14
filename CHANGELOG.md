@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [2.21.13] - 2026-12-14
+
 ### Added
 
 - `bump-version.sh x.y.z` cuts a release: it refuses on uncommitted changes or an empty `[Unreleased]`, moves those entries under `## [x.y.z] - <date>`, sets the version in `@version` and `VERSION`, runs `test/run.sh`, and only then commits `Release x.y.z` and creates the annotated tag. It pushes nothing and puts every file back if a check fails. The version now changes only in that commit; entries collect under `[Unreleased]`
