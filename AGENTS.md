@@ -72,8 +72,8 @@ Rules:
 
 Kick is an SPA and renames classes. Selectors: `MSG_SELECTORS`, `SKIP_TEXT_SELECTORS` (chrome text, not message content), `INPUT_SELECTORS`, `NON_CHANNEL_SLUGS`. When fixing breakage, **add fallback selectors, don't replace working ones**. How to check them on a live channel without an account, and the measured observer cost (not worth scoping), are in the notes.
 
-- **Chat settings menu** `#chat-settings-panel` (signed-in only): an inline popover on desktop, a vaul drawer on narrow screens. Find the top level by its `ChevronRight` rows; `init()` also runs the row injection once for a menu already open. The template is always a native row, never one tagged `data-kick-family-row`.
-- **Emote picker** `#chat-emotes-picker-panel` exists only where you can post (not logged out, not followers-only you don't follow).
+- **Chat settings menu** (signed-in only): since Kick's December 2026 redesign a `[role="dialog"]` in `#chatroom-footer` with `<button>` rows; before it, `#chat-settings-panel` with `li` rows (kept first in `CHAT_SETTINGS_PANEL_SELECTORS`). Only a dialog holding a `ChevronRight` row counts, since the footer has other dialogs and the picker; the observer flags them without skipping the node. Find the top level by its `ChevronRight` rows; `init()` also runs the row injection once for a menu already open. The template is always a native row, never one tagged `data-kick-family-row`.
+- **Emote picker** `#chat-emotes-picker-panel` exists only where you can post (not logged out, not followers-only you don't follow). Its search box is found through `PICKER_SEARCH_SELECTORS` (`#search-emotes-input` lost its id in the redesign).
 - Keep working: existing messages, new messages, autocomplete, and channel navigation without a reload.
 
 ## Emote Rendering Notes

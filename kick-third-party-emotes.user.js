@@ -3100,10 +3100,13 @@
        read as added by a script: together they sit on one card of the family
        surface (#101013, hairline border), set a little apart from Kick's rows,
        with the green icon tile and a green hover. The same block ships in
-       kick-chat-utils for its "Moderation history" row; keep the two equal. */
-    #chat-settings-panel li[data-kick-family-row] {
+       kick-chat-utils for its "Moderation history" row; keep the two equal.
+       The rows are li in the old #chat-settings-panel and <button> in the
+       redesigned [role="dialog"] menu (2026-12), so the selectors name
+       neither; :is() keeps the id's weight over Kick's utilities. */
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row] {
       cursor: pointer;
-      box-sizing: content-box;
+      box-sizing: border-box;
       border: 0 solid rgba(255,255,255,.1);
       border-left-width: 1px;
       border-right-width: 1px;
@@ -3111,7 +3114,7 @@
       background-color: #101013;
     }
     /* First of the group: the card's top edge, apart from Kick's rows. */
-    #chat-settings-panel li:not([data-kick-family-row]) + li[data-kick-family-row] {
+    :is(#chat-settings-panel, [role="dialog"]) :not([data-kick-family-row]) + [data-kick-family-row] {
       margin-top: 8px;
       border-top-width: 1px;
       border-top-left-radius: 10px;
@@ -3119,7 +3122,7 @@
       box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
     }
     /* Last of the group: the card's bottom edge. */
-    #chat-settings-panel li[data-kick-family-row]:not(:has(+ li[data-kick-family-row])) {
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:not(:has(+ [data-kick-family-row])) {
       border-bottom-width: 1px;
       border-bottom-left-radius: 10px;
       border-bottom-right-radius: 10px;
@@ -3129,25 +3132,25 @@
        toast buttons), painted by the row itself. Kick's own grey hover can sit
        on the row, on any element inside it or on a pseudo-element, so all of
        those are cleared rather than guessing which one Kick uses this week. */
-    #chat-settings-panel li[data-kick-family-row] {
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row] {
       transition: background-color .12s ease;
     }
-    #chat-settings-panel li[data-kick-family-row]:hover,
-    #chat-settings-panel li[data-kick-family-row]:focus-visible {
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:hover,
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:focus-visible {
       background: linear-gradient(rgba(34,197,94,.1), rgba(34,197,94,.1)), #101013 !important;
     }
-    #chat-settings-panel li[data-kick-family-row] *:not([data-kick-family-tile]):not([data-kick-family-tile] *),
-    #chat-settings-panel li[data-kick-family-row]::before,
-    #chat-settings-panel li[data-kick-family-row]::after,
-    #chat-settings-panel li[data-kick-family-row] *::before,
-    #chat-settings-panel li[data-kick-family-row] *::after {
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row] *:not([data-kick-family-tile]):not([data-kick-family-tile] *),
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]::before,
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]::after,
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row] *::before,
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row] *::after {
       background: transparent !important;
     }
-    #chat-settings-panel li[data-kick-family-row]:focus-visible {
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:focus-visible {
       outline: 2px solid rgba(34,197,94,.65);
       outline-offset: -2px;
     }
-    #chat-settings-panel [data-kick-family-tile] {
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-tile] {
       flex: none;
       display: flex;
       align-items: center;
@@ -3161,19 +3164,19 @@
       color: #22c55e;
       transition: border-color .12s ease, background-color .12s ease;
     }
-    #chat-settings-panel [data-kick-family-tile] svg {
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-tile] svg {
       display: block;
       width: 15px;
       height: 15px;
     }
-    #chat-settings-panel li[data-kick-family-row]:hover [data-kick-family-tile],
-    #chat-settings-panel li[data-kick-family-row]:focus-visible [data-kick-family-tile] {
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:hover [data-kick-family-tile],
+    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:focus-visible [data-kick-family-tile] {
       border-color: rgba(34,197,94,.5);
       background: rgba(34,197,94,.18);
     }
     @media (prefers-reduced-motion: reduce) {
-      #chat-settings-panel li[data-kick-family-row],
-      #chat-settings-panel [data-kick-family-tile] {
+      :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row],
+      :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-tile] {
         transition: none;
       }
     }
@@ -4989,18 +4992,48 @@
 
   // ── Chat settings row ────────────────────────────────────────────────────
   // A row in Kick's own chat settings menu (the gear beside Chat, signed-in
-  // viewers only) that opens the settings panel. The menu is
-  // #chat-settings-panel: an inline popover on desktop, a bottom drawer on
-  // narrow screens, with the same list markup in both. Its top level is the
-  // one list whose rows carry a ChevronRight icon — sub-pages have a
-  // ChevronLeft back button and toggle rows instead. Kick re-renders the list
-  // on every open and on coming back from a sub-page, so the chat observer
-  // re-injects whenever the panel changes.
+  // viewers only) that opens the settings panel. Its top level is the one
+  // list whose rows carry a ChevronRight icon — sub-pages have a back button
+  // and toggle rows instead. Kick re-renders the list on every open and on
+  // coming back from a sub-page, so the chat observer re-injects whenever the
+  // menu changes.
+  //
+  // Two generations of markup. Until December 2026 the menu was
+  // #chat-settings-panel holding a ul of li rows. Kick's redesign (checked
+  // 2026-12-19) dropped the id: the menu is now a [role="dialog"] inside
+  // #chatroom-footer whose list is a div of <button> rows (a leading icon, the
+  // label span, and a ChevronRight on rows with a sub-page). The footer holds
+  // other dialogs too, so a dialog counts only once it holds such a row.
 
   const CHAT_SETTINGS_ROW_ID = 'kte-chat-settings-row';
+  const CHAT_SETTINGS_PANEL_SELECTORS = [
+    '#chat-settings-panel',
+    '#chatroom-footer [role="dialog"]',
+  ];
+  const CHAT_SETTINGS_PANEL_SELECTOR = CHAT_SETTINGS_PANEL_SELECTORS.join(', ');
+  const CHAT_SETTINGS_CHEVRON = 'svg[data-ds-icon="ChevronRight"]';
+
+  // A menu row holding the chevron: an li in the old markup, the <button>
+  // itself in the new one. Never one of our own rows.
+  function chatSettingsMenuRowOf(chevron) {
+    const row = chevron?.closest?.('li') ?? chevron?.closest?.('button');
+    return row && !row.hasAttribute?.('data-kick-family-row') ? row : null;
+  }
 
   function chatSettingsMenuList(panel) {
-    return panel?.querySelector('li svg[data-ds-icon="ChevronRight"]')?.closest('ul') ?? null;
+    for (const chevron of panel?.querySelectorAll?.(CHAT_SETTINGS_CHEVRON) ?? []) {
+      const row = chatSettingsMenuRowOf(chevron);
+      if (row?.parentElement) return row.parentElement;
+    }
+    return null;
+  }
+
+  // The open menu, or null: the first candidate that holds the menu's list.
+  function chatSettingsPanel() {
+    for (const panel of document.querySelectorAll(CHAT_SETTINGS_PANEL_SELECTOR)) {
+      if (chatSettingsMenuList(panel)) return panel;
+    }
+    return null;
   }
 
   // Kick's close button is the only one in the header with a Cross icon.
@@ -5009,7 +5042,7 @@
   }
 
   function chatSettingsRowOpen() {
-    const panel = document.getElementById('chat-settings-panel');
+    const panel = chatSettingsPanel();
     if (panel) chatSettingsMenuClose(panel);
     // A tick later, so the narrow-screen drawer has let go of focus and
     // pointer events before the panel opens over it.
@@ -5043,17 +5076,31 @@
       node.removeAttribute('data-testid');
     }
     row.id = CHAT_SETTINGS_ROW_ID;
-    row.tabIndex = 0;
-    row.setAttribute('role', 'button');
+    // The new markup's row is a <button> already; the old li needs the role.
+    const isButton = String(row.tagName ?? '').toUpperCase() === 'BUTTON';
+    if (isButton) {
+      row.setAttribute('type', 'button');
+    } else {
+      row.tabIndex = 0;
+      row.setAttribute('role', 'button');
+    }
 
     const label = row.querySelector('span');
     if (label) {
       label.textContent = chatSettingsRowLabel();
       label.setAttribute('data-kick-family-label', '');
     }
+    // Kick's empty marks beside the label (the new Identity row's unread dot)
+    // describe Kick's row, not this one.
+    for (const mark of row.querySelectorAll('span')) {
+      if (mark !== label && !mark.textContent.trim() && !mark.querySelector('svg')) mark.remove();
+    }
 
     // Family look (2.15.10): tagged for the shared stylesheet (card, hover),
-    // and Kick's chevron becomes the panel header's green icon tile.
+    // and Kick's first icon becomes the panel header's green icon tile. In the
+    // old markup that was the chevron; the new rows lead with their own icon
+    // and end with the chevron, which goes, since this row opens the panel
+    // rather than a sub-page.
     row.setAttribute('data-kick-family-row', '');
     const nativeIcon = row.querySelector('svg');
     if (nativeIcon) {
@@ -5063,13 +5110,17 @@
       tile.appendChild(panelMarkIcon());
       nativeIcon.replaceWith(tile);
     }
+    for (const chevron of row.querySelectorAll(CHAT_SETTINGS_CHEVRON)) chevron.remove();
 
     row.addEventListener('click', chatSettingsRowOpen);
-    row.addEventListener('keydown', e => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      e.preventDefault();
-      chatSettingsRowOpen();
-    });
+    // A <button> turns Enter and Space into a click by itself.
+    if (!isButton) {
+      row.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        chatSettingsRowOpen();
+      });
+    }
     return row;
   }
 
@@ -5130,8 +5181,8 @@
       return;
     }
     // One of Kick's own rows, never another kick-* script's restyled one.
-    const template = [...list.children].find(li =>
-      !li.hasAttribute?.('data-kick-family-row') && li.querySelector('svg[data-ds-icon="ChevronRight"]'));
+    const template = [...list.children].find(row =>
+      !row.hasAttribute?.('data-kick-family-row') && row.querySelector(CHAT_SETTINGS_CHEVRON));
     if (!template) return;
     list.appendChild(chatSettingsBuildRow(template));
   }
@@ -5890,6 +5941,21 @@
     return panel;
   }
 
+  // The picker's search box. It had the id until Kick's December 2026
+  // redesign, which gave it a generated one (checked 2026-12-19).
+  const PICKER_SEARCH_SELECTORS = [
+    '#search-emotes-input',
+    'input[type="search"]',
+  ];
+
+  function pickerFindSearchInput(panel) {
+    for (const selector of PICKER_SEARCH_SELECTORS) {
+      const input = panel.querySelector(selector);
+      if (input) return input;
+    }
+    return null;
+  }
+
   function pickerFindParts(panel) {
     const tabButtons = [...panel.querySelectorAll('button[data-active]')];
     const tabsRow = tabButtons
@@ -5898,7 +5964,7 @@
       ?? tabButtons[0]?.parentElement;
     if (!tabsRow) return null;
 
-    const searchInput = panel.querySelector('#search-emotes-input');
+    const searchInput = pickerFindSearchInput(panel);
     let header = searchInput ? pickerCommonAncestor(searchInput, tabsRow, panel) : null;
     let mainGrid = header?.parentElement ?? null;
 
@@ -6293,6 +6359,12 @@
             chatSettingsChanged = true;
             continue;
           }
+          // The redesigned menu is one of several footer dialogs, so this only
+          // flags a look; the node still goes on to the picker and chat checks.
+          if (added.closest?.(CHAT_SETTINGS_PANEL_SELECTOR)
+            || added.querySelector?.(CHAT_SETTINGS_PANEL_SELECTOR)) {
+            chatSettingsChanged = true;
+          }
           if (added.id === 'chat-emotes-picker-panel') {
             pickerPanelToInject = added;
             continue;
@@ -6312,7 +6384,7 @@
       }
 
       if (pickerPanelToInject) queuePickerInject(pickerPanelToInject);
-      if (chatSettingsChanged) chatSettingsInject(document.getElementById('chat-settings-panel'));
+      if (chatSettingsChanged) chatSettingsInject(chatSettingsPanel());
       // Kick may replace the chat input element during stream switches — piggyback
       // on this observer (already watching body subtree) to re-attach autocomplete
       // when the tracked input disconnects.
@@ -6379,7 +6451,7 @@
     // when the script starts (a late load) would go without the row until Kick
     // re-rendered it, so add it now. A no-op with the menu closed, or already
     // holding the row.
-    chatSettingsInject(document.getElementById('chat-settings-panel'));
+    chatSettingsInject(chatSettingsPanel());
     waitForInput();
     log(uiText().loadingFor.replace('{slug}', channelSlug));
 

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **The "Third-party emotes" row is back in Kick's chat settings.** Kick's December 2026 redesign rebuilt the menu: it lost its `#chat-settings-panel` id and its list rows became buttons, so the row was never added and the settings panel could only be opened from the userscript manager's menu (where it has one). The menu is now found as the dialog in the chat footer that holds Kick's chevron rows, with the old id kept as a fallback, and the row is cloned from the new buttons: the leading icon becomes the green tile, the chevron and Identity's unread dot are left off. The shared *Family rows* block now names no tag (`:is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]`, border-box) and goes to kick-chat-utils word for word. Checked live on 2026-12-19.
+- **Searching in the picker filters the 7TV+ tab again.** The redesign also took the picker search box's `#search-emotes-input` id, so typing a search left every group unfiltered. It is now found by `input[type="search"]` as well (`PICKER_SEARCH_SELECTORS`). Checked live on 2026-12-19.
+
 ## [2.21.13] - 2026-12-14
 
 ### Added
