@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [2.21.14] - 2026-12-19
+
 ### Changed
 - **Autocomplete opens above Kick's quick-emotes strip.** Kick's redesign added a row of quick emotes above the chat input while it has focus, and the suggestions popup covered the middle of it. It now opens above any such strip right over the input (`AC_ABOVE_INPUT_SELECTORS`, `acAnchorTop()`). Checked live on 2026-12-19.
 - **Autocomplete marks emotes Kick will replace with its own.** Kick's chat editor turns a typed name of one of its own emotes (its Global and Emojis sets and the channel's set) into Kick's emote, so picking 7TV's `EZ` or `Clap` sent Kick's. Such rows are now dimmed and marked *→ Kick*. The names come from Kick's same-origin `/emotes/<slug>`, once per channel, leaving out subscriber-only emotes; if that request fails, nothing is marked (`kickEmoteNamesFrom()`, tested in `test/kick-clash.test.js`). Checked live on 2026-12-19.
