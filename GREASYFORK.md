@@ -4,9 +4,10 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
-**2.21.11** — Screen readers hear the 7TV+ tab loading
+**2.21.14** — Works again after Kick's December redesign
 
-- **Accessibility** — while the 7TV+ tab's emotes load, a screen reader now reads out "Emotes loading…". The message used to appear with its words already in it, which screen readers usually skip.
+- **Settings row** — the "Third-party emotes" row is back in Kick's chat settings menu (the gear beside Chat). Kick's redesign rebuilt that menu, so the row had disappeared.
+- **Picker search** — searching in the emote picker filters the 7TV+ tab again.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes/blob/main/CHANGELOG.md)
 
