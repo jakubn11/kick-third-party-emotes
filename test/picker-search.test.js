@@ -13,3 +13,14 @@ check('no search: alphabetical', order('', codes) === 'AYAYApog KEKW POGGERS Pog
 check('exact, then prefix, then substring', order('pog', codes.filter(c => /pog/i.test(c))) === 'Pog POGGERS PogU AYAYApog catPOG');
 check('no exact match: prefix first', order('pogg', ['xPOGGERS', 'POGGERS', 'POGGIES']) === 'POGGERS POGGIES xPOGGERS');
 check('case-insensitive exact match', order('kekw', ['KEKWait', 'KEKW', 'aKEKW']) === 'KEKW KEKWait aKEKW');
+
+// The search box: by its id until Kick's December 2026 redesign, then by type.
+loadConst(['PICKER_SEARCH_SELECTORS']);
+load(['pickerFindSearchInput']);
+function panelWith(found) { return { querySelector: sel => found[sel] || null }; }
+var byId = {}, byType = {};
+check('old picker: found by id',
+  pickerFindSearchInput(panelWith({ '#search-emotes-input': byId, 'input[type="search"]': byType })) === byId);
+check('redesigned picker (generated id): found by type',
+  pickerFindSearchInput(panelWith({ 'input[type="search"]': byType })) === byType);
+check('no search box: null', pickerFindSearchInput(panelWith({})) === null);
