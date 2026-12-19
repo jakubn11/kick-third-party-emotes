@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- **Autocomplete opens above Kick's quick-emotes strip.** Kick's redesign added a row of quick emotes above the chat input while it has focus, and the suggestions popup covered the middle of it. It now opens above any such strip right over the input (`AC_ABOVE_INPUT_SELECTORS`, `acAnchorTop()`). Checked live on 2026-12-19.
+- **Autocomplete marks emotes Kick will replace with its own.** Kick's chat editor turns a typed name of one of its own emotes (its Global and Emojis sets and the channel's set) into Kick's emote, so picking 7TV's `EZ` or `Clap` sent Kick's. Such rows are now dimmed and marked *→ Kick*. The names come from Kick's same-origin `/emotes/<slug>`, once per channel, leaving out subscriber-only emotes; if that request fails, nothing is marked (`kickEmoteNamesFrom()`, tested in `test/kick-clash.test.js`). Checked live on 2026-12-19.
+
 ### Fixed
 - **The "Third-party emotes" row is back in Kick's chat settings.** Kick's December 2026 redesign rebuilt the menu: it lost its `#chat-settings-panel` id and its list rows became buttons, so the row was never added and the settings panel could only be opened from the userscript manager's menu (where it has one). The menu is now found as the dialog in the chat footer that holds Kick's chevron rows, with the old id kept as a fallback, and the row is cloned from the new buttons: the leading icon becomes the green tile, the chevron and Identity's unread dot are left off. The shared *Family rows* block now names no tag (`:is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]`, border-box) and goes to kick-chat-utils word for word. Checked live on 2026-12-19.
 - **Searching in the picker filters the 7TV+ tab again.** The redesign also took the picker search box's `#search-emotes-input` id, so typing a search left every group unfiltered. It is now found by `input[type="search"]` as well (`PICKER_SEARCH_SELECTORS`). Checked live on 2026-12-19.

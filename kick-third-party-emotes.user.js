@@ -1719,6 +1719,9 @@
   const FFZ_API = 'https://api.frankerfacez.com/v1';
   // Same-origin, so it goes through the page's fetch — no GM request, no @connect.
   const KICK_CHANNEL_API = '/api/v2/channels';
+  // Kick's own emotes a viewer can type in this channel: the Global and Emojis
+  // sets plus the channel's set. Same-origin, so no @connect.
+  const KICK_EMOTES_API = '/emotes';
 
   // BTTV's API exposes no overlay flag, so its own clients carry this fixed
   // list of zero-width emotes. Without it `cvMask`/`cvHazmat` — both in BTTV
@@ -2154,6 +2157,10 @@
   }
 
   let channelSlug = null;
+  // Kick's own emote names for the current channel (kickEmoteNamesFrom()).
+  // Kick's chat editor turns a typed name from this list into Kick's emote,
+  // so a third-party emote with the same name can't be sent from the input.
+  let kickEmoteNames = new Set();
   let chatObserver = null;
   let initSeq = 0;
   let emoteVersion = 0;
@@ -2328,6 +2335,16 @@
       font-size: 10px;
       line-height: 1;
       flex-shrink: 0;
+    }
+    .kte-ac-kick-note {
+      font-size: 10px;
+      font-weight: 600;
+      flex-shrink: 0;
+      color: rgba(255,255,255,.45);
+    }
+    .kte-ac-kick img,
+    .kte-ac-kick .kte-ac-code {
+      opacity: .5;
     }
     .kte-src-7tv  { color: #4da6ff; }
     .kte-src-bttv { color: #ff6b6b; }
@@ -3599,6 +3616,31 @@
     });
   }
 
+  // The names in Kick's /emotes/<slug> answer: an array of sets, each with an
+  // `emotes` array. A channel's subscriber-only emotes are left out, since
+  // Kick converts them only for its subscribers.
+  function kickEmoteNamesFrom(data) {
+    const names = new Set();
+    for (const set of Array.isArray(data) ? data : []) {
+      for (const emote of Array.isArray(set?.emotes) ? set.emotes : []) {
+        if (emote?.subscribers_only === true) continue;
+        if (isSafeTextToken(emote?.name, 64)) names.add(emote.name);
+      }
+    }
+    return names;
+  }
+
+  // Best effort: a failure only means no clash marks in the autocomplete.
+  async function loadKickEmoteNames(slug, seq) {
+    let names = new Set();
+    try {
+      names = kickEmoteNamesFrom(await fetchKickJSONOrNull(`${KICK_EMOTES_API}/${encodeURIComponent(slug)}`));
+    } catch (e) {
+      log(`Kick emote list for /${slug} failed: ${e?.message ?? e}`);
+    }
+    if (seq === initSeq) kickEmoteNames = names;
+  }
+
   // The streamer's 7TV account, found through its Kick connection →
   // { emotes, twitchId }, or null when they haven't linked Kick on 7TV.
   function sevenTvKickUser(slug) {
@@ -4383,15 +4425,39 @@
 
   let acResizeObserver = null;
 
+  // Kick strips that sit just above the input and would be half covered by
+  // the popup: since the December 2026 redesign, a row of quick emotes that
+  // shows while the input has focus.
+  const AC_ABOVE_INPUT_SELECTORS = [
+    '#quick-emotes-holder',
+  ];
+  const AC_ABOVE_INPUT_GAP = 48;
+
+  // The top edge the popup opens above: the input's, or that of a visible
+  // strip right above it. Rects are plain { top, bottom, width, height }.
+  function acAnchorTop(inputRect, stripRects) {
+    let top = inputRect.top;
+    for (const r of stripRects) {
+      if (!r || r.width <= 0 || r.height <= 0) continue;
+      if (r.bottom > inputRect.top + 1 || inputRect.top - r.bottom > AC_ABOVE_INPUT_GAP) continue;
+      top = Math.min(top, r.top);
+    }
+    return top;
+  }
+
   // (Re)position the open popup from the input's current rect: anchor to the
-  // input's left edge, open upward, cap height to the space above the input,
-  // and shift left if it would overflow the right viewport edge.
+  // input's left edge, open upward above the input (and any strip of Kick's
+  // right above it), cap height to the space above, and shift left if it
+  // would overflow the right viewport edge.
   function acPosition() {
     if (!acDropdown || !acInput?.isConnected) return;
     const rect = acInput.getBoundingClientRect();
+    const strips = AC_ABOVE_INPUT_SELECTORS
+      .map(selector => document.querySelector(selector)?.getBoundingClientRect());
+    const top = acAnchorTop(rect, strips);
     acDropdown.style.left = `${rect.left}px`;
-    acDropdown.style.bottom = `${window.innerHeight - rect.top + 6}px`;
-    acDropdown.style.maxHeight = `${Math.max(120, rect.top - 14)}px`;
+    acDropdown.style.bottom = `${window.innerHeight - top + 6}px`;
+    acDropdown.style.maxHeight = `${Math.max(120, top - 14)}px`;
     const overflow = acDropdown.getBoundingClientRect().right - (window.innerWidth - 8);
     if (overflow > 0) acDropdown.style.left = `${Math.max(8, rect.left - overflow)}px`;
   }
@@ -4541,6 +4607,16 @@
       srcEl.textContent = srcName;
 
       row.append(img, nameEl);
+      // Kick swaps a typed name of its own emotes for its emote, so this row
+      // would send Kick's, not the one pictured. Marked, not hidden: the
+      // pictured emote still shows in chat when others post its name.
+      if (kickEmoteNames.has(code)) {
+        row.classList.add('kte-ac-kick');
+        const kickEl = document.createElement('span');
+        kickEl.className = 'kte-ac-kick-note';
+        kickEl.textContent = '→ Kick';
+        row.appendChild(kickEl);
+      }
       if (favHas(code)) {
         const favEl = document.createElement('span');
         favEl.className = 'kte-ac-fav';
@@ -6440,6 +6516,8 @@
     }
 
     channelSlug = slug;
+    kickEmoteNames = new Set();
+    loadKickEmoteNames(slug, seq);
     emoteMap.clear();
     emoteVersion++;
     acHide();

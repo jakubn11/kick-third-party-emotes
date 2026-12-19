@@ -59,7 +59,7 @@ The function-by-function map — in [docs/implementation-notes.md](docs/implemen
 
 ## External APIs
 
-- Kick `/api/v2/channels/<slug>`, same-origin with the page's `fetch` (no `@connect`).
+- Kick `/api/v2/channels/<slug>`, same-origin with the page's `fetch` (no `@connect`). Kick `/emotes/<slug>` likewise, once per channel, only for the autocomplete's *→ Kick* mark (`kickEmoteNames`); a failure leaves nothing marked.
 - BTTV `https://api.betterttv.net/3`, 7TV `https://7tv.io/v3`, FFZ `https://api.frankerfacez.com/v1`. Endpoints, quirks and the channel-lookup steps are in the notes (*External APIs*).
 
 Rules:
@@ -96,6 +96,7 @@ Autocomplete is intentionally lightweight and local:
 - It displays up to 8 results.
 - It supports contenteditable inputs and textarea/input fallbacks.
 - It uses `document.execCommand('insertText')` for contenteditable insertion to preserve frontend reactivity.
+- A code in `kickEmoteNames` is dimmed and marked *→ Kick*: Kick's editor swaps a typed Kick emote name for Kick's emote. The popup opens above any strip in `AC_ABOVE_INPUT_SELECTORS` (`acAnchorTop()`).
 - Tab completes the top match; Enter completes only an explicitly focused row and otherwise closes the popup and lets Kick send. Closing on Enter is not cosmetic: Kick clears the Lexical editor programmatically, which fires no `input` event, so nothing else would take the popup down.
 
 If modifying autocomplete, test both insertion and keyboard handling in the actual Kick chat input.
