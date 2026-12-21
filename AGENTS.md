@@ -96,7 +96,7 @@ Autocomplete is intentionally lightweight and local:
 - It displays up to 8 results.
 - It supports contenteditable inputs and textarea/input fallbacks.
 - It uses `document.execCommand('insertText')` for contenteditable insertion to preserve frontend reactivity.
-- A code in `kickEmoteNames` is dimmed and marked *→ Kick*: Kick's editor swaps a typed Kick emote name for Kick's emote. The popup opens above any strip in `AC_ABOVE_INPUT_SELECTORS` (`acAnchorTop()`).
+- A code in `kickEmoteNames` is dimmed and marked *→ Kick*: Kick's editor swaps a typed Kick emote name for Kick's emote. It is listed after every other match, so Tab never completes it first. The popup opens above any strip in `AC_ABOVE_INPUT_SELECTORS` (`acAnchorTop()`).
 - Tab completes the top match; Enter completes only an explicitly focused row and otherwise closes the popup and lets Kick send. Closing on Enter is not cosmetic: Kick clears the Lexical editor programmatically, which fires no `input` event, so nothing else would take the popup down.
 
 If modifying autocomplete, test both insertion and keyboard handling in the actual Kick chat input.

@@ -45,7 +45,7 @@ check('…and so does the picker tab', !/'(Load more|Show less|Loading\.\.\.|Fav
 var popupSrc = fnSource('showEmoteMenu') + '\n' + fnSource('acRender');
 check('…and the right-click menu and autocomplete', /uiText\(\)/.test(fnSource('showEmoteMenu')) && /uiText\(\)/.test(fnSource('acRender')) &&
   !/'(Add to favourites|Remove from favourites|Copy name|Copy image URL|Emotes)'/.test(popupSrc) && !/`Open on /.test(popupSrc) && !/navigate {2}·/.test(popupSrc));
-check('the autocomplete hint keeps the keys as they are on the keyboard', langs.every(l => /^↑↓ .+ {2}· {2}Tab\/(Enter|Entrée|Invio) .+ {2}· {2}(Esc|Échap) /.test(UI_TEXT[l].acHint)));
+check('the autocomplete hint keeps the keys as they are on the keyboard', langs.every(l => /^↑↓ .+ {2}· {2}Tab .+ {2}· {2}(Esc|Échap) /.test(UI_TEXT[l].acHint)));
 
 // The console and the manager-menu entry (2.20.0).
 check('console placeholders are there, once', langs.every(l => [['active', '{v}'], ['duplicate', '{v}'], ['duplicate', '{running}'],

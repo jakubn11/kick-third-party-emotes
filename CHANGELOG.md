@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **Tab no longer completes an emote Kick replaces.** Typing `Cla` put 7TV's `Clap` first, so Tab inserted it and Kick's editor swapped it for Kick's own `Clap`. A name Kick's emotes use (the *→ Kick* rows) now goes after every other match (`acSearch()`, tested in `test/kick-clash.test.js`). Found in the live review on 2026-12-21.
+- **The autocomplete hint no longer says Enter selects.** It read *Tab/Enter select*, but Enter completes only a row picked with the arrow keys and otherwise lets Kick send. The hint now reads *↑↓ navigate · Tab select · Esc close*, in every language.
+
 ## [2.21.14] - 2026-12-19
 
 ### Changed
