@@ -2237,11 +2237,11 @@
       display: none;
       position: fixed;
       transform: translateX(-50%);
-      background: #101013;
+      background: #181b1f;
       color: #fff;
       font-size: 12px;
-      font-weight: 600;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-weight: 500;
+      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       line-height: 1;
       padding: 7px 12px;
       border-radius: 8px;
@@ -2249,8 +2249,8 @@
       pointer-events: none;
       /* Above the settings panel's backdrop, for its Recently used emotes. */
       z-index: 2147483647;
-      border: 1px solid rgba(255,255,255,.1);
-      box-shadow: 0 8px 24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.05);
+      box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
       flex-direction: column;
@@ -2275,13 +2275,10 @@
        shadow (kick-fullscreen-chat's and kick-quality-saver's settings cards). */
     #kte-ac {
       position: fixed;
-      background: #101013;
-      border: 1px solid rgba(255,255,255,.1);
-      border-radius: 14px;
-      box-shadow:
-        0 24px 64px -16px rgba(0,0,0,.8),
-        0 2px 10px rgba(0,0,0,.45),
-        inset 0 1px 0 rgba(255,255,255,.06);
+      background: #181b1f;
+      border: 1px solid rgba(255,255,255,.05);
+      border-radius: 16px;
+      box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
       overflow-x: hidden;
@@ -2290,15 +2287,13 @@
       z-index: 99999;
       min-width: min(230px, calc(100vw - 16px));
       max-width: min(320px, calc(100vw - 16px));
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     #kte-ac-header {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
-      color: #22c55e;
+      color: #a9adb5;
       padding: 8px 12px 4px;
-      text-transform: uppercase;
-      letter-spacing: .09em;
     }
     .kte-ac-row {
       display: flex;
@@ -2310,7 +2305,9 @@
       transition: background .08s;
     }
     .kte-ac-row:hover,
-    .kte-ac-row.kte-focused { background: rgba(34,197,94,.1); }
+    .kte-ac-row.kte-focused { background: #23272b; }
+    /* The row Enter would insert: the lift alone is too faint to find. */
+    .kte-ac-row.kte-focused { box-shadow: inset 2px 0 0 #22c55e; }
     .kte-ac-row img {
       height: 26px;
       width: 40px;
@@ -2319,28 +2316,28 @@
     }
     .kte-ac-code {
       color: #fff;
-      font: 600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       flex: 1;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .kte-ac-src {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
       flex-shrink: 0;
       opacity: .85;
     }
     .kte-ac-fav {
-      font-size: 10px;
+      font-size: 12px;
       line-height: 1;
       flex-shrink: 0;
     }
     .kte-ac-kick-note {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
       flex-shrink: 0;
-      color: rgba(255,255,255,.45);
+      color: #a9adb5;
     }
     .kte-ac-kick img,
     .kte-ac-kick .kte-ac-code {
@@ -2361,20 +2358,20 @@
       color: #fff;
     }
     .kte-tip-sep {
-      color: rgba(255,255,255,.45);
+      color: #a9adb5;
       font-weight: 600;
     }
     .kte-tip-source {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
       opacity: .85;
     }
     #kte-ac-footer {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 500;
-      color: rgba(255,255,255,.45);
+      color: #a9adb5;
       padding: 4px 12px 7px;
-      border-top: 1px solid rgba(255,255,255,.1);
+      border-top: 1px solid rgba(255,255,255,.05);
     }
 
     /* Emote context menu */
@@ -2382,26 +2379,25 @@
       position: fixed;
       z-index: 99999;
       min-width: 160px;
-      background: #101013;
-      border: 1px solid rgba(255,255,255,.1);
-      border-radius: 8px;
-      box-shadow: 0 8px 24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+      background: #181b1f;
+      border: 1px solid rgba(255,255,255,.05);
+      border-radius: 12px;
+      box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
       overflow: hidden;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      /* No padding, as in the family rows card: full-width rows meet the
-         menu's edges, and the end rows take its corners. */
-      padding: 0;
+      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      /* 4px in, so the rows' 8px corners sit concentric with the menu's 12px. */
+      padding: 4px;
     }
     .kte-menu-header {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 7px 12px;
-      margin-bottom: 0;
-      border-bottom: 1px solid rgba(255,255,255,.1);
-      font: 600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+      padding: 8px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+      font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       color: #fff;
     }
     .kte-menu-item {
@@ -2411,29 +2407,23 @@
       background: transparent;
       border: 0;
       color: #fff;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1;
-      padding: 7px 12px;
+      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.3;
+      padding: 8px;
+      border-radius: 8px;
       cursor: pointer;
       transition: background .08s;
     }
-    /* 7px: the menu's 8px corners less its 1px border. The header is the
-       first child, so only the last row needs rounding; the rest stay
-       square. */
-    .kte-menu-item:last-child {
-      border-bottom-left-radius: 7px;
-      border-bottom-right-radius: 7px;
-    }
     .kte-menu-item:hover,
     .kte-menu-item:focus-visible {
-      background: rgba(34,197,94,.1);
+      background: rgba(255,255,255,.05);
       outline: none;
     }
     /* Inset: #kte-menu's overflow: hidden would clip a ring outside the row. */
     .kte-menu-item:focus-visible {
-      outline: 2px solid rgba(34,197,94,.65);
+      outline: 2px solid #22c55e;
       outline-offset: -2px;
     }
 
@@ -2443,7 +2433,7 @@
       padding: 8px 10px 8px 20px;
       margin-right: 10px;
       color: #efeff1;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       box-sizing: border-box;
       min-height: 0;
       overflow-y: auto;
@@ -2513,7 +2503,7 @@
       font-size: 9px;
       line-height: 1;
       pointer-events: none;
-      text-shadow: 0 1px 2px rgba(0,0,0,.85);
+      text-shadow: 0 1px 3px rgba(0,0,0,.85);
     }
     /* Kick sizes the tab strip to fit exactly the tabs it ships with, so our
        extra one tips its scroller (overflow-x: auto) into scrolling. Tighten the row
@@ -2590,21 +2580,11 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
-      /* A rounded card rather than a full-bleed bar. It auto-hides once the grid
+      /* Just the chips, on Kick's own panel. The row auto-hides once the grid
          scrolls, so it no longer needs the negative margin that made it cover
          #kte-picker-content's top padding. The bottom margin keeps the first
          section header clear of it. */
       margin: 0 0 12px;
-      /* One inset on every side, and a corner radius of the chip's 8px plus
-         that inset, so the chips' corners sit concentric with the card's. */
-      padding: 6px;
-      /* The settings panel's inset-group surface: a faint lift off Kick's
-         panel, not the opaque #101013 of the floating popups, which read as a
-         black hole inside the grey picker. It hides as soon as the grid
-         scrolls, so nothing ever has to stay legible through it. */
-      border: 1px solid rgba(255,255,255,.06);
-      border-radius: 14px;
-      background: rgba(255,255,255,.026);
       transition: opacity .12s ease, transform .12s ease;
     }
     /* Out of the way while the grid is scrolled, so it never sits on emotes. */
@@ -2616,7 +2596,7 @@
     .kte-picker-settings .kte-chip {
       box-sizing: border-box;
       min-width: 0;
-      min-height: 30px;
+      min-height: 32px;
       padding: 0 .4rem;
       text-align: center;
       white-space: nowrap;
@@ -2624,69 +2604,67 @@
       text-overflow: ellipsis;
     }
     /* The family chip (kick-fullscreen-chat's .kfc-settings-chip,
-       kick-quality-saver's .kqs-chip): neutral at rest, green tint when on. */
+       kick-quality-saver's .kqs-chip): raised grey at rest, tinted when on. */
     .kte-chip {
-      border: 1px solid rgba(255,255,255,.09);
+      border: 0;
       border-radius: 8px;
-      background: rgba(255,255,255,.05);
-      color: rgba(255,255,255,.88);
-      font: 600 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #23272b;
+      color: #a9adb5;
+      font: 600 14px/1 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       padding: 6px 10px;
       cursor: pointer;
-      transition: background .15s ease, border-color .15s ease, color .15s ease;
+      transition: background .15s ease, color .15s ease;
     }
-    /* The family hover: the green tint, border unchanged. */
+    /* The family hover: Kick's light wash and white text. */
     .kte-chip:hover,
     .kte-chip:focus-visible {
-      background: rgba(34,197,94,.1);
+      background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #23272b;
       color: #fff;
       outline: none;
     }
     .kte-chip[data-on="1"] {
       background: rgba(34,197,94,.14);
-      border-color: rgba(34,197,94,.5);
       color: #4ade80;
     }
     .kte-chip[data-on="1"]:hover,
     .kte-chip[data-on="1"]:focus-visible {
       background: rgba(34,197,94,.18);
-      border-color: rgba(34,197,94,.6);
     }
     /* An enabled provider chip wears its own brand colour, for the same reason
        the source badges do — telling providers apart at a glance is the point. */
     .kte-chip[data-on="1"][data-provider="7TV"] {
-      background: rgba(77,166,255,.14); border-color: rgba(77,166,255,.5); color: #4da6ff;
+      background: rgba(77,166,255,.14); color: #4da6ff;
     }
     .kte-chip[data-on="1"][data-provider="7TV"]:hover,
     .kte-chip[data-on="1"][data-provider="7TV"]:focus-visible {
-      background: rgba(77,166,255,.18); border-color: rgba(77,166,255,.6);
+      background: rgba(77,166,255,.18);
     }
     .kte-chip[data-on="1"][data-provider="BTTV"] {
-      background: rgba(255,107,107,.14); border-color: rgba(255,107,107,.5); color: #ff6b6b;
+      background: rgba(255,107,107,.14); color: #ff6b6b;
     }
     .kte-chip[data-on="1"][data-provider="BTTV"]:hover,
     .kte-chip[data-on="1"][data-provider="BTTV"]:focus-visible {
-      background: rgba(255,107,107,.18); border-color: rgba(255,107,107,.6);
+      background: rgba(255,107,107,.18);
     }
     .kte-chip[data-on="1"][data-provider="FFZ"] {
-      background: rgba(192,132,252,.14); border-color: rgba(192,132,252,.5); color: #c084fc;
+      background: rgba(192,132,252,.14); color: #c084fc;
     }
     .kte-chip[data-on="1"][data-provider="FFZ"]:hover,
     .kte-chip[data-on="1"][data-provider="FFZ"]:focus-visible {
-      background: rgba(192,132,252,.18); border-color: rgba(192,132,252,.6);
+      background: rgba(192,132,252,.18);
     }
     /* The family empty state (kick-chat-utils' .kcu-h-empty) in Kick's muted
        grey, as it sits inside Kick's picker. */
     .kte-picker-empty {
       color: #a9adb5;
-      font: 500 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       text-align: center;
       padding: 14px 10px;
       margin: 0;
     }
     .kte-picker-limit {
       color: #a9adb5;
-      font-size: 11px;
+      font-size: 12px;
       margin: 0;
     }
     .kte-picker-footer {
@@ -2708,20 +2686,21 @@
          the next row instead of folding its label. */
       flex: none;
       white-space: nowrap;
-      border: 1px solid rgba(34,197,94,.5);
+      border: 0;
       border-radius: 8px;
-      background: rgba(34,197,94,.14);
-      color: #4ade80;
+      background: #23272b;
+      color: #a9adb5;
       cursor: pointer;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 600;
       line-height: 1;
-      padding: 7px 12px;
+      min-height: 32px;
+      padding: 0 12px;
       margin: 0;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      transition: background .15s ease, border-color .15s ease, color .15s ease;
+      transition: background .15s ease, color .15s ease;
     }
     .kte-picker-more::before {
       content: '';
@@ -2729,8 +2708,8 @@
       height: 16px;
       border-radius: 999px;
       background:
-        linear-gradient(#101013, #101013) center / 9px 2px no-repeat,
-        linear-gradient(#101013, #101013) center / 2px 9px no-repeat,
+        linear-gradient(#23272b, #23272b) center / 9px 2px no-repeat,
+        linear-gradient(#23272b, #23272b) center / 2px 9px no-repeat,
         #22c55e;
       display: inline-flex;
       align-items: center;
@@ -2738,16 +2717,15 @@
     }
     .kte-picker-more:hover,
     .kte-picker-more:focus-visible {
-      background: rgba(34,197,94,.18);
-      border-color: rgba(34,197,94,.6);
-      color: #4ade80;
+      background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #23272b;
+      color: #fff;
       outline: none;
     }
     .kte-picker-more:disabled {
       cursor: progress;
       opacity: .68;
     }
-    /* Show less is the family chip at rest: the green stays Load more's alone.
+    /* Both are the family chip at rest; only Load more's disc is green.
        Its minus disc matches Load more's plus disc, which is what sets both
        buttons' height — keep the two in step. */
     .kte-picker-less {
@@ -2756,20 +2734,21 @@
          the next row instead of folding its label. */
       flex: none;
       white-space: nowrap;
-      border: 1px solid rgba(255,255,255,.09);
+      border: 0;
       border-radius: 8px;
-      background: rgba(255,255,255,.05);
-      color: rgba(255,255,255,.88);
+      background: #23272b;
+      color: #a9adb5;
       cursor: pointer;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 600;
       line-height: 1;
-      padding: 7px 12px;
+      min-height: 32px;
+      padding: 0 12px;
       margin: 0;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      transition: background .15s ease, border-color .15s ease, color .15s ease;
+      transition: background .15s ease, color .15s ease;
     }
     .kte-picker-less::before {
       content: '';
@@ -2777,13 +2756,13 @@
       height: 16px;
       border-radius: 999px;
       background:
-        linear-gradient(#101013, #101013) center / 9px 2px no-repeat,
-        rgba(255,255,255,.72);
+        linear-gradient(#23272b, #23272b) center / 9px 2px no-repeat,
+        #a9adb5;
       flex: none;
     }
     .kte-picker-less:hover,
     .kte-picker-less:focus-visible {
-      background: rgba(34,197,94,.1);
+      background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #23272b;
       color: #fff;
       outline: none;
     }
@@ -2794,12 +2773,16 @@
     .kte-chip:focus-visible,
     .kte-picker-more:focus-visible,
     .kte-picker-less:focus-visible {
-      outline: 2px solid rgba(34,197,94,.65);
+      outline: 2px solid #22c55e;
       outline-offset: 2px;
+    }
+    /* The tab scrolls, which would clip a ring outside its first chip. */
+    .kte-picker-settings .kte-chip:focus-visible {
+      outline-offset: -2px;
     }
     /* Inside the cell: it paints with contain, which would clip an outer ring. */
     .kte-picker-btn:focus-visible {
-      outline: 2px solid rgba(34,197,94,.65);
+      outline: 2px solid #22c55e;
       outline-offset: -2px;
     }
     .kte-picker-more[hidden],
@@ -2820,7 +2803,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(6,6,8,.6);
+      background: rgba(9,11,15,.6);
       -webkit-backdrop-filter: blur(3px);
       backdrop-filter: blur(3px);
       animation: kte-panel-fade .16s ease-out;
@@ -2832,16 +2815,15 @@
       overflow-y: auto;
       display: grid;
       align-content: start;
-      gap: .7rem;
+      gap: 1.25rem;
       padding: 1rem;
-      border: 1px solid rgba(255,255,255,.1);
-      border-radius: 14px;
-      background: #101013;
+      border-radius: 18px;
+      background: #181b1f;
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
-      box-shadow: 0 24px 64px -16px rgba(0,0,0,.8), 0 2px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+      box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
       color: #fff;
-      font: 500 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       animation: kte-panel-rise .2s cubic-bezier(.16,1,.3,1);
     }
     @keyframes kte-panel-fade {
@@ -2852,11 +2834,11 @@
       from { opacity: 0; transform: translateY(8px) scale(.97); }
     }
     #kte-panel :focus-visible {
-      outline: 2px solid rgba(34,197,94,.65);
+      outline: 2px solid #22c55e;
       outline-offset: 2px;
     }
     #kte-panel button {
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     /* The family scrollbar: thin, translucent, inset by a transparent border
        so the thumb clears the card's rounded edge. */
@@ -2915,70 +2897,61 @@
       min-width: 0;
     }
     .kte-panel-title {
-      font: 600 13.5px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 700 16px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       letter-spacing: -.01em;
       color: #fff;
     }
     /* The status line, kick-quality-saver's .kqs-sub: one line, the first
        value in green. */
     .kte-panel-sub {
-      font: 500 11px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: rgba(255,255,255,.45);
+      font: 400 12px/1.35 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #a9adb5;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .kte-panel-sub b {
       font-weight: 600;
-      color: #4ade80;
+      color: #a9adb5;
     }
-    /* A red glyph on the neutral chip surface, red tint on hover — the
-       siblings' close button. */
+    /* The siblings' close button: no surface until it is hovered. */
     .kte-panel-close {
       margin-left: auto;
       flex: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       padding: 0;
-      border: 1px solid rgba(255,255,255,.09);
+      border: 0;
       border-radius: 8px;
-      background: rgba(255,255,255,.05);
-      color: #fca5a5;
-      font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: transparent;
+      color: #fff;
+      font: 600 13px/1 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       cursor: pointer;
       -webkit-appearance: none;
       appearance: none;
-      transition: background .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
+      transition: background .15s ease, transform .1s ease;
     }
     .kte-panel-close:hover,
     .kte-panel-close:focus-visible {
-      background: rgba(239,68,68,.14);
-      border-color: rgba(248,113,113,.5);
-      color: #fca5a5;
+      background: rgba(255,255,255,.05);
     }
     .kte-panel-close:active {
       transform: scale(.97);
     }
-    /* One inset group per topic. The card and its groups are grid rows, not
+    /* One group per topic. The card and its groups are grid rows, not
        flex columns: in Safari a group came out a note line short of its
        content, with the Clear recently used button poking out through its
        bottom edge, and grid rows always size to what they hold. */
     .kte-panel-group {
       display: grid;
-      gap: .6rem;
-      padding: .7rem;
-      border: 1px solid rgba(255,255,255,.06);
-      border-radius: 11px;
-      background: rgba(255,255,255,.026);
+      gap: 8px;
     }
     .kte-panel-label {
-      font: 600 10px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
-      letter-spacing: .09em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,.45);
+      font: 600 14px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #fff;
     }
     .kte-panel-chips {
       display: grid;
@@ -2991,7 +2964,7 @@
     #kte-panel .kte-chip {
       box-sizing: border-box;
       min-width: 0;
-      min-height: 32px;
+      min-height: 36px;
       padding: 0 .4rem;
       text-align: center;
       white-space: nowrap;
@@ -3004,19 +2977,28 @@
     #kte-panel .kte-chip:active {
       transform: scale(.97);
     }
-    #kte-panel .kte-chip[data-on="1"] {
-      box-shadow: 0 0 0 3px rgba(34,197,94,.07);
+    /* Pick one of three: Kick's own segmented control, from its Chat
+       appearance settings. A dark track, the choice lifted in it. */
+    #kte-panel .kte-panel-seg {
+      gap: 0;
+      padding: 4px;
+      border-radius: 12px;
+      background: #090b0f;
     }
-    #kte-panel .kte-chip[data-on="1"][data-provider="7TV"] {
-      box-shadow: 0 0 0 3px rgba(77,166,255,.07);
+    #kte-panel .kte-panel-seg .kte-chip {
+      min-height: 34px;
+      background: transparent;
+      padding: 0 2px;
     }
-    #kte-panel .kte-chip[data-on="1"][data-provider="BTTV"] {
-      box-shadow: 0 0 0 3px rgba(255,107,107,.07);
+    #kte-panel .kte-panel-seg .kte-chip:hover {
+      background: transparent;
+      color: #fff;
     }
-    #kte-panel .kte-chip[data-on="1"][data-provider="FFZ"] {
-      box-shadow: 0 0 0 3px rgba(192,132,252,.07);
+    #kte-panel .kte-panel-seg .kte-chip[data-on="1"] {
+      background: #23272b;
+      color: #fff;
     }
-    /* Destructive action: a red glyph at rest, red tint on hover, solid red
+    /* Destructive action: red text at rest, red tint on hover, a stronger one
        once armed — kick-quality-saver's .kqs-chip--danger. */
     #kte-panel .kte-chip-danger {
       color: #fca5a5;
@@ -3024,26 +3006,21 @@
     #kte-panel .kte-chip-danger:hover,
     #kte-panel .kte-chip-danger:focus-visible {
       background: rgba(239,68,68,.14);
-      border-color: rgba(248,113,113,.5);
       color: #fca5a5;
     }
     #kte-panel .kte-chip-danger[data-on="1"],
     #kte-panel .kte-chip-danger[data-on="1"]:hover {
       background: rgba(248,113,113,.18);
-      border-color: #f87171;
       color: #fca5a5;
-      box-shadow: 0 0 0 3px rgba(248,113,113,.08);
     }
     #kte-panel .kte-chip:disabled,
     #kte-panel .kte-chip:disabled:hover {
-      background: rgba(255,255,255,.02);
-      border-color: rgba(255,255,255,.05);
+      background: transparent;
       color: rgba(255,255,255,.28);
-      box-shadow: none;
       cursor: not-allowed;
       transform: none;
     }
-    /* Eight to a row, as square tiles on the chip surface. */
+    /* Eight to a row, as square tiles on the raised grey. */
     .kte-panel-recent {
       display: grid;
       grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -3056,9 +3033,8 @@
       align-items: center;
       justify-content: center;
       aspect-ratio: 1;
-      border: 1px solid rgba(255,255,255,.06);
       border-radius: 8px;
-      background: rgba(255,255,255,.05);
+      background: #23272b;
     }
     .kte-panel-recent-emote img {
       max-width: 70%;
@@ -3067,19 +3043,19 @@
       pointer-events: none;
     }
     .kte-panel-note {
-      font: 500 11px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: rgba(255,255,255,.45);
+      font: 400 12px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #a9adb5;
     }
     /* In place of an empty list, inside its group: kick-chat-utils'
        .kcu-h-empty. */
     .kte-panel-empty {
       padding: 14px 10px;
-      font: 500 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: rgba(255,255,255,.45);
+      font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #a9adb5;
       text-align: center;
     }
     /* Switch rows sit in a gap-less container, so each row's own 7px padding
-       is the only spacing and the hairline falls midway between rows. When the
+       is the only spacing. When the
        block ends a group, the last row's bottom padding is pulled back so the
        group is as tight at the bottom as under its label. */
     .kte-switches {
@@ -3095,36 +3071,32 @@
       justify-content: space-between;
       gap: 12px;
       padding: 7px 0;
-      font: 600 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: rgba(255,255,255,.88);
-    }
-    .kte-switch-row + .kte-switch-row {
-      border-top: 1px solid rgba(255,255,255,.05);
+      font: 400 14px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #fff;
     }
     .kte-switch {
       position: relative;
       flex: none;
-      width: 34px;
-      height: 19px;
+      width: 40px;
+      height: 24px;
       padding: 0;
-      border: 1px solid rgba(255,255,255,.35);
+      border: 1px solid rgba(255,255,255,.4);
       border-radius: 999px;
-      background: rgba(255,255,255,.14);
+      background: transparent;
       cursor: pointer;
-      transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
+      transition: background .18s ease, border-color .18s ease;
     }
     .kte-switch[aria-checked="true"] {
       background: #22c55e;
-      border-color: rgba(34,197,94,.65);
-      box-shadow: 0 0 0 3px rgba(34,197,94,.1);
+      border-color: #22c55e;
     }
     .kte-switch::after {
       content: '';
       position: absolute;
       top: 50%;
-      left: 2px;
-      width: 13px;
-      height: 13px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: #fff;
       box-shadow: 0 1px 3px rgba(0,0,0,.5);
@@ -3132,51 +3104,27 @@
       transition: transform .18s cubic-bezier(.2,.8,.2,1);
     }
     .kte-switch[aria-checked="true"]::after {
-      transform: translate(15px, -50%);
+      transform: translate(16px, -50%);
     }
-    /* Family rows in Kick's chat settings menu (2.15.12). They keep their
-       place and Kick's row metrics (cloned), but wear the family look so they
-       read as added by a script: together they sit on one card of the family
-       surface (#101013, hairline border), set a little apart from Kick's rows,
-       with the green icon tile and a green hover. The same block ships in
-       kick-chat-utils for its "Moderation history" row; keep the two equal.
-       The rows are li in the old #chat-settings-panel and <button> in the
-       redesigned [role="dialog"] menu (2026-12), so the selectors name
-       neither; :is() keeps the id's weight over Kick's utilities. */
+    /* Family rows in Kick's chat settings menu. A plain row like Kick's own:
+       its metrics (cloned), its rounded corners and its light hover. Only the
+       green icon tile says a script added it. The same block ships in
+       kick-chat-utils ("Moderation history") and kick-third-party-emotes
+       ("Third-party emotes"); keep the two equal. The rows are li in the old
+       #chat-settings-panel and <button> in the redesigned [role="dialog"]
+       menu (2026-12), so the selectors name neither; :is() keeps the id's
+       weight over Kick's utilities. */
     :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row] {
       cursor: pointer;
       box-sizing: border-box;
-      border: 0 solid rgba(255,255,255,.1);
-      border-left-width: 1px;
-      border-right-width: 1px;
-      border-radius: 0;
-      background-color: #101013;
-    }
-    /* First of the group: the card's top edge, apart from Kick's rows. */
-    :is(#chat-settings-panel, [role="dialog"]) :not([data-kick-family-row]) + [data-kick-family-row] {
-      margin-top: 8px;
-      border-top-width: 1px;
-      border-top-left-radius: 10px;
-      border-top-right-radius: 10px;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
-    }
-    /* Last of the group: the card's bottom edge. */
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:not(:has(+ [data-kick-family-row])) {
-      border-bottom-width: 1px;
-      border-bottom-left-radius: 10px;
-      border-bottom-right-radius: 10px;
-    }
-    /* Hover and keyboard focus: the family button hover, the green tint
-       over #101013 (kick-fullscreen-chat's control buttons, kick-vod-resume's
-       toast buttons), painted by the row itself. Kick's own grey hover can sit
-       on the row, on any element inside it or on a pseudo-element, so all of
-       those are cleared rather than guessing which one Kick uses this week. */
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row] {
+      border-radius: 12px;
       transition: background-color .12s ease;
     }
+    /* Kick's own hover can sit on the row, on any element inside it or on a
+       pseudo-element, so all of those are cleared and the row paints it. */
     :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:hover,
     :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:focus-visible {
-      background: linear-gradient(rgba(34,197,94,.1), rgba(34,197,94,.1)), #101013 !important;
+      background: rgba(255,255,255,.05) !important;
     }
     :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row] *:not([data-kick-family-tile]):not([data-kick-family-tile] *),
     :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]::before,
@@ -3186,7 +3134,7 @@
       background: transparent !important;
     }
     :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:focus-visible {
-      outline: 2px solid rgba(34,197,94,.65);
+      outline: 2px solid #22c55e;
       outline-offset: -2px;
     }
     :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-tile] {
@@ -3201,24 +3149,18 @@
       border-radius: 8px;
       background: rgba(34,197,94,.1);
       color: #22c55e;
-      transition: border-color .12s ease, background-color .12s ease;
     }
     :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-tile] svg {
       display: block;
       width: 15px;
       height: 15px;
     }
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:hover [data-kick-family-tile],
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:focus-visible [data-kick-family-tile] {
-      border-color: rgba(34,197,94,.5);
-      background: rgba(34,197,94,.18);
-    }
     @media (prefers-reduced-motion: reduce) {
-      :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row],
-      :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-tile] {
+      :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row] {
         transition: none;
       }
     }
+
     /* End of family rows (test/family-style.js compares the block above with the sibling's copy) */
     @media (prefers-reduced-motion: reduce) {
       .kte-panel-backdrop,
@@ -4900,7 +4842,7 @@
       panelEl('div', 'kte-panel-note', t.providersNote),
     ));
 
-    const sizeRow = panelEl('div', 'kte-panel-chips');
+    const sizeRow = panelEl('div', 'kte-panel-chips kte-panel-seg');
     for (const size of Object.keys(EMOTE_SIZES)) {
       const chip = panelChip(t[size], store.size === size, () => {
         settingsUpdate(store => { store.size = size; });
@@ -4913,7 +4855,7 @@
     }
     card.appendChild(panelGroup(t.size, sizeRow));
 
-    const motionRow = panelEl('div', 'kte-panel-chips');
+    const motionRow = panelEl('div', 'kte-panel-chips kte-panel-seg');
     for (const mode of MOTION_MODES) {
       const chip = panelChip(t[mode], store.motion === mode, () => {
         settingsUpdate(store => { store.motion = mode; });
@@ -5153,9 +5095,9 @@
   // Kick's hover and focus classes come off the copy (2.21.1): some are
   // `!important` utilities in Tailwind's cascade layer
   // (`betterhover:hover:bg-[…]!`, a solid grey), and a layered !important outranks the
-  // family stylesheet's unlayered one, so Kick's grey replaced the row's
-  // #101013 under the green tint and the hover read lighter than the family
-  // buttons. The family rows paint their own hover and focus.
+  // family stylesheet's unlayered one, so Kick's grey sat on
+  // top of the row's own hover and read lighter than the rows around it. The
+  // family rows paint their own hover and focus.
   function familyRowStripKickStates(row) {
     for (const node of [row, ...row.querySelectorAll('*')]) {
       const cls = node.getAttribute('class');
