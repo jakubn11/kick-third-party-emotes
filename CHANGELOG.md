@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- **The script follows Kick's new design.** The settings panel, the autocomplete, the emote menu, the tooltip and the 7TV+ tab's buttons take Kick's new greys, rounder corners and larger text. Emote size and animation mode are switchers, as in Kick's own chat settings, and hover is Kick's soft white instead of green. The **Third-party emotes** row in Kick's chat settings looks like Kick's rows, with a green icon tile, and the autocomplete suggestion you reach with the arrow keys has a green bar beside it.
+- `DESIGN.md` describes the new look, and `test/family-style.js` now also checks corner sizes, the smallest text size, the font and the focus ring.
+
 ## [2.21.15] - 2026-12-21
 
 ### Changed

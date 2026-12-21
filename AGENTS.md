@@ -132,15 +132,15 @@ The pre-commit security checks (each restates a rule above) — in [docs/impleme
 The family spec is [DESIGN.md](DESIGN.md), identical in every kick-* repo and checked by `test/family-style.js`. Where it and this file disagree, DESIGN.md wins. Full component notes and reference implementations are in the notes (*UI Design System*).
 
 - Every value is a literal in `_style.textContent`. The script defines **no CSS variables** for colours; don't add `var(--kte-…)`.
-- Allowed non-family colours, and no others without the same kind of reason: provider badges (7TV `#4da6ff`, BTTV `#ff6b6b`, FFZ `#c084fc`, other `#22c55e`, at `opacity: .85`, 10px, 600), the favourite star `#facc15`, and `#a9adb5` / `#efeff1` in the 7TV+ tab to match Kick's picker.
-- `#kte-tip` and `#kte-menu` are small popups; `#kte-ac` is a large one. Picker cells use Kick's grid radius: `12px` in its new design (`html[data-theme="next"]`), `4px` in the old one. The tab track is drawn only in the old design. `#kte-menu` works like the family rows: no padding, the end items take its `7px` inner corners, and the focus ring sits inside the row (`outline-offset: -2px`).
-- Neutral chips and buttons hover with the green `.1` tint, border unchanged; `.kte-picker-btn` keeps its white `.1` hover to mirror Kick's grid, and danger/close keep the red one.
+- Allowed non-family colours, and no others without the same kind of reason: provider badges (7TV `#4da6ff`, BTTV `#ff6b6b`, FFZ `#c084fc`, other `#22c55e`, at `opacity: .85`, 12px, 600), the favourite star `#facc15`, and `#efeff1` in the 7TV+ tab to match Kick's picker.
+- `#kte-tip` is the tooltip (`8px`), `#kte-menu` the menu (`12px`), `#kte-ac` the autocomplete panel (`16px`). Picker cells use Kick's grid radius: `12px` in its new design (`html[data-theme="next"]`), `4px` in the old one. The tab track is drawn only in the old design. `#kte-menu` has `4px` padding around items with `8px` corners, and the focus ring sits inside the row (`outline-offset: -2px`). The autocomplete row under the keyboard gets a green bar on its left.
+- Neutral chips and buttons hover with the white `.05` wash; `.kte-picker-btn` keeps its white `.1` hover to mirror Kick's grid, and danger chips the red one. Emote size and animation mode are segmented controls.
 - Tooltips only through `showTooltip()` / `hideTooltip()`, never a native `title`. The tooltip tracks its anchor via `tipAnchor` plus a capture-phase `scroll` listener.
 - `#kte-panel` is the family settings card, identical to kqs's `.kqs-card` and kfc's `#kfc-settings-panel`. Its card and groups are **grid**, not flex (a Safari bug). Change it together with the siblings.
 - The panel's header has the family status line (`.kte-panel-sub`, kqs's `.kqs-sub`): providers on, then the animation mode. Its groups keep the family order: Providers · Emote size in chat · Animated emotes · Global emotes · Recently used · Options.
 - *Clear recently used* follows the family destructive-action rule: shown only with something to clear, last in its group, full width; armed, it splits into the armed danger chip and *Cancel*. With nothing remembered, the group shows the family empty state (`.kte-panel-empty`) in place of the list.
 - `panelMarkIcon()` draws `icon.svg`'s face as a line (same path data, 6px stroke, round caps and joins, no dark square); `pickerBuildTabIcon()` draws it filled. Change all three together.
-- The picker's chip row uses the panel's inset-group surface, not `#101013`. Under reduced motion it only fades.
+- The picker's chip row has no surface of its own: the chips sit on Kick's panel. Under reduced motion it only fades.
 
 ## Code Style
 

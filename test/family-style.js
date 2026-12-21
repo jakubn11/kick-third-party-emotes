@@ -13,6 +13,10 @@
 //    names every colour in FAMILY.
 // 4. Alphas: every rgba() of a family colour uses an alpha DESIGN.md
 //    documents for that colour, or its exact rgba string is in EXCEPTIONS.
+// 5. Shape and type: every corner radius is one DESIGN.md lists, no text is
+//    smaller than 12px, the system font never comes without Inter in front,
+//    and the focus ring is the solid green one. EXCEPTIONS takes 'radius 4px'
+//    and 'font 9px'.
 //
 // Only the config block differs between repos.
 
@@ -28,28 +32,33 @@ var EXCEPTIONS = {
   'rgb(192,132,252)': "FFZ's chip tints",
   '#facc15':          "the gold favourite star",
   '#efeff1':          "text in the 7TV+ tab, matching Kick's own emote picker around it",
-  '#a9adb5':          "muted text in the 7TV+ tab, matching Kick's emote picker",
+  'radius 4px':       "the emote cells in Kick's old picker design",
+  'font 9px':         "the favourite star over an emote cell",
   '#475054':          "inside a Kick class name copied for the picker tab's underline",
 };
 
 // ── Shared code: keep everything below identical in every kick-* repo ──────
 var FAMILY = [
-  '#101013',          // surface
+  '#181b1f',          // surface
+  '#23272b',          // raised: chips, the lifted choice, an on button
+  '#090b0f',          // sunken: a segmented control's track
+  '#101013',          // icon.svg's square and the cut-outs in its mark
   '#ffffff',          // text
+  '#a9adb5',          // quiet text
   '#22c55e',          // accent green
   '#4ade80',          // green text on a green tint
-  '#f87171',          // red: bans, danger
-  '#fca5a5',          // red glyphs (close, danger chips)
+  '#f87171',          // red: bans
+  '#fca5a5',          // red text (danger chips, the banned badge)
   'rgb(252,165,165)', // the same red, quieter: a count on a pressed red chip
   '#fb923c',          // amber: timeouts
-  'rgb(255,255,255)', // white alphas: borders, chips, muted text
-  'rgb(0,0,0)',       // shadows
-  'rgb(34,197,94)',   // green tints, focus ring
+  'rgb(255,255,255)', // white alphas: the hover wash, hairlines, tracks
+  'rgb(0,0,0)',       // shadows of thumbs and text
+  'rgb(9,11,15)',     // surface shadows, modal backdrop
+  'rgb(34,197,94)',   // green tints
   'rgb(74,222,128)',
   'rgb(248,113,113)',
   'rgb(239,68,68)',   // red hover tint
   'rgb(251,146,60)',
-  'rgb(6,6,8)',       // modal backdrop
 ];
 var START = "/* Family rows in Kick's chat settings menu";
 var END = '/* End of family rows';
@@ -75,7 +84,7 @@ var used = Object.keys(seen);
 var off = used.filter(function (c) { return FAMILY.indexOf(c) < 0 && !EXCEPTIONS[c]; });
 if (off.length) fail('colours outside the family palette (use a family one, or list it in EXCEPTIONS with why): ' + off.join(', '));
 else ok('every colour is a family colour or a listed exception');
-var stale = Object.keys(EXCEPTIONS).filter(function (c) { return !seen[c]; });
+var stale = Object.keys(EXCEPTIONS).filter(function (c) { return !/^(radius|font) /.test(c) && !/^rgba\(/.test(c) && !seen[c]; });
 if (stale.length) fail('EXCEPTIONS lists colours the script no longer uses: ' + stale.join(', '));
 else ok('every listed exception is still used');
 
@@ -187,6 +196,29 @@ if (design !== null) {
     list.forEach(function (k) { print('       ' + k + (undocumented[k] > 1 ? '  ×' + undocumented[k] : '')); });
   }
 }
+
+// 5. Shape and type.
+var RADII = [6, 8, 9, 12, 14, 16, 18, 999];
+var oddShape = {}, usedShape = {};
+function shape(key, bad) {
+  if (!bad) return;
+  usedShape[key] = true;
+  if (!EXCEPTIONS[key]) oddShape[key] = true;
+}
+var css = source.replace(/\/\*[\s\S]*?\*\//g, '');
+var sm, radiusRe = /border-?(?:(?:top|bottom)-(?:left|right)-)?radius:\s*'?([\d.]+)px/gi;
+while ((sm = radiusRe.exec(css))) shape('radius ' + sm[1] + 'px', RADII.indexOf(Number(sm[1])) < 0);
+var fontRe = /(?:font-size|fontSize):\s*'?([\d.]+)px|\bfont:\s*[`'"]?\d{3} ([\d.]+)px/g;
+while ((sm = fontRe.exec(css))) shape('font ' + (sm[1] || sm[2]) + 'px', Number(sm[1] || sm[2]) < 12);
+var oddKeys = Object.keys(oddShape);
+if (oddKeys.length) fail('corners or text sizes DESIGN.md doesn\'t list (use one it does, or list them in EXCEPTIONS with why): ' + oddKeys.join(', '));
+else ok('corner radii and text sizes are DESIGN.md\'s or a listed exception');
+var staleShape = Object.keys(EXCEPTIONS).filter(function (k) { return /^(radius|font) /.test(k) && !usedShape[k]; });
+if (staleShape.length) fail('EXCEPTIONS lists shapes the script no longer uses: ' + staleShape.join(', '));
+if (/(?:^|[^,]) *system-ui, -apple-system/.test(css.replace(/"Inter Fallback", system-ui/g, ''))) fail('the system font stack without Inter in front');
+else ok('the family font stack is used throughout');
+if (/outline:\s*2px solid (?!#22c55e)/.test(css)) fail('a focus ring that isn\'t 2px solid #22c55e');
+else ok('every focus ring is the family one');
 
 if (failures) throw new Error(failures + ' family style check(s) failed');
 print('all family style checks passed');
