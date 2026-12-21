@@ -24,3 +24,19 @@ check('a visible strip just above: its top', acAnchorTop(input, [{ top: 714, bot
 check('a hidden (zero-size) strip is ignored', acAnchorTop(input, [{ top: 0, bottom: 0, width: 0, height: 0 }]) === 763);
 check('a strip far above the input is ignored', acAnchorTop(input, [{ top: 100, bottom: 136, width: 316, height: 36 }]) === 763);
 check('a strip below the input is ignored', acAnchorTop(input, [{ top: 790, bottom: 826, width: 316, height: 36 }]) === 763);
+
+// A clashing name never leads the list: Tab completes the top match, and Kick
+// would swap that name for its own emote.
+loadConst(['AC_RESULTS', 'AC_SCAN_CAP']);
+load(['acGetIndex', 'acSearch']);
+var emoteVersion = 1;
+var acIndex = null;
+var acIndexVersion = -1;
+var emoteMap = new Map([['Clap', {}], ['Clap2', {}], ['ClapClap', {}], ['xClap', {}]]);
+var favHas = () => false;
+var usageCount = () => 0;
+var kickEmoteNames = new Set(['Clap']);
+var ranked = acSearch('Cla').map(m => m.code);
+check('a clashing prefix match goes after every other match', ranked.join() === 'Clap2,ClapClap,xClap,Clap');
+kickEmoteNames = new Set();
+check('without clashes the order is unchanged', acSearch('Cla').map(m => m.code).join() === 'Clap,Clap2,ClapClap,xClap');
