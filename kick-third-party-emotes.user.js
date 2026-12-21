@@ -2237,11 +2237,11 @@
       display: none;
       position: fixed;
       transform: translateX(-50%);
-      background: #101013;
+      background: #181b1f;
       color: #fff;
       font-size: 12px;
       font-weight: 600;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       line-height: 1;
       padding: 7px 12px;
       border-radius: 8px;
@@ -2249,7 +2249,7 @@
       pointer-events: none;
       /* Above the settings panel's backdrop, for its Recently used emotes. */
       z-index: 2147483647;
-      border: 1px solid rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.05);
       box-shadow: 0 8px 24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
@@ -2275,9 +2275,9 @@
        shadow (kick-fullscreen-chat's and kick-quality-saver's settings cards). */
     #kte-ac {
       position: fixed;
-      background: #101013;
-      border: 1px solid rgba(255,255,255,.1);
-      border-radius: 14px;
+      background: #181b1f;
+      border: 1px solid rgba(255,255,255,.05);
+      border-radius: 16px;
       box-shadow:
         0 24px 64px -16px rgba(0,0,0,.8),
         0 2px 10px rgba(0,0,0,.45),
@@ -2290,15 +2290,13 @@
       z-index: 99999;
       min-width: min(230px, calc(100vw - 16px));
       max-width: min(320px, calc(100vw - 16px));
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     #kte-ac-header {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
-      color: #22c55e;
+      color: #a9adb5;
       padding: 8px 12px 4px;
-      text-transform: uppercase;
-      letter-spacing: .09em;
     }
     .kte-ac-row {
       display: flex;
@@ -2319,14 +2317,14 @@
     }
     .kte-ac-code {
       color: #fff;
-      font: 600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       flex: 1;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .kte-ac-src {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
       flex-shrink: 0;
       opacity: .85;
@@ -2337,10 +2335,10 @@
       flex-shrink: 0;
     }
     .kte-ac-kick-note {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
       flex-shrink: 0;
-      color: rgba(255,255,255,.45);
+      color: #a9adb5;
     }
     .kte-ac-kick img,
     .kte-ac-kick .kte-ac-code {
@@ -2365,14 +2363,14 @@
       font-weight: 600;
     }
     .kte-tip-source {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
       opacity: .85;
     }
     #kte-ac-footer {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 500;
-      color: rgba(255,255,255,.45);
+      color: #a9adb5;
       padding: 4px 12px 7px;
       border-top: 1px solid rgba(255,255,255,.1);
     }
@@ -2382,14 +2380,14 @@
       position: fixed;
       z-index: 99999;
       min-width: 160px;
-      background: #101013;
-      border: 1px solid rgba(255,255,255,.1);
+      background: #181b1f;
+      border: 1px solid rgba(255,255,255,.05);
       border-radius: 8px;
       box-shadow: 0 8px 24px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
       overflow: hidden;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       /* No padding, as in the family rows card: full-width rows meet the
          menu's edges, and the end rows take its corners. */
       padding: 0;
@@ -2401,7 +2399,7 @@
       padding: 7px 12px;
       margin-bottom: 0;
       border-bottom: 1px solid rgba(255,255,255,.1);
-      font: 600 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 600 13px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       color: #fff;
     }
     .kte-menu-item {
@@ -2411,7 +2409,7 @@
       background: transparent;
       border: 0;
       color: #fff;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       font-size: 12px;
       font-weight: 600;
       line-height: 1;
@@ -2433,7 +2431,7 @@
     }
     /* Inset: #kte-menu's overflow: hidden would clip a ring outside the row. */
     .kte-menu-item:focus-visible {
-      outline: 2px solid rgba(34,197,94,.65);
+      outline: 2px solid #22c55e;
       outline-offset: -2px;
     }
 
@@ -2443,7 +2441,7 @@
       padding: 8px 10px 8px 20px;
       margin-right: 10px;
       color: #efeff1;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       box-sizing: border-box;
       min-height: 0;
       overflow-y: auto;
@@ -2630,7 +2628,7 @@
       border-radius: 8px;
       background: rgba(255,255,255,.05);
       color: rgba(255,255,255,.88);
-      font: 600 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 600 12px/1 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       padding: 6px 10px;
       cursor: pointer;
       transition: background .15s ease, border-color .15s ease, color .15s ease;
@@ -2679,7 +2677,7 @@
        grey, as it sits inside Kick's picker. */
     .kte-picker-empty {
       color: #a9adb5;
-      font: 500 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 500 12px/1.35 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       text-align: center;
       padding: 14px 10px;
       margin: 0;
@@ -2794,12 +2792,12 @@
     .kte-chip:focus-visible,
     .kte-picker-more:focus-visible,
     .kte-picker-less:focus-visible {
-      outline: 2px solid rgba(34,197,94,.65);
+      outline: 2px solid #22c55e;
       outline-offset: 2px;
     }
     /* Inside the cell: it paints with contain, which would clip an outer ring. */
     .kte-picker-btn:focus-visible {
-      outline: 2px solid rgba(34,197,94,.65);
+      outline: 2px solid #22c55e;
       outline-offset: -2px;
     }
     .kte-picker-more[hidden],
@@ -2832,16 +2830,15 @@
       overflow-y: auto;
       display: grid;
       align-content: start;
-      gap: .7rem;
+      gap: 1.25rem;
       padding: 1rem;
-      border: 1px solid rgba(255,255,255,.1);
-      border-radius: 14px;
-      background: #101013;
+      border-radius: 18px;
+      background: #181b1f;
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
-      box-shadow: 0 24px 64px -16px rgba(0,0,0,.8), 0 2px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+      box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
       color: #fff;
-      font: 500 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       animation: kte-panel-rise .2s cubic-bezier(.16,1,.3,1);
     }
     @keyframes kte-panel-fade {
@@ -2852,11 +2849,11 @@
       from { opacity: 0; transform: translateY(8px) scale(.97); }
     }
     #kte-panel :focus-visible {
-      outline: 2px solid rgba(34,197,94,.65);
+      outline: 2px solid #22c55e;
       outline-offset: 2px;
     }
     #kte-panel button {
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     /* The family scrollbar: thin, translucent, inset by a transparent border
        so the thumb clears the card's rounded edge. */
@@ -2915,22 +2912,22 @@
       min-width: 0;
     }
     .kte-panel-title {
-      font: 600 13.5px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 700 16px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       letter-spacing: -.01em;
       color: #fff;
     }
     /* The status line, kick-quality-saver's .kqs-sub: one line, the first
        value in green. */
     .kte-panel-sub {
-      font: 500 11px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: rgba(255,255,255,.45);
+      font: 400 12px/1.35 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #a9adb5;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .kte-panel-sub b {
       font-weight: 600;
-      color: #4ade80;
+      color: #a9adb5;
     }
     /* A red glyph on the neutral chip surface, red tint on hover — the
        siblings' close button. */
@@ -2940,14 +2937,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       padding: 0;
-      border: 1px solid rgba(255,255,255,.09);
+      border: 0;
       border-radius: 8px;
-      background: rgba(255,255,255,.05);
-      color: #fca5a5;
-      font: 600 13px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: transparent;
+      color: #fff;
+      font: 600 13px/1 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       cursor: pointer;
       -webkit-appearance: none;
       appearance: none;
@@ -2955,9 +2952,7 @@
     }
     .kte-panel-close:hover,
     .kte-panel-close:focus-visible {
-      background: rgba(239,68,68,.14);
-      border-color: rgba(248,113,113,.5);
-      color: #fca5a5;
+      background: rgba(255,255,255,.05);
     }
     .kte-panel-close:active {
       transform: scale(.97);
@@ -2968,17 +2963,11 @@
        bottom edge, and grid rows always size to what they hold. */
     .kte-panel-group {
       display: grid;
-      gap: .6rem;
-      padding: .7rem;
-      border: 1px solid rgba(255,255,255,.06);
-      border-radius: 11px;
-      background: rgba(255,255,255,.026);
+      gap: 8px;
     }
     .kte-panel-label {
-      font: 600 10px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
-      letter-spacing: .09em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,.45);
+      font: 600 14px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #fff;
     }
     .kte-panel-chips {
       display: grid;
@@ -2991,8 +2980,12 @@
     #kte-panel .kte-chip {
       box-sizing: border-box;
       min-width: 0;
-      min-height: 32px;
+      min-height: 36px;
       padding: 0 .4rem;
+      border: 0;
+      background: #23272b;
+      color: #a9adb5;
+      font-size: 14px;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
@@ -3004,17 +2997,40 @@
     #kte-panel .kte-chip:active {
       transform: scale(.97);
     }
-    #kte-panel .kte-chip[data-on="1"] {
-      box-shadow: 0 0 0 3px rgba(34,197,94,.07);
+    #kte-panel .kte-chip:hover {
+      background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #23272b;
+      color: #fff;
+    }
+    /* Pick one of three: Kick's own segmented control, from its Chat
+       appearance settings. A dark track, the choice lifted in it. */
+    #kte-panel .kte-panel-seg {
+      gap: 0;
+      padding: 4px;
+      border-radius: 12px;
+      background: #090b0f;
+    }
+    #kte-panel .kte-panel-seg .kte-chip {
+      min-height: 34px;
+      background: transparent;
+    }
+    #kte-panel .kte-panel-seg .kte-chip:hover {
+      color: #fff;
+    }
+    #kte-panel .kte-panel-seg .kte-chip[data-on="1"] {
+      background: #23272b;
+      color: #fff;
     }
     #kte-panel .kte-chip[data-on="1"][data-provider="7TV"] {
-      box-shadow: 0 0 0 3px rgba(77,166,255,.07);
+      background: rgba(77,166,255,.14);
+      color: #4da6ff;
     }
     #kte-panel .kte-chip[data-on="1"][data-provider="BTTV"] {
-      box-shadow: 0 0 0 3px rgba(255,107,107,.07);
+      background: rgba(255,107,107,.14);
+      color: #ff6b6b;
     }
     #kte-panel .kte-chip[data-on="1"][data-provider="FFZ"] {
-      box-shadow: 0 0 0 3px rgba(192,132,252,.07);
+      background: rgba(192,132,252,.14);
+      color: #c084fc;
     }
     /* Destructive action: a red glyph at rest, red tint on hover, solid red
        once armed — kick-quality-saver's .kqs-chip--danger. */
@@ -3030,9 +3046,7 @@
     #kte-panel .kte-chip-danger[data-on="1"],
     #kte-panel .kte-chip-danger[data-on="1"]:hover {
       background: rgba(248,113,113,.18);
-      border-color: #f87171;
       color: #fca5a5;
-      box-shadow: 0 0 0 3px rgba(248,113,113,.08);
     }
     #kte-panel .kte-chip:disabled,
     #kte-panel .kte-chip:disabled:hover {
@@ -3056,9 +3070,8 @@
       align-items: center;
       justify-content: center;
       aspect-ratio: 1;
-      border: 1px solid rgba(255,255,255,.06);
       border-radius: 8px;
-      background: rgba(255,255,255,.05);
+      background: #23272b;
     }
     .kte-panel-recent-emote img {
       max-width: 70%;
@@ -3067,15 +3080,15 @@
       pointer-events: none;
     }
     .kte-panel-note {
-      font: 500 11px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: rgba(255,255,255,.45);
+      font: 400 12px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #a9adb5;
     }
     /* In place of an empty list, inside its group: kick-chat-utils'
        .kcu-h-empty. */
     .kte-panel-empty {
       padding: 14px 10px;
-      font: 500 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: rgba(255,255,255,.45);
+      font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #a9adb5;
       text-align: center;
     }
     /* Switch rows sit in a gap-less container, so each row's own 7px padding
@@ -3095,36 +3108,32 @@
       justify-content: space-between;
       gap: 12px;
       padding: 7px 0;
-      font: 600 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: rgba(255,255,255,.88);
-    }
-    .kte-switch-row + .kte-switch-row {
-      border-top: 1px solid rgba(255,255,255,.05);
+      font: 500 14px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #fff;
     }
     .kte-switch {
       position: relative;
       flex: none;
-      width: 34px;
-      height: 19px;
+      width: 40px;
+      height: 24px;
       padding: 0;
-      border: 1px solid rgba(255,255,255,.35);
+      border: 1px solid rgba(255,255,255,.4);
       border-radius: 999px;
-      background: rgba(255,255,255,.14);
+      background: transparent;
       cursor: pointer;
       transition: background .18s ease, border-color .18s ease, box-shadow .18s ease;
     }
     .kte-switch[aria-checked="true"] {
       background: #22c55e;
-      border-color: rgba(34,197,94,.65);
-      box-shadow: 0 0 0 3px rgba(34,197,94,.1);
+      border-color: #22c55e;
     }
     .kte-switch::after {
       content: '';
       position: absolute;
       top: 50%;
-      left: 2px;
-      width: 13px;
-      height: 13px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: #fff;
       box-shadow: 0 1px 3px rgba(0,0,0,.5);
@@ -3132,7 +3141,7 @@
       transition: transform .18s cubic-bezier(.2,.8,.2,1);
     }
     .kte-switch[aria-checked="true"]::after {
-      transform: translate(15px, -50%);
+      transform: translate(16px, -50%);
     }
     /* Family rows in Kick's chat settings menu (2.15.12). They keep their
        place and Kick's row metrics (cloned), but wear the family look so they
@@ -3239,6 +3248,18 @@
       .kte-switch::after {
         transition: none;
       }
+    }
+      /* Menu row trial: a plain row like Kick's, only the tile is ours. */
+    :is(#chat-settings-panel, [role="dialog"]) #kte-chat-settings-row[data-kick-family-row] {
+      margin-top: 0;
+      border: 0;
+      border-radius: 12px;
+      box-shadow: none;
+      background-color: transparent;
+    }
+    :is(#chat-settings-panel, [role="dialog"]) #kte-chat-settings-row[data-kick-family-row]:hover,
+    :is(#chat-settings-panel, [role="dialog"]) #kte-chat-settings-row[data-kick-family-row]:focus-visible {
+      background: rgba(255,255,255,.05) !important;
     }
   `;
   (document.head ?? document.documentElement).appendChild(_style);
@@ -4900,7 +4921,7 @@
       panelEl('div', 'kte-panel-note', t.providersNote),
     ));
 
-    const sizeRow = panelEl('div', 'kte-panel-chips');
+    const sizeRow = panelEl('div', 'kte-panel-chips kte-panel-seg');
     for (const size of Object.keys(EMOTE_SIZES)) {
       const chip = panelChip(t[size], store.size === size, () => {
         settingsUpdate(store => { store.size = size; });
@@ -4913,7 +4934,7 @@
     }
     card.appendChild(panelGroup(t.size, sizeRow));
 
-    const motionRow = panelEl('div', 'kte-panel-chips');
+    const motionRow = panelEl('div', 'kte-panel-chips kte-panel-seg');
     for (const mode of MOTION_MODES) {
       const chip = panelChip(t[mode], store.motion === mode, () => {
         settingsUpdate(store => { store.motion = mode; });
