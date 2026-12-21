@@ -3150,6 +3150,11 @@
       background: rgba(34,197,94,.1);
       color: #22c55e;
     }
+    /* In the redesigned menu the tile stands where Kick has a 16px icon, so
+       its extra 10px hang out evenly and the labels line up. */
+    :is(#chat-settings-panel, [role="dialog"]) button[data-kick-family-row] [data-kick-family-tile] {
+      margin: 0 -5px;
+    }
     :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-tile] svg {
       display: block;
       width: 15px;
