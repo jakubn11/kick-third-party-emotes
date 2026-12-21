@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [2.21.15] - 2026-12-21
+
 ### Changed
 - **The 7TV+ tab lines up with Kick's redesigned emote picker.** Emotes start at the same left edge as Kick's, cells have Kick's new `12px` corners, tabs sit Kick's `4px` apart, and muted text uses Kick's new, lighter grey (`#a9adb5`; the old `#71717a` was too faint on the new panel).
 
