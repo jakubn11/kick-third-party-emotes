@@ -6,9 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- **The 7TV+ tab lines up with Kick's redesigned emote picker.** Emotes start at the same left edge as Kick's, cells have Kick's new `12px` corners, tabs sit Kick's `4px` apart, and muted text uses Kick's new, lighter grey (`#a9adb5`; the old `#71717a` was too faint on the new panel).
+
 ### Fixed
 - **Tab no longer completes an emote Kick replaces.** Typing `Cla` put 7TV's `Clap` first, so Tab inserted it and Kick's editor swapped it for Kick's own `Clap`. A name Kick's emotes use (the *→ Kick* rows) now goes after every other match (`acSearch()`, tested in `test/kick-clash.test.js`). Found in the live review on 2026-12-21.
 - **The autocomplete hint no longer says Enter selects.** It read *Tab/Enter select*, but Enter completes only a row picked with the arrow keys and otherwise lets Kick send. The hint now reads *↑↓ navigate · Tab select · Esc close*, in every language.
+- **No second line under the picker's tabs.** Kick's December 2026 redesign replaced the grey track under the tabs with a border, so the track the script draws for the old design showed up as an extra line. It is now drawn only in the old design.
+- **Keyboard focus is visible in the 7TV+ tab.** The provider chips, emotes, **Load more** and **Show less** dropped the browser's focus outline without showing the family focus ring.
+- The settings panel's recently used emotes no longer light up on hover: they aren't buttons.
+- `test/fetch-retry.test.js` passes again: `init()` gained two calls in 2.21.14 that the test didn't stub.
 
 ## [2.21.14] - 2026-12-19
 

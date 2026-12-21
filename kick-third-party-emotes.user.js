@@ -2559,6 +2559,21 @@
     div:has(> #kte-picker-tab) + div.absolute[class~="h-0.5"] {
       display: none;
     }
+    /* Kick's December 2026 design dropped that track for a border under the
+       whole strip, so ours would be a second line, and set the tabs 4px apart. */
+    html[data-theme="next"] div:has(> #kte-picker-tab)::after {
+      content: none;
+    }
+    html[data-theme="next"] div:has(> #kte-picker-tab) {
+      gap: 4px;
+    }
+    /* Line our emotes up with Kick's, and round the cells like its own. */
+    html[data-theme="next"] #kte-picker-content {
+      padding-left: 0;
+    }
+    html[data-theme="next"] .kte-picker-btn {
+      border-radius: 12px;
+    }
     /* Zero-height marker at the very top of the tab. While it is in view the
        tab is scrolled to the top; once it scrolls out, the settings row hides. */
     .kte-settings-sentinel {
@@ -2663,14 +2678,14 @@
     /* The family empty state (kick-chat-utils' .kcu-h-empty) in Kick's muted
        grey, as it sits inside Kick's picker. */
     .kte-picker-empty {
-      color: #71717a;
+      color: #a9adb5;
       font: 500 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
       text-align: center;
       padding: 14px 10px;
       margin: 0;
     }
     .kte-picker-limit {
-      color: #71717a;
+      color: #a9adb5;
       font-size: 11px;
       margin: 0;
     }
@@ -2775,6 +2790,17 @@
     .kte-picker-less:disabled {
       cursor: progress;
       opacity: .68;
+    }
+    .kte-chip:focus-visible,
+    .kte-picker-more:focus-visible,
+    .kte-picker-less:focus-visible {
+      outline: 2px solid rgba(34,197,94,.65);
+      outline-offset: 2px;
+    }
+    /* Inside the cell: it paints with contain, which would clip an outer ring. */
+    .kte-picker-btn:focus-visible {
+      outline: 2px solid rgba(34,197,94,.65);
+      outline-offset: -2px;
     }
     .kte-picker-more[hidden],
     .kte-picker-less[hidden] {
@@ -3033,10 +3059,6 @@
       border: 1px solid rgba(255,255,255,.06);
       border-radius: 8px;
       background: rgba(255,255,255,.05);
-      transition: background .15s ease, border-color .15s ease;
-    }
-    .kte-panel-recent-emote:hover {
-      background: rgba(34,197,94,.1);
     }
     .kte-panel-recent-emote img {
       max-width: 70%;
@@ -3212,7 +3234,6 @@
         transform: none;
       }
       #kte-panel .kte-chip,
-      .kte-panel-recent-emote,
       .kte-panel-close,
       .kte-switch,
       .kte-switch::after {
