@@ -28,7 +28,7 @@ var EXCEPTIONS = {
   'rgb(192,132,252)': "FFZ's chip tints",
   '#facc15':          "the gold favourite star",
   '#efeff1':          "text in the 7TV+ tab, matching Kick's own emote picker around it",
-  '#71717a':          "muted text in the 7TV+ tab, matching Kick's emote picker",
+  '#a9adb5':          "muted text in the 7TV+ tab, matching Kick's emote picker",
   '#475054':          "inside a Kick class name copied for the picker tab's underline",
 };
 
