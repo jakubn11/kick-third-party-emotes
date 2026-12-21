@@ -4,11 +4,10 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
-**2.21.14** — Works again after Kick's December redesign
+**2.21.15** — Autocomplete and picker polish for Kick's new look
 
-- **Settings row** — the "Third-party emotes" row is back in Kick's chat settings menu (the gear beside Chat). Kick's redesign rebuilt that menu, so the row had disappeared.
-- **Picker search** — searching in the emote picker filters the 7TV+ tab again.
-- **Autocomplete** — the suggestions open above Kick's new quick-emotes strip instead of covering it, and an emote Kick would replace with its own (like `EZ` or `Clap`) is dimmed and marked *→ Kick*.
+- **Autocomplete** — an emote Kick would replace with its own (like `Clap`) is now listed last, so Tab never picks it first. The key hint no longer claims Enter selects: Enter only picks a row you moved to with the arrow keys.
+- **7TV+ tab** — the stray second line under the picker's tabs is gone, emotes line up with Kick's new grid, and keyboard focus is visible on chips, emotes and buttons.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes/blob/main/CHANGELOG.md)
 
