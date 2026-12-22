@@ -4,10 +4,11 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
-**2.23.2** — The stream stays sharp behind the settings
+**2.23.3** — Clearer settings
 
-- **Fixed:** opening the settings in fullscreen no longer blurs and dims the stream.
-- **Since 2.23.1:** emote suggestions keep working after you switch channels.
+- **Changed:** section titles in the settings are bigger and bold, with a line above each section.
+- **Changed:** a click on a switch's words flips it too, not only a click on the switch.
+- **Fixed:** screen readers hear which group a provider button belongs to.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes/blob/main/CHANGELOG.md)
 
