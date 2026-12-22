@@ -4,11 +4,9 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
-**2.22.0** — A new look that matches Kick's redesign
+**2.22.1** — Clearer settings
 
-- **Settings panel, autocomplete, emote menu and tooltip** — Kick's greys, rounder corners and larger text. Emote size and animation mode are switchers, like the ones in Kick's own chat settings.
-- **Chat settings row** looks like Kick's own rows, with a green icon tile.
-- **Autocomplete** — the suggestion you reach with the arrow keys has a green bar beside it, so it is easy to find.
+- **Settings panel** — section titles are smaller and grey, so they are easy to tell from the settings under them.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes/blob/main/CHANGELOG.md)
 

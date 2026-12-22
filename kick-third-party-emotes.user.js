@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.22.0
+// @version      2.22.1
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -25,7 +25,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.22.0';
+  const VERSION = '2.22.1';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -2950,8 +2950,8 @@
       gap: 8px;
     }
     .kte-panel-label {
-      font: 600 14px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #fff;
+      font: 600 12px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #a9adb5;
     }
     .kte-panel-chips {
       display: grid;

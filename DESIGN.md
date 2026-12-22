@@ -93,7 +93,6 @@ Always the family stack: `Inter, "Inter Fallback", system-ui, -apple-system, "Se
 | Style | Use |
 |---|---|
 | `700 16px/1.3`, `letter-spacing: -.01em`, `#fff` | Card title |
-| `600 14px/1.3`, `#fff` | Section labels, in sentence case |
 | `400 14px/1.4` | Card body, empty states |
 | `400 14px/1.3`, `#fff` | Switch rows, slider labels, pinned channels, menu items |
 | `500 14px/1.35` | Toast text |
@@ -101,6 +100,7 @@ Always the family stack: `Inter, "Inter Fallback", system-ui, -apple-system, "Se
 | `600 14px/1` | Chips |
 | `600 13px/1` | Close glyph (✕) |
 | `400 12px/1.35`, `#a9adb5` | Status line under a card title |
+| `600 12px/1.3`, `#a9adb5` | Section labels, in sentence case |
 | `400 12px/1.4`, `#a9adb5` | Notes under a group or list |
 | `600 12px/1` | Tags and badges |
 | `600 12px/1.3` | Small text buttons (kick-chat-utils' Clear all) |
@@ -162,7 +162,7 @@ kick-fullscreen-chat's settings panel, kick-quality-saver's settings card, kick-
 - **Status line:** under the title, every card has one: `400 12px/1.35`, `#a9adb5`, one line with an ellipsis. The most important value comes first in `600`, the rest after ` · `. It updates as settings change. kick-quality-saver: the quality that applies now; kick-third-party-emotes: `<n> providers · <animation mode>`; kick-fullscreen-chat: `<Side by side | Overlay> · <chat width>`; kick-chat-utils: `<n> actions · this tab`.
 - **Group order:** what applies right now · the main choice · secondary choices · saved data with its destructive action · Options (debug last).
 - **Close button:** `32px` square, `8px` radius, no fill, a white ✕ in `600 13px/1`; the `.05` wash on hover and focus. Closing loses nothing, so it isn't red.
-- **Group:** a section label over its controls, `8px` apart. No box: the space between groups separates them.
+- **Group:** a section label over its controls, `8px` apart. No box: the space between groups separates them. The label is smaller and grey, the settings under it larger and white, so a label is never mistaken for a setting; weight alone is not enough.
 - **Segmented control** (pick one: emote size, animation mode, chat width, quality): Kick's own from its Chat appearance settings. A `#090b0f` track, `12px` radius, `4px` padding, no gap, holding `34px` chips with `0 2px` padding, no fill and `#a9adb5` text; the chosen one is `#23272b` with `#fff` text. Hover: `#fff` text. More choices than fit one row wrap into even columns on the same track. kick-quality-saver's quality that plays because of the global default is `#4ade80` text, not lifted.
 - **Chip** (toggles and actions): `min-height: 36px`, `0 .4rem` padding, `8px` radius, `600 14px/1`, `#23272b` fill, no border, `#a9adb5` text.
   - Hover and focus: the `.05` wash over `#23272b`, `#fff` text. Pressed: `transform: scale(.97)`.
@@ -173,7 +173,7 @@ kick-fullscreen-chat's settings panel, kick-quality-saver's settings card, kick-
   - Transition: `background .15s ease, color .15s ease, transform .1s ease`
 - **Destructive actions:** the last item in the group whose data it clears, full width (`grid-template-columns: 1fr`), shown only when there is something to clear. The first click arms it: the row becomes two columns, the armed danger chip with the confirm label and a neutral **Cancel** chip. Cancel, Esc or closing the card disarms it.
 - **Switch:** `40×24px`, `999px` radius. Off: no fill, `1px solid rgba(255,255,255,.4)`. On: `#22c55e` fill and border. A white `16px` thumb with the thumb shadow, `3px` in, travels `16px` over `.18s cubic-bezier(.2,.8,.2,1)`. The track fades its colours over `.18s ease`.
-- **Switch rows:** a gap-less column with no hairlines. Each row has `7px 0` padding and `400 14px/1.3` text in `#fff`, so the `600` section label above stands out. A block that ends its group takes `margin-bottom: -7px`, so the space under it matches the other groups.
+- **Switch rows:** a gap-less column with no hairlines. Each row has `7px 0` padding and `400 14px/1.3` text in `#fff`, against the small grey section label above. A block that ends its group takes `margin-bottom: -7px`, so the space under it matches the other groups.
 - **Slider** (kick-fullscreen-chat's opacity and hide delay): a `6px` track in `rgba(255,255,255,.14)`, `999px` radius; a `16px` white thumb with a `2px solid #22c55e` border and the thumb shadow; the live value beside the label as a tag. The chat opacity slider's `14px` track previews the effect over a checkerboard instead.
 - **List rows** (kick-chat-utils' Moderation history): grid columns `44px | minmax(0,1fr) | auto`, a `10px` column gap, `7px 0` padding and a `1px rgba(255,255,255,.05)` hairline between rows. The time in `#a9adb5` with tabular numbers; the user in `600` `#fff`, then "by <mod>" in `#a9adb5`, one line with an ellipsis; a right-aligned badge (`999px` radius, `4px 8px` padding, `600 12px/1`) tinted `.14` in the action's colour: banned `#fca5a5`, timeout `#fb923c` with its duration, unbanned `#4ade80`. No hover fill: the rows aren't controls. kick-quality-saver's pinned channels are shorter rows of name, quality and unpin (`4px 0` padding, no hairline, a `28px` unpin button).
 - **Empty state:** in place of the list, inside its group, centred, `14px 10px` padding, `400 14px/1.4`, `#a9adb5`. Loading text uses the same layout with `role="status"`.

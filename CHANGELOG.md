@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [2.22.1] - 2026-12-22
+
+### Changed
+- **Section titles in the settings are easy to tell from the settings.** Both were white and the same size, told apart only by weight. The titles are now smaller and grey, in every kick-* script with a settings card.
+
 ## [2.22.0] - 2026-12-21
 
 ### Changed
