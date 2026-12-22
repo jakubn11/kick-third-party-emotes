@@ -4,12 +4,9 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
-**2.23.0** — Holds up better when Kick changes
+**2.23.1** — Suggestions work after switching channels
 
-- **Backup ways to find chat messages, the emote picker, the settings menu and the channel**, so emotes keep working if Kick renames or moves them.
-- **A warning when something breaks** — if one of them can't be found any more, an amber **Kick changed something** warning at the top of the settings says what isn't working. It checks on your device only; nothing is stored or sent.
-- **Emote settings in the right-click menu** — right-click any third-party emote to open the settings.
-- **Fixed:** a change to Kick's channel lookup can no longer empty your saved channel emotes.
+- **Fixed:** emote suggestions stopped appearing after you switched to another channel, until you reloaded the page.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes/blob/main/CHANGELOG.md)
 
