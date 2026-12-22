@@ -3083,7 +3083,7 @@
       min-width: 0;
     }
     .kte-panel-title {
-      font: 700 16px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 700 18px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       letter-spacing: -.01em;
       color: #fff;
     }
@@ -3163,8 +3163,10 @@
       gap: 8px;
     }
     .kte-panel-label {
-      font: 600 12px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #a9adb5;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255,255,255,.05);
+      font: 600 16px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #fff;
     }
     .kte-panel-chips {
       display: grid;

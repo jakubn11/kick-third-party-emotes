@@ -94,7 +94,7 @@ Always the family stack: `Inter, "Inter Fallback", system-ui, -apple-system, "Se
 
 | Style | Use |
 |---|---|
-| `700 16px/1.3`, `letter-spacing: -.01em`, `#fff` | Card title |
+| `700 18px/1.3`, `letter-spacing: -.01em`, `#fff` | Card title |
 | `400 14px/1.4` | Card body, empty states |
 | `400 14px/1.3`, `#fff` | Switch rows, slider labels, pinned channels, menu items |
 | `500 14px/1.35` | Toast text |
@@ -102,7 +102,7 @@ Always the family stack: `Inter, "Inter Fallback", system-ui, -apple-system, "Se
 | `600 14px/1` | Chips |
 | `600 13px/1` | Close glyph (✕) |
 | `400 12px/1.35`, `#a9adb5` | Status line under a card title |
-| `600 12px/1.3`, `#a9adb5` | Section labels, in sentence case |
+| `600 16px/1.3`, `#fff` | Section titles, in sentence case |
 | `400 12px/1.4`, `#a9adb5` | Notes under a group or list |
 | `600 12px/1` | Tags and badges |
 | `600 12px/1.3` | Small text buttons (kick-chat-utils' Clear all) |
@@ -127,7 +127,7 @@ Numbers that line up (times, counts) use `font-variant-numeric: tabular-nums`.
 
 ### Floating button
 
-Buttons over the player and on toasts: kick-fullscreen-chat's Chat and control buttons, kick-quality-saver's video button, kick-vod-resume's Start over and skip buttons.
+Buttons over the player and on toasts: kick-fullscreen-chat's Chat and control buttons, kick-quality-saver's video button, kick-vod-resume's Start over, skip and settings buttons.
 
 kick-vod-resume's **Mark watched / unwatched** button on a VOD card is not one of them: it sits inside Kick's card, so it is badge-sized like the card badge beside it (`1px 6px` padding, `600 13px/1.5`, `4px` corners). Making it 40px tall would cover the thumbnail.
 
@@ -156,16 +156,16 @@ A small green label for a value: kick-quality-saver's `.kqs-tag` and its video-b
 
 ### Settings card
 
-kick-fullscreen-chat's settings panel, kick-quality-saver's settings card, kick-third-party-emotes' settings panel and kick-chat-utils' Moderation history.
+kick-fullscreen-chat's settings panel, kick-quality-saver's settings card, kick-third-party-emotes' settings panel, kick-vod-resume's settings card and kick-chat-utils' Moderation history.
 
 - **Card:** `#181b1f`, no border, `18px` radius, the shadow, `1rem` padding, `1.25rem` between groups (`1rem` in kick-chat-utils' history, which has one list), `400 14px/1.4` text. `max-height: 76vh` and it scrolls. Prefer grid rows to a flex column: in Safari a flex group came out a line short.
 - **Scrollbar:** `8px` wide, transparent track with an `18px 0` margin when the card itself scrolls (so the thumb stops where the rounded corners begin), `rgba(255,255,255,.14)` thumb inset by a `2px` transparent border with `background-clip: padding-box`, `999px` radius. Under `@supports selector(::-webkit-scrollbar)` the card uses `overflow-y: scroll` and `padding-right: calc(1rem - 8px)`, so the track is always reserved and both insets stay equal.
 - **Opening:** rises in with `.2s cubic-bezier(.16,1,.3,1)`. A centred card sits on the modal backdrop, which fades in over `.16s ease-out`; in fullscreen the backdrop is clear and only catches the click outside. A card anchored under a button fades and drops `8px` instead of scaling, so its edge doesn't slide.
 - **Header:** a flex row with a `10px` gap. A `30px` mark (`9px` radius, `rgba(34,197,94,.1)` fill, `rgba(34,197,94,.22)` border, a flat `#22c55e` line icon), the title, then the close button pushed right.
-- **Status line:** under the title, every card has one: `400 12px/1.35`, `#a9adb5`, one line with an ellipsis. The most important value comes first in `600`, the rest after ` · `. It updates as settings change. kick-quality-saver: the quality that applies now; kick-third-party-emotes: `<n> providers · <animation mode>`; kick-fullscreen-chat: `<Side by side | Overlay> · <chat width>`; kick-chat-utils: `<n> actions · this tab`.
+- **Status line:** under the title, every card has one: `400 12px/1.35`, `#a9adb5`, one line with an ellipsis. The most important value comes first in `600`, the rest after ` · `. It updates as settings change. kick-quality-saver: the quality that applies now; kick-third-party-emotes: `<n> providers · <animation mode>`; kick-fullscreen-chat: `<Side by side | Overlay> · <chat width>`; kick-vod-resume: `Rewind <n> s · Saved VODs: <n>`; kick-chat-utils: `<n> actions · this tab`.
 - **Group order:** what applies right now · the main choice · secondary choices · saved data with its destructive action · Options (debug last).
 - **Close button:** `32px` square, `8px` radius, no fill, a white ✕ in `600 13px/1`; the `.05` wash on hover and focus. Closing loses nothing, so it isn't red.
-- **Group:** a section label over its controls, `8px` apart, `role="group"` named like the label. A labelled setting that follows another one in the group takes `6px` more above it, so its label sits nearer its own control than the one before. No box: the space between groups separates them. The label is smaller and grey, the settings under it larger and white, so a label is never mistaken for a setting; weight alone is not enough.
+- **Group:** a section title over its controls, `8px` apart, `role="group"` named like the label. A labelled setting that follows another one in the group takes `6px` more above it, so its label sits nearer its own control than the one before. No box: the title's line and the space between groups separate them. The title is bigger and bolder than the settings under it, with a `1px rgba(255,255,255,.05)` line `1rem` above it, so it is never smaller than its settings nor mistaken for one; weight alone is not enough.
 - **Segmented control** (pick one, the picked chip `aria-pressed="true"`: emote size, animation mode, chat width, quality): Kick's own from its Chat appearance settings. A `#090b0f` track, `12px` radius, `4px` padding, no gap, holding `34px` chips with `0 2px` padding, no fill and `#a9adb5` text; the chosen one is `#23272b` with `#fff` text. Hover: `#fff` text. More choices than fit one row wrap into even columns on the same track. kick-quality-saver's quality that plays because of the global default is `#4ade80` text, not lifted.
 - **Chip** (toggles and actions; a set of parts to show or hide, like kick-fullscreen-chat's stream info, is toggle chips two to a row): `min-height: 36px`, `0 .4rem` padding, `8px` radius, `600 14px/1`, `#23272b` fill, no border, `#a9adb5` text.
   - Hover and focus: the `.05` wash over `#23272b`, `#fff` text. Pressed: `transform: scale(.97)`.
@@ -176,12 +176,12 @@ kick-fullscreen-chat's settings panel, kick-quality-saver's settings card, kick-
   - Transition: `background .15s ease, color .15s ease, transform .1s ease`
 - **Destructive actions:** the last item in the group whose data it clears, full width (`grid-template-columns: 1fr`), shown only when there is something to clear. The first click arms it: the row becomes two columns, the armed danger chip with the confirm label and a neutral **Cancel** chip. Cancel, Esc or closing the card disarms it.
 - **Switch:** `40×24px`, `999px` radius. Off: no fill, `1px solid rgba(255,255,255,.4)`. On: `#22c55e` fill and border. A white `16px` thumb with the thumb shadow, `3px` in, travels `16px` over `.18s cubic-bezier(.2,.8,.2,1)`. The track fades its colours over `.18s ease`.
-- **Switch rows:** a gap-less column with no hairlines. Each row has `7px 0` padding and `400 14px/1.3` text in `#fff`, against the small grey section label above. The whole row flips the switch, its words included. A block that ends its group takes `margin-bottom: -7px`, so the space under it matches the other groups.
+- **Switch rows:** a gap-less column with no hairlines. Each row has `7px 0` padding and `400 14px/1.3` text in `#fff`, under the bigger section title and its line. The whole row flips the switch, its words included. A block that ends its group takes `margin-bottom: -7px`, so the space under it matches the other groups.
 - **Slider** (kick-fullscreen-chat's opacity and hide delay): a `6px` track in `rgba(255,255,255,.14)`, `999px` radius; a `16px` white thumb with a `2px solid #22c55e` border and the thumb shadow; the live value beside the label as a tag. The chat opacity slider's `14px` track previews the effect over a checkerboard instead.
 - **List rows** (kick-chat-utils' Moderation history): grid columns `44px | minmax(0,1fr) | auto`, a `10px` column gap, `7px 0` padding and a `1px rgba(255,255,255,.05)` hairline between rows. The time in `#a9adb5` with tabular numbers; the user in `600` `#fff`; the moderator on a line of their own under the user, in `#a9adb5`; names wrap and are never cut, only a deleted message is one line with an ellipsis; a right-aligned badge (`999px` radius, `4px 8px` padding, `600 12px/1`) tinted `.14` in the action's colour: banned `#fca5a5`, timeout `#fb923c` with its duration, unbanned `#4ade80`, deleted `#60a5fa`. No hover fill: the rows aren't controls. A name that opens Kick's user card is underlined on hover and focus, and nothing else sets it apart. kick-quality-saver's pinned channels are shorter rows of name, quality and unpin (`4px 0` padding, no hairline, a `28px` unpin button).
 - **Empty state:** in place of the list, inside its group, centred, `14px 10px` padding, `400 14px/1.4`, `#a9adb5`. Loading text uses the same layout with `role="status"`.
 - **Note:** the note style, under the group it explains.
-- **Kick-changed warning** (the self-check's result): first under the header, only while the self-check has found a part of the script that stopped working. Amber `.12` fill, `1px` amber `.35` border, `12px` radius, `10px 12px` padding; a `16px` `#fb923c` circle with a `#181b1f` `600 12px` "!", `8px` before the `600 14px/1.2` `#fff` title ("Kick changed something"), over `400 12px/1.4` `#a9adb5` text naming the parts, `4px` apart; `role="status"`. A script without a card shows the same words once per page load in the toast without a button, with the same tint, border and "!" (kick-vod-resume).
+- **Kick-changed warning** (the self-check's result): first under the header, only while the self-check has found a part of the script that stopped working. Amber `.12` fill, `1px` amber `.35` border, `12px` radius, `10px 12px` padding; a `16px` `#fb923c` circle with a `#181b1f` `600 12px` "!", `8px` before the `600 14px/1.2` `#fff` title ("Kick changed something"), over `400 12px/1.4` `#a9adb5` text naming the parts, `4px` apart; `role="status"`. kick-vod-resume, whose card is rarely open, also shows the same words once per page load in the toast without a button, with the same tint, border and "!".
 
 ### Panels over the stream
 
@@ -190,6 +190,7 @@ kick-fullscreen-chat's stream info and its overlay chat lie on moving video, so 
 - Text on them takes the text shadow; text on a solid card inside them doesn't.
 - **Stream info:** Kick's own card, cloned, on one surface with no box inside it. `12px` radius, `.75rem 1rem` padding. Four backgrounds: soft (a black gradient, the default), solid (`#181b1f`, `18px` radius, `1rem` padding, the shadow), glass (`#090b0f` at three quarters of the chosen opacity, `blur(18px)`, a `1px` white `.14` inner edge) and none.
 - **Overlay chat:** a dark fill at the chosen opacity with `blur(8px)`. Kick's own cards, pop-ups and message box on it stay solid.
+- **One edge.** In fullscreen everything keeps kick-fullscreen-chat's `1.75rem` from the sides: its buttons and stream info, and kick-vod-resume's toast, skip buttons and settings card.
 - **Don't cover each other.** Two scripts can want the same corner in fullscreen. The one that comes second makes room, through a CSS variable or a rect it reads: kick-chat-utils' cards start below the stream info, the stream info sits above kick-vod-resume's row (`--kvr-row-top`), and kick-vod-resume's row stays beside the overlay chat (`--kfc-control-inset`, `--kfc-control-shift`).
 
 ### Popups, menus and tooltips
