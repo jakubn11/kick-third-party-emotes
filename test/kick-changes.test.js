@@ -7,7 +7,7 @@ loadConst(['MSG_SELECTORS', 'MSG_SELECTOR', 'MSG_ROW_SELECTORS', 'MSG_ROW_SELECT
   'KICK_CHECK_MS', 'KICK_CHECK_GRACE_MS']);
 load(['createKickHealth', 'isOnScreen', 'messageSelector', 'setMsgRowFallback', 'checkChatMessages',
   'pickerFindSearchInput', 'pickerPanel', 'pickerPanelByParts', 'pickerPanelOf', 'checkPickerTab',
-  'chatSettingsMenuRowOf', 'chatSettingsMenuList', 'chatSettingsIsMenuRow', 'chatSettingsListByShape',
+  'chatSettingsOpenDialog', 'chatSettingsMenuRowOf', 'chatSettingsMenuList', 'chatSettingsIsMenuRow', 'chatSettingsListByShape',
   'chatSettingsInject']);
 
 // ─── the self-check ───────────────────────────────────────────────────────
@@ -130,3 +130,10 @@ check('…but gets the row by its shape after a click on the gear', menuList.chi
 chatSettingsRowWorks = null;
 chatSettingsInject(el('div', [], el('div', [], close)), true);
 check('a dialog that is no menu gets nothing', chatSettingsRowWorks === null);
+dialog.matches = (s) => s === '[role="dialog"]'; dialog.closest = () => null; dialog.getClientRects = () => [1];
+var realQueryAll = document.querySelectorAll;
+var CHAT_GEAR_AREA_SELECTOR = '#chatroom-footer';
+document.querySelectorAll = (s) => s === '[role="dialog"]' ? [dialog] : [];
+check('a dialog opened by the click is the menu', chatSettingsOpenDialog([]) === dialog);
+check('…one that was open before it is not', chatSettingsOpenDialog([dialog]) === null);
+document.querySelectorAll = realQueryAll;

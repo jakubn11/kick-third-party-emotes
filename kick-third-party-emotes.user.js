@@ -5519,9 +5519,9 @@
   const CHAT_GEAR_VERDICT_DELAY = 1500;
 
   // The dialog on screen now, preferring one in the chat.
-  function chatSettingsOpenDialog() {
+  function chatSettingsOpenDialog(before = []) {
     const open = [...document.querySelectorAll('[role="dialog"]')].filter(dialog =>
-      !dialog.closest('.kte-panel-backdrop') && dialog.getClientRects().length > 0);
+      !before.includes(dialog) && !dialog.closest('.kte-panel-backdrop') && dialog.getClientRects().length > 0);
     return open.find(dialog => dialog.closest(CHAT_GEAR_AREA_SELECTOR)) ?? open[0] ?? null;
   }
 
@@ -5533,11 +5533,14 @@
     if (!button?.querySelector(CHAT_GEAR_SELECTOR) || !button.closest(CHAT_GEAR_AREA_SELECTOR)) return;
     if (button.closest('[role="dialog"]')) return; // the menu's own Chat appearance row
     chatSettingsRowWorks = null;
+    // Only a dialog this click opened is the menu: the gear also closes it, and
+    // another one (a user card) may stay open meanwhile.
+    const before = [...document.querySelectorAll('[role="dialog"]')];
     setTimeout(() => {
-      if (chatSettingsRowWorks === null) chatSettingsInject(chatSettingsOpenDialog(), true);
+      if (chatSettingsRowWorks === null) chatSettingsInject(chatSettingsOpenDialog(before), true);
     }, CHAT_GEAR_RETRY_DELAY);
     setTimeout(() => {
-      if (chatSettingsRowWorks === null && chatSettingsOpenDialog()) chatSettingsRowWorks = false;
+      if (chatSettingsRowWorks === null && chatSettingsOpenDialog(before)) chatSettingsRowWorks = false;
     }, CHAT_GEAR_VERDICT_DELAY);
   }
   document.addEventListener('click', onChatGearClick, true);
