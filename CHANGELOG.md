@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [2.23.3] - 2026-12-22
+
 ### Changed
 - **Section titles in the settings are bigger and bold, with a line above each section.** They were smaller than the settings under them. The panel's own title grew a step with them.
 - **A click on a switch's words flips it too**, not only a click on the switch itself, as in kick-fullscreen-chat.
