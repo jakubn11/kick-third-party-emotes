@@ -18,7 +18,7 @@ Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes
 - **Hover previews** — a large preview with the emote's name and provider (can be switched off)
 - **Autocomplete** while typing — favourites first, then your most-used emotes, with keyboard navigation
 - **Favourites** — star emotes from the right-click menu; up to 100 are kept
-- **Right-click menu** — favourite an emote, copy its name or image URL, or open its 7TV/BTTV/FFZ page
+- **Right-click menu** — favourite an emote, copy its name or image URL, open its 7TV/BTTV/FFZ page, or open the emote settings
 - **7TV+ picker tab** inside Kick's emote picker, with Favourites and Recently used sections, search (closest names first), and **Load more** / **Show less** per provider (40 at a time)
 - **Settings** — turn 7TV, BTTV or FFZ off from chips in the picker; the settings panel switches off each provider's global emotes, sets how animated emotes play, resizes emotes in chat (24, 28 or 36 px), turns autocomplete or the large preview off, and shows your recently used emotes with a button to clear them. Changes apply instantly and carry over to your other open Kick tabs. Everything the script shows follows the language Kick is shown in (28 languages, English otherwise)
 - **Fast repeat visits** — emote sets are cached locally and refreshed in the background

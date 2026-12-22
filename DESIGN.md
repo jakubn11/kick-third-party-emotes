@@ -178,6 +178,7 @@ kick-fullscreen-chat's settings panel, kick-quality-saver's settings card, kick-
 - **List rows** (kick-chat-utils' Moderation history): grid columns `44px | minmax(0,1fr) | auto`, a `10px` column gap, `7px 0` padding and a `1px rgba(255,255,255,.05)` hairline between rows. The time in `#a9adb5` with tabular numbers; the user in `600` `#fff`, then "by <mod>" in `#a9adb5`, one line with an ellipsis; a right-aligned badge (`999px` radius, `4px 8px` padding, `600 12px/1`) tinted `.14` in the action's colour: banned `#fca5a5`, timeout `#fb923c` with its duration, unbanned `#4ade80`. No hover fill: the rows aren't controls. kick-quality-saver's pinned channels are shorter rows of name, quality and unpin (`4px 0` padding, no hairline, a `28px` unpin button).
 - **Empty state:** in place of the list, inside its group, centred, `14px 10px` padding, `400 14px/1.4`, `#a9adb5`. Loading text uses the same layout with `role="status"`.
 - **Note:** the note style, under the group it explains.
+- **Kick-changed note** (the self-check's result): first under the header, only while the self-check has found a part of the script that stopped working. `#23272b`, `12px` radius, `10px 12px` padding; `600 14px/1.2` `#fff` title ("Kick changed something") over `400 12px/1.4` `#a9adb5` text naming the parts, `2px` apart; `role="status"`. No accent colour: it is information, not an alarm. A script without a card shows the same words once per page load in the plain toast (kick-vod-resume).
 
 ### Popups, menus and tooltips
 

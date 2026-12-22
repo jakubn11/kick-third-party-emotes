@@ -5,7 +5,10 @@
 // header mark against icon.svg.
 
 loadConst(['UI_TEXT', 'PROVIDERS', 'MOTION_MODES', 'EMOTE_SIZES']);
-load(['panelEl', 'panelChip', 'panelGroup', 'panelSwitch', 'panelProviderChips', 'panelStatusText',
+loadConst(['KICK_CHECK_WORDS']);
+var brokenParts = [];
+var kickHealth = { broken: () => brokenParts };
+load(['panelKickNote', 'panelEl', 'panelChip', 'panelGroup', 'panelSwitch', 'panelProviderChips', 'panelStatusText',
   'panelStatusLine', 'panelDisarmClear', 'panelFocusTarget', 'pickerChipState', 'settingsPanelRender',
   'settingsPanelClose', 'settingsPanelKeydown']);
 
@@ -90,6 +93,18 @@ function status() { return card.byClass('kte-panel-sub')[0]; }
 render();
 check('groups: Providers · Emote size · Animated · Global emotes · Recently used · Options',
   groups().map(label).join(' | ') === [t.providers, t.size, t.animated, t.globals, t.recent, t.options].join(' | '));
+
+// The "Kick changed something" note (2.23.0).
+render();
+check('no note while everything works', card.byClass('kte-kick-note').length === 0);
+brokenParts = ['picker', 'channel'];
+render();
+var note = card.byClass('kte-kick-note')[0];
+check('the note comes right after the header and names what broke', note === card.children[1]
+  && note.textContent === `${t.kickChanged}${t.kickBroken.replace('{list}', `${t.partPicker}, ${t.partChannel}`)}`);
+check('every part has a name in every language', Object.keys(UI_TEXT).every(l =>
+  Object.values(KICK_CHECK_WORDS).every(k => !!UI_TEXT[l][k])));
+brokenParts = [];
 
 // ── Status line ─────────────────────────────────────────────────────────
 check('status line sits under the title', status() && card.byClass('kte-panel-titles')[0].children[1] === status());

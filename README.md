@@ -96,7 +96,7 @@ Open any Kick channel. Emotes load automatically and replace matching words in c
 | Enter | Insert the highlighted emote — sends the message as usual when nothing is highlighted |
 | Esc | Close autocomplete |
 
-**Context menu:** right-click any third-party emote — in chat or in the picker — to favourite it, copy its name or image URL, or open its page on the source provider.
+**Context menu:** right-click any third-party emote — in chat or in the picker — to favourite it, copy its name or image URL, open its page on the source provider, or open **Emote settings**.
 
 **Favourites:** starred emotes get a ★ marker wherever they appear, a **Favourites** section at the top of the picker (most recently starred first), and first place in the autocomplete ranking, ahead of your most-used emotes. Up to 100 are kept locally; starring a 101st drops the oldest.
 
@@ -119,6 +119,7 @@ Your choices are stored locally in `kte_v2_settings`.
 
 | Symptom | Fix |
 |---------|-----|
+| A **Kick changed something** note shows in the settings | Kick changed part of its page and the script can't find what the note names. The rest keeps working. Update the script; if you're on the newest version, open an issue. |
 | Emotes from one provider are missing | Check the provider chips at the top of the 7TV+ picker tab — a greyed-out chip means that provider is switched off. |
 | A provider's global emotes are missing | Its global set may be off — check **Global emotes** in the settings panel. |
 | No emotes appear | Open your browser's DevTools → Console and look for `[KickEmotes]` log lines. If absent, check that your userscript extension is enabled for kick.com. |
