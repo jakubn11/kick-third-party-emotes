@@ -30,17 +30,21 @@ var EXCEPTIONS = {
 
 // ── Shared code: keep everything below identical in every kick-* repo ──────
 var FAMILY = [
-  '#181b1f',          // surface: menus
-  '#23272b',          // raised: the chosen row
+  '#121417',          // surface: menus, notices, the control bar's group
+  '#181b1f',          // Kick's surface: what shows emotes
+  '#23272b',          // Kick's raised grey: a highlighted emote, the own-ban notice
   '#101013',          // icon.svg's square and the cut-outs in its mark
   '#ffffff',          // text
   '#a9adb5',          // quiet text
-  '#22c55e',          // the accent: what is on, chosen, focused or ours
+  '#22c55e',          // the accent: what is on, focused or ours
+  '#4ade80',          // the accent as text, on its own tint: what is chosen
   '#fca5a5',          // red text: bans, destructive actions
   '#fb923c',          // amber: timeouts, the Kick-changed warning
   'rgb(255,255,255)', // white alphas: the hover wash, lines, tracks
   'rgb(0,0,0)',       // text shadows, gradients over the video
-  'rgb(9,11,15)',     // the menu shadow, marks on VOD cards
+  'rgb(34,197,94)',   // the tint behind what is chosen
+  'rgb(18,20,23)',    // the surface over the video, let through a little
+  'rgb(9,11,15)',     // Kick's dialog shadow, the dimming of a watched VOD
   'rgb(248,113,113)', // an armed destructive row
   'rgb(251,146,60)',  // the warning's tint
 ];
@@ -177,7 +181,7 @@ if (design !== null) {
 }
 
 // 5. Shape and type.
-var RADII = [6, 8, 9, 12, 14, 16, 18, 999];
+var RADII = [6, 8, 10, 12, 14, 18, 20, 999];
 var oddShape = {}, usedShape = {};
 function shape(key, bad) {
   if (!bad) return;

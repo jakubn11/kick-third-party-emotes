@@ -7,11 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Changed
-- **The new look: part of Kick.** Suggestions while typing are one strip of emotes above the message box, with the highlighted emote's name, provider and key under it. Left and Right move along it once an emote is highlighted; Up, Down, Tab, Enter and Esc work as before.
-- **Settings are a menu like Kick's own**, opened where Kick's chat settings were, with a way back to them and a page each for the providers, the global emotes, the size, the animation and the emotes you used recently.
+- **Emotes look like Kick's own.** Suggestions while typing are one strip of emotes above the message box, with the highlighted emote's name, provider and key under it. Left and Right move along it once an emote is highlighted; Up, Down, Tab, Enter and Esc work as before.
+- **Settings are a menu** instead of a card, opened where Kick's chat settings were, with a way back to them and a page each for the providers, the global emotes, the size, the animation and the emotes you used recently.
 - **The emote picker's tab has plain sections**: Favourites, Recently used, the channel's emotes and the global ones, each named with its providers.
-- **An emote's right-click menu shows the emote**, large, with its name and provider above the actions.
-- **Green marks what is on or ours**: the ring around the highlighted suggestion, the favourite star, the picker tab's face, the icon in Kick's chat settings, checks and switches. The providers' own colours are gone.
+- **An emote's right-click menu shows the emote**, large, with its name and provider above the actions, each with an icon.
+- **The row in Kick's chat settings** looks like Kick's own, with the script's icon in green. The providers' own colours are gone.
+- **One modern look for all five scripts:** flat, almost black panels with round corners, options side by side in a track, and green as the only accent. The chosen option is green on a soft green tint; switches and sliders are full green.
 - **Design spec** rewritten for the new look, in all five kick-* scripts. The code they share (the bar button, the notice, the menu) is pasted into each one, and `test/family-style.js` fails when the copies differ.
 
 ### Removed

@@ -2,7 +2,7 @@
 // descriptions of rows, which the shared menu draws. Their order, what each
 // value says, and what each row changes.
 
-loadConst(['UI_TEXT', 'PROVIDERS', 'MOTION_MODES', 'EMOTE_SIZES', 'KICK_CHECK_WORDS']);
+loadConst(['UI_TEXT', 'PROVIDERS', 'MOTION_MODES', 'EMOTE_SIZES', 'KICK_CHECK_WORDS', 'MENU_ICONS']);
 load(['settingsPage', 'settingsKickNote', 'settingsProviderRows', 'settingsProvidersPage', 'settingsGlobalsPage',
   'settingsSizePage', 'settingsMotionPage', 'settingsRecentPage']);
 

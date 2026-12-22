@@ -2228,7 +2228,8 @@
 
   // ── Family: part of Kick ───────────────────────────────────────────────────
   // The two ways the kick-* scripts show anything: a button in the control bar
-  // of Kick's player, and a menu drawn like Kick's own (DESIGN.md). Everything
+  // of Kick's player, and a menu that opens from it, both in the family's own
+  // look (DESIGN.md). Everything
   // from here to "End of family" is the same in every script that has it;
   // test/family-style.js compares the copies. Change them all together.
 
@@ -2237,7 +2238,6 @@
   const FAMILY_ICONS = {
     back: ['M15 5l-7 7 7 7'],
     next: ['M9 5l7 7-7 7'],
-    check: ['M5 12.5l4.5 4.5L19 7.5'],
     close: ['M6 6l12 12', 'M18 6L6 18'],
     pin: ['M9 4h6l-1 6 4 3v2H6v-2l4-3z', 'M12 15v5'],
   };
@@ -2278,11 +2278,14 @@
   }
 
   // ── Family: menu ───────────────────────────────────────────────────────────
-  // A card of rows like Kick's settings menus. `page` functions return
+  // A card with a title, a ✕ and one column of rows. `page` functions return
   // `{ title, rows }` and are called again on every refresh, so a row never has
   // to be kept in step by hand. Rows:
-  //   { page, label, value }                      opens another page
-  //   { pick, label, checked, value, pinned, unpin, unpinLabel }
+  //   { page, label, value, icon }                opens another page
+  //   { pick, label, checked, unpin, unpinLabel } neighbours share a track, the
+  //                                               chosen one lit in green
+  //   { tap, label, title }                       neighbours share a grid of buttons
+  //   { head }                                    the name of the track under it
   //   { flip, label, on }                         a switch
   //   { slide, label, value, min, max, step, now }
   //   { run, label, danger, confirm, cancel }     confirm: asks once more
@@ -2315,6 +2318,7 @@
     const renderRow = (row) => {
       if (row.line) return familyNode('div', 'fm-line');
       if (row.node) return row.node;
+      if (row.head) return familyNode('div', 'fm-group', row.head);
       if (row.note) return familyNode('div', 'fm-note', row.note);
       if (row.warn) {
         const node = familyNode('div', 'fm-warn', familyNode('b', '', row.warn), familyNode('span', '', row.text));
@@ -2323,7 +2327,7 @@
       }
       if (row.page) {
         return button(row, () => { armed = null; stack.push(row.page); refresh(true); },
-          label(row), familyNode('span', 'fm-value', String(row.value ?? '')), familyIcon(FAMILY_ICONS.next, 16));
+          row.icon ? familyIcon(row.icon, 20) : null, label(row), familyNode('span', 'fm-value', String(row.value ?? '')), familyIcon(FAMILY_ICONS.next, 16));
       }
       if (row.flip) {
         const node = button(row, act(row.flip), label(row), familyNode('span', 'fm-switch', familyNode('i')));
@@ -2332,22 +2336,32 @@
         return node;
       }
       if (row.pick) {
-        const node = button(row, act(row.pick), label(row), value(row),
-          row.checked ? familyIcon(FAMILY_ICONS.check, 18) : null);
+        const node = button(row, act(row.pick), label(row));
         node.setAttribute('aria-pressed', String(!!row.checked));
         if (!row.unpin) return node;
-        const unpin = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.pin, 18));
+        const unpin = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.pin, 16));
         unpin.title = row.unpinLabel;
         unpin.setAttribute('aria-label', row.unpinLabel);
         unpin.addEventListener('click', act(row.unpin));
         return familyNode('div', 'fm-pair', node, unpin);
+      }
+      if (row.tap) {
+        const node = button(row, act(row.tap), label(row));
+        node.title = row.title;
+        node.setAttribute('aria-label', row.title);
+        return node;
       }
       if (row.slide) {
         const shown = value(row);
         const input = document.createElement('input');
         Object.assign(input, { type: 'range', min: row.min, max: row.max, step: row.step || 1, value: row.now });
         input.setAttribute('aria-label', row.label);
-        input.addEventListener('input', () => { shown.textContent = String(row.slide(Number(input.value))); });
+        const fill = () => input.style.setProperty('--fm-at', `${((input.value - row.min) / (row.max - row.min)) * 100}%`);
+        fill();
+        input.addEventListener('input', () => {
+          shown.textContent = String(row.slide(Number(input.value)));
+          fill();
+        });
         input.addEventListener('change', () => refresh());
         return familyNode('div', 'fm-slide', familyNode('div', 'fm-head', label(row), shown), input);
       }
@@ -2374,6 +2388,36 @@
       return familyNode('div', 'fm-row fm-static', label(row), value(row));
     };
 
+    // Four go two by two, so none is left alone on a line.
+    const grid = (kind, name, cells) => {
+      const node = familyNode('div', kind, ...cells);
+      node.setAttribute('role', 'group');
+      if (name) node.setAttribute('aria-label', name);
+      const columns = cells.length === 4 ? 2 : Math.min(cells.length, 3);
+      node.style.gridTemplateColumns = `repeat(${columns}, minmax(min-content, 1fr))`;
+      return node;
+    };
+    const renderRows = (rows) => {
+      const nodes = [];
+      const kindOf = (row) => (row.pick ? 'fm-track' : row.tap ? 'fm-keys' : '');
+      let kind = '';
+      let cells = [];
+      let name = '';
+      const flush = () => {
+        if (cells.length) nodes.push(grid(kind, name, cells));
+        cells = [];
+        name = '';
+      };
+      for (const row of rows.filter(Boolean)) {
+        if (kindOf(row) !== kind) flush();
+        kind = kindOf(row);
+        if (row.head) name = row.head;
+        (kind ? cells : nodes).push(renderRow(row));
+      }
+      flush();
+      return nodes;
+    };
+
     const place = () => {
       if (!card) return;
       const el = anchor();
@@ -2386,8 +2430,10 @@
         const r = el.getBoundingClientRect();
         const below = r.top < innerHeight / 2;
         // Above the control bar the seek bar lies between.
+        // From a button on the bar's left the menu opens to the right, over the picture.
+        const right = el.closest(`[${FAMILY_SLOT_ATTR}="left"]`) ? innerWidth - r.left - card.offsetWidth : innerWidth - r.right;
         geometry = {
-          right: Math.max(12, Math.min(innerWidth - r.right, innerWidth - card.offsetWidth - 12)),
+          right: Math.max(12, Math.min(right, innerWidth - card.offsetWidth - 12)),
           y: below ? r.bottom + 8 : innerHeight - r.top + 28,
           below,
         };
@@ -2397,7 +2443,7 @@
       card.style.right = g ? `${g.right}px` : '';
       card.style.top = g && g.below ? `${g.y}px` : '';
       card.style.bottom = g && !g.below ? `${g.y}px` : '';
-      card.style.maxHeight = g ? `min(560px, ${innerHeight - g.y - 12}px)` : '';
+      card.style.maxHeight = g ? `min(640px, ${innerHeight - g.y - 12}px)` : '';
     };
 
     const focusables = () => Array.from(card.querySelectorAll('button, input, a[href]'))
@@ -2432,7 +2478,7 @@
       x.title = words().close;
       x.addEventListener('click', () => close());
       head.append(title, x);
-      body = familyNode('div', 'fm-body', ...page.rows.filter(Boolean).map(renderRow));
+      body = familyNode('div', 'fm-body', ...renderRows(page.rows));
       card.setAttribute('aria-label', page.title);
       card.replaceChildren(head, body);
       body.scrollTop = scroll;
@@ -2552,12 +2598,13 @@
         z-index: 2147483647;
         display: grid;
         grid-template-rows: auto minmax(0, 1fr);
-        width: min(320px, calc(100vw - 24px));
+        width: min(340px, calc(100vw - 24px));
         max-height: 76vh;
-        padding: 8px 0;
-        border-radius: 18px;
-        background: #181b1f;
-        box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 20px;
+        background: #121417;
+        box-shadow: 0 20px 60px rgba(0,0,0,.5);
         color: #fff;
         font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         text-align: start;
@@ -2585,18 +2632,18 @@
       ${root} .fm-bar {
         display: flex;
         align-items: center;
-        gap: 4px;
-        min-height: 44px;
-        padding: 0 8px;
+        gap: 6px;
+        min-height: 56px;
+        padding: 4px 10px 0 20px;
       }
       ${root} .fm-title {
         flex: 1;
         min-width: 0;
-        padding-inline-start: 12px;
-        font: 600 16px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 600 17px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        letter-spacing: -.2px;
       }
-      ${root} .fm-icon + .fm-title {
-        padding-inline-start: 0;
+      ${root} .fm-bar > .fm-icon:first-child {
+        margin-inline-start: -12px;
       }
       ${root} .fm-icon {
         display: grid;
@@ -2605,12 +2652,12 @@
         width: 36px;
         height: 36px;
         padding: 0;
-        border-radius: 8px;
+        border-radius: 10px;
       }
       ${root} .fm-body {
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: 0 8px;
+        padding: 4px 12px 12px;
         scrollbar-width: thin;
         scrollbar-color: rgba(255,255,255,.14) transparent;
       }
@@ -2620,8 +2667,11 @@
         gap: 12px;
         width: 100%;
         min-height: 44px;
-        padding: 6px 12px;
+        padding: 6px 8px;
         border-radius: 12px;
+      }
+      ${root} .fm-row > svg:first-child {
+        color: #a9adb5;
       }
       ${root} .fm-label {
         flex: 1;
@@ -2640,20 +2690,15 @@
         margin-inline-start: -8px;
         color: #a9adb5;
       }
-      ${root} [aria-pressed="true"],
-      ${root} .fm-pair:has([aria-pressed="true"]) {
-        background: #23272b;
-      }
-      ${root} [aria-pressed="true"]:not(.fm-icon) > svg,
-      ${root} .fm-pair > .fm-icon,
       ${root} .fm-head > .fm-value {
-        color: #22c55e;
+        color: #fff;
+        font-weight: 600;
       }
       ${root} .fm-static {
         cursor: default;
       }
       ${root} .fm-static > .fm-icon {
-        margin: -4px -8px -4px 0;
+        margin: -4px -4px -4px 0;
         color: #a9adb5;
       }
       ${root} button.fm-row:hover,
@@ -2662,43 +2707,94 @@
       ${root} .fm-icon:focus-visible {
         background-color: rgba(255,255,255,.05);
       }
+      ${root} .fm-track,
+      ${root} .fm-keys {
+        display: grid;
+        gap: 4px;
+        margin: 4px 4px 10px;
+      }
+      ${root} .fm-track {
+        padding: 4px;
+        border-radius: 14px;
+        background: rgba(255,255,255,.05);
+      }
+      ${root} .fm-keys {
+        gap: 8px;
+      }
+      ${root} .fm-track .fm-row,
+      ${root} .fm-keys .fm-row {
+        justify-content: center;
+        min-height: 40px;
+        padding: 4px 6px;
+        border-radius: 10px;
+        text-align: center;
+      }
+      ${root} .fm-keys .fm-row,
+      ${root} .fm-two > .fm-row {
+        background-color: rgba(255,255,255,.08);
+        font-weight: 600;
+      }
+      ${root} .fm-keys .fm-row:hover,
+      ${root} .fm-keys .fm-row:focus-visible,
+      ${root} .fm-two > .fm-row:hover,
+      ${root} .fm-two > .fm-row:focus-visible {
+        background-color: rgba(255,255,255,.14);
+      }
+      ${root} .fm-track > [aria-pressed="true"],
+      ${root} .fm-track > .fm-pair {
+        border-radius: 10px;
+        background-color: rgba(34,197,94,.15);
+        color: #4ade80;
+        font-weight: 600;
+      }
       ${root} .fm-pair {
         display: flex;
         align-items: center;
-        border-radius: 12px;
       }
-      ${root} .fm-pair > .fm-row[aria-pressed="true"] {
-        background: none;
+      ${root} .fm-pair > .fm-row {
+        flex: 1;
+        width: auto;
+        padding-inline-end: 0;
       }
       ${root} .fm-pair > .fm-icon {
-        margin-inline-end: 4px;
+        width: 26px;
+        height: 40px;
+      }
+      ${root} .fm-pair > .fm-row:hover {
+        background: none;
       }
       ${root} .fm-two {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 4px;
+        gap: 8px;
+        margin: 4px 4px 0;
+      }
+      ${root} .fm-two > .fm-row {
+        text-align: center;
       }
       ${root} .fm-danger {
         color: #fca5a5;
       }
-      ${root} button.fm-armed {
-        background: rgba(248,113,113,.18);
+      ${root} button.fm-danger:hover,
+      ${root} button.fm-danger:focus-visible,
+      ${root} .fm-two > .fm-armed {
+        background-color: rgba(248,113,113,.18);
       }
       ${root} .fm-switch {
         position: relative;
         flex: none;
-        width: 36px;
-        height: 20px;
+        width: 42px;
+        height: 24px;
         border-radius: 999px;
-        background: rgba(255,255,255,.28);
+        background: rgba(255,255,255,.18);
         transition: background .18s ease;
       }
       ${root} .fm-switch > i {
         position: absolute;
         top: 3px;
         left: 3px;
-        width: 14px;
-        height: 14px;
+        width: 18px;
+        height: 18px;
         border-radius: 50%;
         background: #fff;
         transition: transform .18s cubic-bezier(.2,.8,.2,1);
@@ -2707,10 +2803,10 @@
         background: #22c55e;
       }
       ${root} [aria-checked="true"] > .fm-switch > i {
-        transform: translateX(16px);
+        transform: translateX(18px);
       }
       ${root} .fm-slide {
-        padding: 10px 12px 12px;
+        padding: 10px 8px 12px;
       }
       ${root} .fm-head {
         display: flex;
@@ -2722,23 +2818,52 @@
         width: 100%;
         height: 20px;
         margin: 0;
-        accent-color: #22c55e;
+        border-radius: 8px;
+        background: linear-gradient(#22c55e, #22c55e) left / var(--fm-at) 4px no-repeat,
+          linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18)) left / 100% 4px no-repeat;
+        appearance: none;
+        -webkit-appearance: none;
         cursor: pointer;
+      }
+      ${root} input[type="range"]:dir(rtl) {
+        background-position: right;
+      }
+      ${root} input[type="range"]::-webkit-slider-thumb {
+        width: 18px;
+        height: 18px;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0,0,0,.5);
+        -webkit-appearance: none;
+      }
+      ${root} input[type="range"]::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0,0,0,.5);
       }
       ${root} .fm-line {
         height: 1px;
-        margin: 6px 12px;
-        background: rgba(255,255,255,.05);
+        margin: 6px 8px;
+        background: rgba(255,255,255,.08);
+      }
+      ${root} .fm-group {
+        padding: 10px 8px 2px;
+        color: #a9adb5;
+        font: 600 13px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       }
       ${root} .fm-note {
-        padding: 4px 12px 10px;
+        padding: 4px 8px 8px;
         color: #a9adb5;
         font-size: 12px;
       }
       ${root} .fm-warn {
         display: grid;
         gap: 4px;
-        margin: 0 4px 6px;
+        margin: 4px 4px 8px;
         padding: 10px 12px;
         border: 1px solid rgba(251,146,60,.35);
         border-radius: 12px;
@@ -2755,7 +2880,7 @@
         margin-inline-end: 8px;
         border-radius: 999px;
         background: #fb923c;
-        color: #181b1f;
+        color: #121417;
         font: 600 12px/16px Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         text-align: center;
       }
@@ -2894,7 +3019,6 @@
     }
     .kte-ac-cell.kte-focused {
       background: #23272b;
-      box-shadow: inset 0 0 0 2px #22c55e;
     }
     .kte-ac-cell img {
       width: 100%;
@@ -4064,7 +4188,13 @@
   }
 
   // An arrow leaving a box: this row opens another site.
-  const OPEN_ICON = ['M14 4h6v6', 'M20 4l-9 9', 'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'];
+  const EMOTE_MENU_ICONS = {
+    star: ['M12 4l2.5 5.2l5.7 .8l-4.1 4l1 5.6L12 17l-5.1 2.6l1-5.6l-4.1-4l5.7-.8z'],
+    copy: ['M9 8h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z', 'M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3'],
+    link: ['M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1', 'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'],
+    open: ['M14 4h6v6', 'M20 4l-9 9', 'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'],
+    settings: ['M4 8h8', 'M18 8h2', 'M15 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z', 'M4 16h2', 'M12 16h8', 'M9 13.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z'],
+  };
 
   function showEmoteMenu(x, y, code, emote) {
     hideEmoteMenu();
@@ -4081,22 +4211,22 @@
     const name = familyNode('div', 'kte-menu-name', code, familyNode('span', 'kte-src', sourceName(emote.source)));
     menu.append(familyNode('div', 'kte-menu-header', img, name));
 
-    const addItem = (label, action, icon = null) => {
-      const btn = familyNode('button', 'kte-menu-item', familyNode('span', '', label), icon);
+    const addItem = (icon, label, action) => {
+      const btn = familyNode('button', 'kte-menu-item', familyIcon(EMOTE_MENU_ICONS[icon], 20), familyNode('span', '', label));
       btn._kteAction = action; // run by emoteMenuGuard
       menu.append(btn);
     };
 
     const t = uiText();
-    addItem(favHas(code) ? t.favRemove : t.favAdd, () => favToggleAndRefresh(code));
-    addItem(t.copyName, () => copyText(code));
+    addItem('star', favHas(code) ? t.favRemove : t.favAdd, () => favToggleAndRefresh(code));
+    addItem('copy', t.copyName, () => copyText(code));
     const imgUrl = safeUrl(emote.url);
-    if (imgUrl) addItem(t.copyUrl, () => copyText(imgUrl));
+    if (imgUrl) addItem('link', t.copyUrl, () => copyText(imgUrl));
     const pageUrl = emotePageUrl(emote);
-    if (pageUrl) addItem(t.openOn.replace('{provider}', sourceName(emote.source)), () => window.open(pageUrl, '_blank', 'noopener'), familyIcon(OPEN_ICON, 16));
+    if (pageUrl) addItem('open', t.openOn.replace('{provider}', sourceName(emote.source)), () => window.open(pageUrl, '_blank', 'noopener'));
     // The second way into the settings, for managers without a menu of their
     // own when Kick rebuilds the chat settings menu the row lives in.
-    addItem(t.menuSettings, settingsOpen);
+    addItem('settings', t.menuSettings, settingsOpen);
 
     overlayParent().appendChild(menu);
     const rect = menu.getBoundingClientRect();
@@ -4745,6 +4875,14 @@
   // row in Kick's chat settings, the emote menu and the userscript manager's
   // menu. Every change applies at once.
 
+  const MENU_ICONS = {
+    providers: ['M12 3l9 5-9 5-9-5z', 'M3 13l9 5 9-5'],
+    globals: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M3 12h18', 'M12 3c3 2.5 4 5.5 4 9s-1 6.5-4 9c-3-2.5-4-5.5-4-9s1-6.5 4-9z'],
+    size: ['M4 14v6h6', 'M20 10V4h-6', 'M4 20l7-7', 'M20 4l-7 7'],
+    motion: ['M7 4l13 8-13 8z'],
+    recent: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M12 7v5l3.5 2'],
+  };
+
   const settingsMenu = createFamilyMenu({
     id: 'kte-settings',
     words: uiText,
@@ -4789,11 +4927,11 @@
       back,
       rows: [
         settingsKickNote(t),
-        { page: settingsProvidersPage, label: t.providers, value: shown(providerEnabled) },
-        { page: settingsGlobalsPage, label: t.globals, value: shown(globalsEnabled) },
-        { page: settingsSizePage, label: t.size, value: t[store.size] },
-        { page: settingsMotionPage, label: t.animated, value: t[prefersReducedMotion() ? 'never' : store.motion] },
-        { page: settingsRecentPage, label: t.recent, value: used || '' },
+        { page: settingsProvidersPage, icon: MENU_ICONS.providers, label: t.providers, value: shown(providerEnabled) },
+        { page: settingsGlobalsPage, icon: MENU_ICONS.globals, label: t.globals, value: shown(globalsEnabled) },
+        { page: settingsSizePage, icon: MENU_ICONS.size, label: t.size, value: t[store.size] },
+        { page: settingsMotionPage, icon: MENU_ICONS.motion, label: t.animated, value: t[prefersReducedMotion() ? 'never' : store.motion] },
+        { page: settingsRecentPage, icon: MENU_ICONS.recent, label: t.recent, value: used || '' },
         { line: true },
         {
           flip: () => settingsUpdate(next => {
@@ -5005,9 +5143,10 @@
   // Cloned from Kick's own row for the same reason as the picker tab: its
   // padding, hover and height are Tailwind classes a hand-written copy would
   // drift from.
-  // The project's winking face, in the strokes of Kick's own icons.
+  // icon.svg's winking face, without its square.
   const EMOTE_ICON = [
-    'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M8 14.5q4 4 8 0', 'M9 9.5v.5', 'M13.5 10q1.5-1.5 3 0',
+    'M80 54a26 26 0 1 1-52 0a26 26 0 1 1 52 0z', 'M42.2 61.1Q54 72.9 65.8 61.1', 'M45.1 48.7v.01',
+    'M58.7 48.7Q62.9 44.5 67 48.7',
   ];
 
   function chatSettingsBuildRow(template) {
@@ -5041,7 +5180,8 @@
     // The row keeps everything of Kick's but its icon.
     const lead = [...row.querySelectorAll('svg')].find(icon => icon.getAttribute('data-ds-icon') !== 'ChevronRight');
     if (lead) {
-      const icon = familyIcon(EMOTE_ICON, lead.getAttribute('width') || 20);
+      const icon = familyIcon(EMOTE_ICON, lead.getAttribute('width') || 20, 6);
+      icon.setAttribute('viewBox', '20 20 68 68');
       icon.style.color = '#22c55e'; // says a script added the row
       const kickClass = lead.getAttribute('class');
       if (kickClass) icon.setAttribute('class', kickClass);
