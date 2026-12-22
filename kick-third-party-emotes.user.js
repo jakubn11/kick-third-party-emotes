@@ -2984,6 +2984,13 @@
       backdrop-filter: blur(3px);
       animation: kte-panel-fade .16s ease-out;
     }
+    /* In fullscreen the stream is right behind the card: keep it sharp, as
+       kick-quality-saver does. The backdrop still closes the card on a click. */
+    :fullscreen .kte-panel-backdrop {
+      background: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
     #kte-panel {
       box-sizing: border-box;
       width: min(380px, calc(100vw - 32px));
