@@ -3284,6 +3284,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 7px 0;
+      cursor: pointer;
       font: 400 14px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       color: #fff;
     }
@@ -5032,7 +5033,8 @@
     toggle.setAttribute('role', 'switch');
     toggle.setAttribute('aria-label', label);
     toggle.setAttribute('aria-checked', String(on));
-    toggle.addEventListener('click', () => {
+    // On the row, so its words flip the switch as well as the switch itself.
+    row.addEventListener('click', () => {
       settingsUpdate(flip);
       settingsPanelRender();
     });
@@ -5057,6 +5059,8 @@
 
   function panelGroup(label, ...children) {
     const group = panelEl('div', 'kte-panel-group');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', label);
     group.append(panelEl('div', 'kte-panel-label', label), ...children);
     return group;
   }
