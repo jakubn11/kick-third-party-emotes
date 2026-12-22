@@ -1,4 +1,4 @@
-// The settings panel (2.17.0), the picker tab (2.18.0), the right-click menu
+// The settings menu (2.17.0), the picker tab (2.18.0), the right-click menu
 // and the autocomplete (2.19.0) in Kick's language: UI_TEXT, picked by
 // <html lang> like the chat settings row, English for anything else.
 
@@ -17,7 +17,7 @@ document.documentElement.lang = 'toString';
 check('an inherited property name is not a language', uiText() === UI_TEXT.en);
 
 var en = UI_TEXT.en;
-var keys = Object.keys(en).filter(k => k !== 'usedOne' && k !== 'statusOne');
+var keys = Object.keys(en).filter(k => k !== 'usedOne');
 var langs = Object.keys(UI_TEXT);
 check('the same languages as the chat settings row',
   langs.slice().sort().join() === Object.keys(CHAT_SETTINGS_ROW_LABELS).sort().join());
@@ -29,23 +29,21 @@ check('every chip has its label', langs.every(l =>
 check('the count goes in {n}, once, and the empty note has none', langs.every(l =>
   UI_TEXT[l].usedNote.split('{n}').length === 2 && UI_TEXT[l].usedNone.indexOf('{n}') < 0));
 check('English says "1 emote" for one', en.usedOne.indexOf('1 emote remembered') === 0);
-check('the status line\'s count goes in {n}, once', langs.every(l => UI_TEXT[l].statusProviders.split('{n}').length === 2));
-check('English says "1 provider" for one', en.statusOne === '1 provider' && en.statusProviders === '{n} providers');
-check('each placeholder is there, once', langs.every(l => [['insert', '{code}'], ['chipTip', '{provider}'],
+check('each placeholder is there, once', langs.every(l => [['insert', '{code}'],
   ['showing', '{shown}'], ['showing', '{total}'], ['openOn', '{provider}']].every(([k, ph]) => UI_TEXT[l][k].split(ph).length === 2)));
 
 // No English left behind in the panel itself.
-var src = fnSource('settingsPanelRender');
+var src = ['settingsPage', 'settingsProvidersPage', 'settingsGlobalsPage', 'settingsSizePage', 'settingsMotionPage', 'settingsRecentPage']
+  .map(fnSource).join('\n');
 check('the panel takes its words from uiText()', /const t = uiText\(\);/.test(src) &&
   !/'(Providers|Global emotes|Options|Recently used|Cancel|Confirm clear|Close emote settings)'/.test(src));
-var pickerSrc = ['pickerBuildButton', 'pickerBuildFooter', 'pickerBuildContent', 'pickerBuildSettings', 'pickerEmptyMessage', 'pickerBuildTab']
+var pickerSrc = ['pickerBuildButton', 'pickerBuildFooter', 'pickerBuildContent', 'pickerEmptyMessage', 'pickerBuildTab']
   .map(fnSource).join('\n');
 check('…and so does the picker tab', !/'(Load more|Show less|Loading\.\.\.|Favourites'\, favourites|No matching emotes|Third-party emotes|7TV \/ BTTV \/ FFZ emotes)'/.test(pickerSrc) &&
   !/`(Insert|Showing|Show or hide) /.test(pickerSrc));
 var popupSrc = fnSource('showEmoteMenu') + '\n' + fnSource('acRender');
 check('…and the right-click menu and autocomplete', /uiText\(\)/.test(fnSource('showEmoteMenu')) && /uiText\(\)/.test(fnSource('acRender')) &&
   !/'(Add to favourites|Remove from favourites|Copy name|Copy image URL|Emotes)'/.test(popupSrc) && !/`Open on /.test(popupSrc) && !/navigate {2}·/.test(popupSrc));
-check('the autocomplete hint keeps the keys as they are on the keyboard', langs.every(l => /^↑↓ .+ {2}· {2}Tab .+ {2}· {2}(Esc|Échap) /.test(UI_TEXT[l].acHint)));
 
 // The console and the manager-menu entry (2.20.0).
 check('console placeholders are there, once', langs.every(l => [['active', '{v}'], ['duplicate', '{v}'], ['duplicate', '{running}'],

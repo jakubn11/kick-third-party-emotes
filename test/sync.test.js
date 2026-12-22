@@ -28,7 +28,7 @@ var acHide = () => calls.acHide++;
 var applyProviderSettings = () => calls.rerender++;
 var pickerRefreshIfBuilt = () => calls.picker++;
 var acRefreshOpen = () => calls.ac++;
-var settingsPanelRender = () => calls.panel++;
+var settingsRefresh = () => calls.panel++;
 var otherTab = (key, value) => {
   localStorage.setItem(key, JSON.stringify(value));
   onStorageSync({ storageArea: localStorage, key });

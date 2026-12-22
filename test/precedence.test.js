@@ -5,7 +5,7 @@ var hidden = new Set();
 var providerEnabled = p => !hidden.has(p);
 var noGlobals = new Set();
 var globalsEnabled = p => !noGlobals.has(p);
-var emoteMap = new Map(), loadedProviders = new Map();
+var emoteMap = new Map(), loadedProviders = new Map(), channelEmoteCodes = new Set();
 load(['loaderRank', 'rebuildEmoteMap']);
 
 var e = source => ({ url: 'https://cdn.7tv.app/emote/x/2x.webp', source });
@@ -26,6 +26,8 @@ loadedProviders.set('ffz_c', [['C', e('FFZ (channel)')], ['F', e('FFZ (channel)'
 
 rebuildEmoteMap();
 check('7TV channel beats BTTV and FFZ channel', emoteMap.get('C').source === '7TV');
+check('the channel\'s own codes are told apart from the global ones',
+  [...channelEmoteCodes].sort().join() === 'A,C,F');
 check('any channel set beats every global set', emoteMap.get('A').source === 'BTTV (twitch)');
 check('7TV global beats BTTV global', emoteMap.get('G').source === '7TV');
 check('FFZ channel beats FFZ global', emoteMap.get('F').source === 'FFZ (channel)');

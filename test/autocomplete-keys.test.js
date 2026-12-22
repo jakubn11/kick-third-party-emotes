@@ -44,6 +44,17 @@ e = key('ArrowUp');
 check('ArrowUp is stopped too', acFocusIdx === 0 && e.stopped);
 
 reset(-1);
+e = key('ArrowRight');
+check('with nothing highlighted, left and right move the text cursor', acFocusIdx === -1 && !e.stopped);
+reset(0);
+e = key('ArrowRight');
+check('with an emote highlighted, right goes to the next one', acFocusIdx === 1 && e.stopped && e.prevented);
+e = key('ArrowLeft');
+check('…and left goes back', acFocusIdx === 0 && e.stopped);
+e = key('ArrowLeft', null, { metaKey: true });
+check('…but not with a modifier held', !e.stopped);
+
+reset(-1);
 e = key('Escape');
 check('Escape closes the popup and is stopped', hidden === 1 && e.stopped);
 
