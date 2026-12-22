@@ -74,6 +74,18 @@ check('rows with nothing known in them: whole rows are read', checkChatMessages(
   && messageSelector() === MSG_ROW_SELECTOR && rerendered === 1);
 checkChatMessages();
 check('…switched once, not on every check', rerendered === 1);
+// Which of a row's texts are read for emotes in that mode.
+loadConst(['SKIP_TEXT_SELECTORS', 'SKIP_TEXT_SELECTOR']);
+load(['processMessageEl']);
+var emoteVersion = 1, accept = null, processTextNode = () => {};
+var NodeFilter = { SHOW_TEXT: 4, FILTER_REJECT: 2, FILTER_ACCEPT: 1 };
+document.createTreeWalker = (_, __, f) => { accept = f.acceptNode; return { nextNode: () => null }; };
+processMessageEl({ dataset: {} });
+var reads = (inside) => {
+  var p = { classList: { contains: () => false }, closest: sel => sel.split(', ').includes(inside) || null };
+  return accept({ parentElement: p }) === NodeFilter.FILTER_ACCEPT;
+};
+check('…the message, not the name or the level badge', reads('span') && !reads('button') && !reads('svg'));
 page(list(...rows(8, MSG_SELECTORS[1])));
 check('known messages again: back to them', checkChatMessages() === true && messageSelector() === MSG_SELECTOR);
 page(list(...rows(2, '.something-new')));

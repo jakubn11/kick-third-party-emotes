@@ -4406,8 +4406,9 @@
   }
 
   // On when the message elements can't be told apart any more and whole chat
-  // rows are read instead. Every button is left alone then, since the chatter's
-  // name can't be recognised by its own markers either.
+  // rows are read instead. Every button and icon is left alone then: the name of
+  // a chatter can't be recognised by its own markers either, and a level badge is
+  // an svg with "Level 21" in it, which would turn into the emote called 21.
   let msgRowFallback = false;
 
   function messageSelector() {
@@ -4427,7 +4428,7 @@
     if (el.dataset.kteVersion === version) return;
     el.dataset.kteVersion = version;
 
-    const skip = msgRowFallback ? `${SKIP_TEXT_SELECTOR}, button` : SKIP_TEXT_SELECTOR;
+    const skip = msgRowFallback ? `${SKIP_TEXT_SELECTOR}, button, svg` : SKIP_TEXT_SELECTOR;
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         const p = node.parentElement;
