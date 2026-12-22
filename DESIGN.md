@@ -128,7 +128,7 @@ Numbers that line up (times, counts) use `font-variant-numeric: tabular-nums`.
 
 Buttons over the player and on toasts: kick-fullscreen-chat's Chat and control buttons, kick-quality-saver's video button, kick-vod-resume's Start over and skip buttons.
 
-kick-vod-resume's **Mark watched / unwatched** button on a VOD card is not one of them: it sits inside Kick's card, so it is badge-sized like the card badge beside it (`1px 6px` padding, `600 13px/1.5`, `4px` corners). Making it 34px tall would cover the thumbnail.
+kick-vod-resume's **Mark watched / unwatched** button on a VOD card is not one of them: it sits inside Kick's card, so it is badge-sized like the card badge beside it (`1px 6px` padding, `600 13px/1.5`, `4px` corners). Making it 40px tall would cover the thumbnail.
 
 - `#181b1f`, `1px solid rgba(255,255,255,.05)`, `8px` radius, the shadow, `blur(10px)`, `#fff` text in `600 14px/1.2`
 - `40px` tall with `box-sizing: border-box`, `0 12px` padding with text, `40px` square when icon-only; a `20px` white icon. All are the same height, so they line up side by side.
