@@ -81,7 +81,7 @@ The userscript metadata includes `@updateURL` and `@downloadURL` pointing at the
 
 | Symptom | Fix |
 |---------|-----|
-| A **Kick changed something** note shows in the settings | Kick changed part of its page and the script can't find what the note names. The rest keeps working. Update the script; if you're on the newest version, open an issue. |
+| An amber **Kick changed something** warning shows in the settings | Kick changed part of its page and the script can't find what the note names. The rest keeps working. Update the script; if you're on the newest version, open an issue. |
 | No emotes appear | Open your browser's DevTools → Console on kick.com and look for `[KickEmotes]` log lines — the first is `[KickEmotes] v<version> active` (in Kick's language when Kick isn't in English). If missing, check the extension is enabled for kick.com. |
 | Emotes from one provider are missing | That provider may be switched off — check its chip at the top of the **7TV+** picker tab. |
 | Global emotes are missing | That provider's global set may be off — check **Global emotes** in the settings panel. |

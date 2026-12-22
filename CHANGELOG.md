@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Added
-- **The settings say so when Kick changed something.** The script checks that it can still read chat messages, look up the channel, and place its picker tab, settings row and suggestions. If one stays broken for 20 seconds, a **Kick changed something** note at the top of the settings names it. A closed picker, a quiet chat, a signed-out page or an outage doesn't trigger it. Nothing is stored or sent.
+- **The settings say so when Kick changed something.** The script checks that it can still read chat messages, look up the channel, and place its picker tab, settings row and suggestions. If one stays broken for 20 seconds, an amber **Kick changed something** warning at the top of the settings names it. A closed picker, a quiet chat, a signed-out page or an outage doesn't trigger it. Nothing is stored or sent.
 - **Emote settings in the right-click menu.** Right-click any third-party emote to open the settings, a second way in should Kick rebuild its chat settings menu again.
 
 ### Changed
