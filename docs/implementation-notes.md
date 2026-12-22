@@ -4,6 +4,17 @@ The long form of [AGENTS.md](../AGENTS.md): why each piece is the way it is, wha
 
 When something new is learned (a verification, a root cause, an upstream change), record it here and in `CHANGELOG.md`. Add to AGENTS.md only if it creates a new rule.
 
+## The new look (after 2.23.3)
+
+What the sections below say about the settings panel (`#kte-panel`, `panel…()`, `settingsPanel…()`), the picker's provider chips (`pickerBuildSettings()`, the auto-hiding row), the autocomplete rows and the provider colours (`sourceClass()`) describes the code before this change. What replaced it:
+
+- **Suggestions.** `acSearch()` and the key handling are the same; `#kte-ac` is a strip of cells with one line under it (`acShowName()`), so eight emotes take one row. Left and Right count as Up and Down once a cell is focused (`inStrip`).
+- **Picker tab.** `pickerBuildContent()` splits `emoteMap` by `channelEmoteCodes` into the channel's emotes and the ones that work everywhere, instead of one group per provider; the heading names the providers (`pickerSources()`). Counts for **Load more** are kept per section key, so a redraw keeps them.
+- **Settings.** `settingsMenu` is the shared `createFamilyMenu()`; pages are functions returning rows, redrawn by `settingsRefresh()` (also on a sync from another tab).
+- **The chat-settings row** is a plain clone of Kick's row, chevron included, with our icon in green. The *Family rows* CSS is gone.
+- **Loading, caching, rendering in chat and syncing are unchanged.**
+- **Checked live 2026-12-22** in Chrome: chat, the strip with Tab, the right-click menu, the picker tab, the row and the menu. Not checked: Safari.
+
 ## Implementation Map
 
 `kick-third-party-emotes.user.js` is organized into these areas:
