@@ -45,22 +45,33 @@ runTimers();
 check('no rebuild when the tab has been switched away', refreshes === 1);
 
 // ─── Autocomplete attach ──────────────────────────────────────────────────
-var attachedAcInput = null, attached = [], found = null;
-var acFindInput = () => found;
-var attachAutocomplete = el => attached.push(el);
-load(['attemptAcAttach', 'waitForInput']);
+// Kick keeps the pages you came from in the document, hidden, each with its own
+// chat input (seen live 2026-12-22): the new one comes first, the old one stays
+// connected.
+loadConst(['INPUT_SELECTORS']);
+var inputEl = onScreen => ({ onScreen, isConnected: true, getClientRects() { return this.onScreen ? [{}] : []; } });
+var pageInputs = [], attached = [];
+var document = {
+  querySelectorAll: sel => (sel === INPUT_SELECTORS[0] ? pageInputs : []),
+  querySelector: sel => (sel === INPUT_SELECTORS[0] ? pageInputs[0] ?? null : null),
+};
+var attachAutocomplete = el => { if (!attached.includes(el)) attached.push(el); };
+load(['isOnScreen', 'acInputs', 'acFindInput', 'attemptAcAttach']);
 
-waitForInput();
-check('no input yet: nothing attached, nothing observed', attached.length === 0 && attachedAcInput === null);
-found = { isConnected: true };
 attemptAcAttach();
-check('the chat observer path attaches once the input appears', attached.length === 1 && attachedAcInput === found);
+check('no input yet: nothing attached', attached.length === 0 && acFindInput() === null);
+var first = inputEl(true);
+pageInputs = [first];
 attemptAcAttach();
-check('a connected input is not re-attached', attached.length === 1);
-var second = { isConnected: true };
-found = second;
-waitForInput();
-check('a new channel attaches its own input', attachedAcInput === second && attached.length === 2);
+check('the chat observer path attaches once the input appears', attached.length === 1 && acFindInput() === first);
+first.onScreen = false;
+var second = inputEl(true);
+pageInputs = [second, first];
+attemptAcAttach();
+check('a new channel attaches its own input while the old one stays, hidden', attached.includes(second));
+check('the visible input is the one used', acFindInput() === second);
+pageInputs = [first, second];
+check('the visible input is the one used, whatever the order', acFindInput() === second);
 
 // ─── Navigation within one channel (2.21.6) ───────────────────────────────
 // /chan → /chan/videos/… has the same emotes: nothing is torn down or reloaded.

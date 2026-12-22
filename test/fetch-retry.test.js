@@ -104,7 +104,7 @@ function runTimers() {
 var initSeq = 0, emoteMap = new Map(), loadedProviders, activeLoaders, emoteVersion = 0, channelSlug;
 var currentChannelSlug = () => 'chan';
 for (var noop of ['preconnectEmoteHosts', 'acHide', 'hideTooltip', 'hideEmoteMenu', 'resetPicker',
-  'startChatObserver', 'waitForInput', 'queueVisibleEmoteRefresh', 'queueProviderPickerRefresh',
+  'startChatObserver', 'attemptAcAttach', 'queueVisibleEmoteRefresh', 'queueProviderPickerRefresh',
   'acRefreshOpen', 'rebuildEmoteMap', 'chatSettingsInject', 'chatSettingsPanel', 'loadKickEmoteNames']) this[noop] = () => {};
 if (typeof document === 'undefined') document = { getElementById: () => null };
 // The status lines come from UI_TEXT (2.20.0); with no <html lang> they're English.

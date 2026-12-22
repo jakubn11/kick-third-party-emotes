@@ -156,8 +156,9 @@ check('not on 7TV at all: an empty set', sevenTv.entries?.length === 0 && stored
 // ─── Kick's own lookup changes (2.23.0) ───────────────────────────────────
 // Two generations of the endpoint. An answer that means the API changed must
 // reject: null reads as "no such channel" and gets cached as empty sets.
-var chatOnPage = false;
-var acFindInput = () => (chatOnPage ? {} : null);
+var chatOnPage = false, chatHidden = false;
+load(['isOnScreen']);
+var acFindInput = () => (chatOnPage ? { getClientRects: () => (chatHidden ? [] : [{}]) } : null);
 globalThis.document = { querySelector: () => null };
 var kickLookupWorks = null;
 var realUser = { user_id: 123, user: { username: 'Streamer_One' } };
@@ -189,6 +190,10 @@ check('neither knows the channel, and no chat on the page: no such channel', gon
 chatOnPage = true;
 gone = lookup(null, null);
 check('neither knows it although its chat is open: rejects, so nothing is cached', !!gone.error && kickLookupWorks === false);
+chatHidden = true;
+gone = lookup(null, null);
+check('only a hidden chat left from another channel: rejects, but raises no warning', !!gone.error && kickLookupWorks === null);
+chatHidden = false;
 check('both answer something else: rejects', !!lookup({}, {}).error && kickLookupWorks === false);
 check('both are down: rejects, but that is no change on Kick\'s side',
   !!lookup(new Error('HTTP 503'), new Error('HTTP 503')).error && kickLookupWorks === null);

@@ -36,7 +36,7 @@
 - Favourite emotes — star them from the right-click menu for a pinned picker section and top billing in autocomplete
 - Settings, applied instantly — providers on or off from chips in the picker, plus a settings panel — opened from Kick's own chat settings menu — for global emote sets, animation, emote size, previews, autocomplete and clearing recently used emotes. Changes carry over to your other open Kick tabs
 - Autocomplete popup when typing (prefix match with substring fallback, favourites then your most-used emotes first, keyboard navigation)
-- Right-click context menu on chat and picker emotes — favourite it, copy the name or image URL, or open the emote's 7TV/BTTV/FFZ page
+- Right-click context menu on chat and picker emotes — favourite it, copy the name or image URL, open the emote's 7TV/BTTV/FFZ page, or open **Emote settings**
 - Third-party emote tab inside Kick's native emote picker with **Favourites** and **Recently used** sections, search, animated emotes, and per-provider **Load more** / **Show less**
 - Stale-while-revalidate local cache per provider to show repeat-visit emotes immediately while refreshing in the background
 - Works with Kick's SPA routing — no page reload needed when switching channels

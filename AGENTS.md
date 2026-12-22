@@ -56,7 +56,7 @@ The function-by-function map — in [docs/implementation-notes.md](docs/implemen
 - **Turning a provider off un-renders** via `unrenderEmoteWraps()`, which rebuilds tokens from each image's `alt`. Keep `alt` = the emote code on `.kte-img` and `.kte-zw`.
 - `size` is the `--kte-emote-size` CSS variable, not a re-render. `autocomplete: false` leaves the listeners attached and returns early. `preview: false` drops only the image.
 - Context-menu item actions stay inside the menu's guard, not their own `click` listeners.
-- `waitForInput()` observes nothing; the chat observer re-attaches autocomplete.
+- **Kick keeps the pages you came from in the document, hidden**, chat input and all, so "still connected" is not "still in use". `attemptAcAttach()` (run by the chat observer) attaches to every input `acInputs()` finds and measures nothing; `acFindInput()` prefers the visible one.
 - **Picker tab**: `pickerBuildTab()` clones a native tab button (one with an `svg`) and swaps the icon via `pickerBuildTabIcon()`. A `data-active` the script clears on Kick's tab is remembered and put back (`pickerClearNativeActive()` / `pickerRestoreNativeActive()`). Don't hand-write it. Size lives in `flex-basis` with `width: auto`, and the floor stays above the 28px icon. Don't copy size attributes onto the icon or give it a backplate. Don't hide the strip's scrollbar.
 - The sticky chip row hides by `IntersectionObserver` sentinel, not a scroll listener (the scroller varies).
 

@@ -24,7 +24,7 @@ When something new is learned (a verification, a root cause, an upstream change)
 - Provider loaders for BTTV, 7TV, and FFZ
 - DOM message processing and emote replacement
 - Autocomplete popup and chat input handling
-- Chat `MutationObserver` — the only body-wide observer; it also (re)attaches autocomplete whenever the tracked input is missing, which is why `waitForInput()` doesn't observe anything itself
+- Chat `MutationObserver` — the only body-wide observer; it also attaches autocomplete (`attemptAcAttach()`) to every chat input on the page. Measured live 2026-12-22: after an in-app channel switch Kick keeps the old page connected under a `display: none` parent (up to three of them, the current page first in the document). Until then the script tracked the one input it had attached to and tried again only when that one left the page, so the new channel had no autocomplete
 - SPA route detection and reinitialization
 
 The central data structure is:
