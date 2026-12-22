@@ -2398,6 +2398,11 @@
     const focusables = () => Array.from(card.querySelectorAll('button, input, a[href]'))
       .filter((el) => !el.disabled && el.getClientRects().length > 0);
 
+    const goBack = () => {
+      armed = null;
+      stack.pop();
+      refresh(true);
+    };
     // `fresh`: another page, so it starts at the top with its first control.
     const refresh = (fresh = false) => {
       if (!card) return;
@@ -2412,10 +2417,8 @@
         back.setAttribute('aria-label', backWord());
         back.title = backWord();
         back.addEventListener('click', () => {
-          armed = null;
-          if (!inner) { close(); page.back(); return; }
-          stack.pop();
-          refresh(true);
+          if (inner) goBack();
+          else { close(); page.back(); }
         });
         head.append(back);
       }
@@ -2443,8 +2446,21 @@
         if (armed !== null) { armed = null; refresh(); } else close();
         return;
       }
-      if (!['Tab', 'ArrowDown', 'ArrowUp'].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key !== 'Tab' && !card.contains(document.activeElement)) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const active = document.activeElement;
+      const inside = card.contains(active);
+      // Someone writing in the chat keeps their keys.
+      if (!inside && active?.closest?.('input, textarea, [contenteditable]:not([contenteditable="false"])')) return;
+      if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        if (inside && active.type === 'range') return;
+        // Kick's player would seek the stream behind the open menu.
+        e.preventDefault();
+        e.stopPropagation();
+        const backKey = getComputedStyle(card).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+        if (e.key === backKey && stack.length > 1) goBack();
+        return;
+      }
+      if (!['Tab', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
       const list = focusables();
       const at = list.indexOf(document.activeElement);
       const back = e.shiftKey || e.key === 'ArrowUp';
