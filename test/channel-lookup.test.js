@@ -3,7 +3,7 @@
 // guess: it must never be cached, and "found nothing" must reject (so the
 // loader is retried) instead of reading as an empty set.
 
-loadConst(['BTTV_CDN', 'BTTV_API', 'SEVENTV_API', 'FFZ_API', 'KICK_CHANNEL_API', 'BTTV_ZERO_WIDTH',
+loadConst(['BTTV_CDN', 'BTTV_API', 'SEVENTV_API', 'FFZ_API', 'KICK_CHANNEL_APIS', 'MSG_SELECTORS', 'MSG_SELECTOR', 'BTTV_ZERO_WIDTH',
   'ALLOWED_CDN_HOSTS', 'GLOBAL_CACHE_TTL', 'CHANNEL_CACHE_TTL', 'EMPTY_CACHE_TTL',
   'CHANNEL_LOOKUP_TTL', 'channelLookups']);
 load(['httpError', 'fetchJSONOrNull', 'isSafeTextToken', 'isSafeTextLabel', 'safeUrl', 'isValidCacheEntry',
@@ -152,3 +152,43 @@ sevenTv = {};
 load7TVChannel('streamer-one').then(v => { sevenTv.entries = v; }, e => { sevenTv.error = e.message; });
 drainMicrotasks();
 check('not on 7TV at all: an empty set', sevenTv.entries?.length === 0 && stored.get('7tv_c_streamer-one')?.data.length === 0);
+
+// ─── Kick's own lookup changes (2.23.0) ───────────────────────────────────
+// Two generations of the endpoint. An answer that means the API changed must
+// reject: null reads as "no such channel" and gets cached as empty sets.
+var chatOnPage = false;
+var acFindInput = () => (chatOnPage ? {} : null);
+globalThis.document = { querySelector: () => null };
+var kickLookupWorks = null;
+var realUser = { user_id: 123, user: { username: 'Streamer_One' } };
+function lookup(v2, v1) {
+  channelLookups.clear();
+  kickLookupWorks = null;
+  var asked = [];
+  fetchKickJSONOrNull = async path => {
+    asked.push(path);
+    var answer = path.startsWith('/api/v2/') ? v2 : v1;
+    if (answer instanceof Error) throw answer;
+    return answer;
+  };
+  var out = {};
+  kickChannel('streamer-one').then(v => { out.value = v; }, e => { out.error = e.message; });
+  drainMicrotasks();
+  out.asked = asked.length;
+  return out;
+}
+var found = lookup(realUser, realUser);
+check('the newer endpoint answers: the older one is not asked', found.value?.userId === '123' && found.asked === 1
+  && kickLookupWorks === true);
+check('the newer one is gone: the older one steps in', lookup(null, realUser).value?.userId === '123' && kickLookupWorks === true);
+check('the newer one answers something else: likewise', lookup({ data: {} }, realUser).value?.userId === '123'
+  && kickLookupWorks === true);
+check('an outage: likewise', lookup(new Error('HTTP 503'), realUser).value?.userId === '123');
+var gone = lookup(null, null);
+check('neither knows the channel, and no chat on the page: no such channel', gone.value === null && kickLookupWorks === null);
+chatOnPage = true;
+gone = lookup(null, null);
+check('neither knows it although its chat is open: rejects, so nothing is cached', !!gone.error && kickLookupWorks === false);
+check('both answer something else: rejects', !!lookup({}, {}).error && kickLookupWorks === false);
+check('both are down: rejects, but that is no change on Kick\'s side',
+  !!lookup(new Error('HTTP 503'), new Error('HTTP 503')).error && kickLookupWorks === null);

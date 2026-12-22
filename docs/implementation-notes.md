@@ -277,3 +277,13 @@ Before committing any change, always:
    A release is what ships to users. Create it from the `vX.Y.Z` tag that `./bump-version.sh` made (pushed first), attach `kick-third-party-emotes.user.js` under exactly that name, and use notes from the `release-notes` skill. Publish it promptly after pushing a version: until then, auto-updating users stay on the previous release. Before creating the release, refresh **Latest changes** in `GREASYFORK.md` (the `release-notes` skill does this) and push it to `main`. Once the [Greasy Fork](https://greasyfork.org/scripts/578174-kick-third-party-emotes) listing's sync is set up (code from the latest-release URL above, page description from `GREASYFORK.md` on `main`, plus a GitHub webhook), publishing the release updates Greasy Fork too. Until then, upload the same version there by hand — Greasy Fork installs update only from Greasy Fork.
 
 **Commit when a task is finished** and the checks above pass — one commit per finished task, in this repo's commit-message style. **Push only when the user asks.**
+
+## When Kick changes
+
+`createKickHealth(checks)` is the same in every kick-* script. It polls every 5 s (`KICK_CHECK_MS`), skips hidden tabs, and calls a part broken only after 20 s (`KICK_CHECK_GRACE_MS`) of `false` with no `true` in between; one `true`, another page or a gap over 15 s starts over. **A false alarm is worse than none**, so every check needs evidence from elsewhere on the page that the part should be there. The result lives in memory only.
+
+- Parts: chat messages, the channel lookup, the picker tab, the chat settings row and suggestions. Drawn by `panelKickNote()` under the panel's header.
+- **Channel lookup:** `KICK_CHANNEL_APIS` lists v2, then v1 (checked live 2026-12-22: v1 also has `user_id` and `user.username`). Both answering 404 while the channel's chat is on the page is a moved address, not a missing channel, so it rejects and the cached sets stay.
+- **Messages:** `messageSelector()` falls back to whole rows (`setMsgRowFallback()`), skipping every button in them.
+- **Picker:** `pickerPanelByParts()` finds a renamed panel around its `emote-picker-section-*` sections.
+- **Settings row:** a menu with no `ChevronRight` is looked up by shape, only after a click on the chat gear, 500 ms later; the verdict falls at 1500 ms. **Emote settings** in the right-click menu is the way in that needs nothing from Kick's menu.

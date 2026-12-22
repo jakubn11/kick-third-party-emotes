@@ -3,6 +3,7 @@
 // menu that was already open when the script loaded gets it too (2.15.9).
 
 loadConst(['CHAT_SETTINGS_ROW_ID', 'CHAT_SETTINGS_CHEVRON']);
+var chatSettingsRowWorks = null;
 load(['chatSettingsMenuRowOf', 'chatSettingsMenuList', 'chatSettingsInject']);
 
 var built = 0;

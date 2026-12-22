@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.22.2
+// @version      2.23.0
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -25,7 +25,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.22.2';
+  const VERSION = '2.23.0';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -108,6 +108,12 @@
       givingUp: 'Giving up on {providers} until the next page load',
       menuSettings: 'Emote settings',
       usedOne: '1 emote remembered for the picker\'s Recently used section and the autocomplete ranking. Favourites are kept.',
+      kickChanged: 'Kick changed something',
+      kickBroken: 'Not working: {list}. An update of this script may fix it.',
+      partChat: 'Emotes in chat',
+      partPicker: 'Emote picker tab',
+      partChannel: 'Channel emotes',
+      partRow: 'Row in chat settings',
     }),
     ar: Object.freeze({
       close: 'إغلاق',
@@ -166,6 +172,12 @@
       retryLoaded: 'رموز حمّلتها إعادة المحاولة: {n}',
       givingUp: 'التوقف عن المحاولة مع {providers} حتى إعادة تحميل الصفحة',
       menuSettings: 'إعدادات الرموز',
+      kickChanged: 'غيّر Kick شيئًا ما',
+      kickBroken: 'لا يعمل: {list}. قد يصلحه تحديث لهذا السكربت.',
+      partChat: 'الرموز التعبيرية في الدردشة',
+      partPicker: 'تبويب منتقي الرموز',
+      partChannel: 'رموز القناة',
+      partRow: 'السطر في إعدادات الدردشة',
     }),
     bg: Object.freeze({
       close: 'Затвори',
@@ -224,6 +236,12 @@
       retryLoaded: 'Повторният опит зареди емоути: {n}',
       givingUp: 'Отказ от {providers} до следващото зареждане на страницата',
       menuSettings: 'Настройки на емоутите',
+      kickChanged: 'Kick промени нещо',
+      kickBroken: 'Не работи: {list}. Обновяване на скрипта може да го поправи.',
+      partChat: 'Емоути в чата',
+      partPicker: 'Раздел в избора на емоути',
+      partChannel: 'Емоути на канала',
+      partRow: 'Ред в настройките на чата',
     }),
     cs: Object.freeze({
       close: 'Zavřít',
@@ -282,6 +300,12 @@
       retryLoaded: 'Další pokus načetl emoty: {n}',
       givingUp: 'Vzdávám {providers} do dalšího načtení stránky',
       menuSettings: 'Nastavení emotů',
+      kickChanged: 'Kick něco změnil',
+      kickBroken: 'Nefunguje: {list}. Může pomoct aktualizace skriptu.',
+      partChat: 'Emoty v chatu',
+      partPicker: 'Karta ve výběru emotů',
+      partChannel: 'Emoty kanálu',
+      partRow: 'Řádek v nastavení chatu',
     }),
     da: Object.freeze({
       close: 'Luk',
@@ -340,6 +364,12 @@
       retryLoaded: 'Nyt forsøg indlæste emotes: {n}',
       givingUp: 'Opgiver {providers} indtil næste sideindlæsning',
       menuSettings: 'Emote-indstillinger',
+      kickChanged: 'Kick har ændret noget',
+      kickBroken: 'Virker ikke: {list}. En opdatering af scriptet kan måske løse det.',
+      partChat: 'Emotes i chatten',
+      partPicker: 'Fanen i emotevælgeren',
+      partChannel: 'Kanalens emotes',
+      partRow: 'Rækken i chatindstillinger',
     }),
     de: Object.freeze({
       close: 'Schließen',
@@ -398,6 +428,12 @@
       retryLoaded: 'Neuer Versuch lud Emotes: {n}',
       givingUp: 'Gebe {providers} bis zum nächsten Seitenaufruf auf',
       menuSettings: 'Emote-Einstellungen',
+      kickChanged: 'Kick hat etwas geändert',
+      kickBroken: 'Funktioniert nicht: {list}. Ein Update des Skripts könnte helfen.',
+      partChat: 'Emotes im Chat',
+      partPicker: 'Tab in der Emote-Auswahl',
+      partChannel: 'Kanal-Emotes',
+      partRow: 'Zeile in den Chat-Einstellungen',
     }),
     el: Object.freeze({
       close: 'Κλείσιμο',
@@ -456,6 +492,12 @@
       retryLoaded: 'Η νέα προσπάθεια φόρτωσε emotes: {n}',
       givingUp: 'Εγκατάλειψη για {providers} μέχρι την επόμενη φόρτωση της σελίδας',
       menuSettings: 'Ρυθμίσεις emotes',
+      kickChanged: 'Το Kick άλλαξε κάτι',
+      kickBroken: 'Δεν λειτουργεί: {list}. Ίσως το διορθώσει μια ενημέρωση του script.',
+      partChat: 'Emotes στη συνομιλία',
+      partPicker: 'Καρτέλα επιλογής emotes',
+      partChannel: 'Emotes καναλιού',
+      partRow: 'Γραμμή στις ρυθμίσεις συνομιλίας',
     }),
     es: Object.freeze({
       close: 'Cerrar',
@@ -514,6 +556,12 @@
       retryLoaded: 'El reintento cargó emotes: {n}',
       givingUp: 'Se abandona {providers} hasta la próxima carga de la página',
       menuSettings: 'Ajustes de emotes',
+      kickChanged: 'Kick ha cambiado algo',
+      kickBroken: 'No funciona: {list}. Puede que una actualización del script lo arregle.',
+      partChat: 'Emotes en el chat',
+      partPicker: 'Pestaña del selector de emotes',
+      partChannel: 'Emotes del canal',
+      partRow: 'Fila en los ajustes del chat',
     }),
     fi: Object.freeze({
       close: 'Sulje',
@@ -572,6 +620,12 @@
       retryLoaded: 'Uusi yritys latasi emoteja: {n}',
       givingUp: 'Luovutetaan {providers} seuraavaan sivun lataukseen asti',
       menuSettings: 'Emote-asetukset',
+      kickChanged: 'Kick muutti jotain',
+      kickBroken: 'Ei toimi: {list}. Skriptin päivitys voi korjata tämän.',
+      partChat: 'Emotet chatissa',
+      partPicker: 'Emotevalitsimen välilehti',
+      partChannel: 'Kanavan emotet',
+      partRow: 'Rivi chatin asetuksissa',
     }),
     fr: Object.freeze({
       close: 'Fermer',
@@ -630,6 +684,12 @@
       retryLoaded: 'Le nouvel essai a chargé des emotes : {n}',
       givingUp: 'Abandon de {providers} jusqu’au prochain chargement de la page',
       menuSettings: 'Paramètres des emotes',
+      kickChanged: 'Kick a changé quelque chose',
+      kickBroken: 'Ne fonctionne pas : {list}. Une mise à jour du script pourrait corriger le problème.',
+      partChat: 'Emotes dans le chat',
+      partPicker: 'Onglet du sélecteur d’emotes',
+      partChannel: 'Emotes de la chaîne',
+      partRow: 'Ligne dans les paramètres du chat',
     }),
     hu: Object.freeze({
       close: 'Bezárás',
@@ -688,6 +748,12 @@
       retryLoaded: 'Újrapróbálással betöltött emote-ok: {n}',
       givingUp: '{providers} feladva a következő oldalbetöltésig',
       menuSettings: 'Emote-beállítások',
+      kickChanged: 'A Kick megváltoztatott valamit',
+      kickBroken: 'Nem működik: {list}. A szkript frissítése megoldhatja.',
+      partChat: 'Emote-ok a chatben',
+      partPicker: 'Az emote-választó lapja',
+      partChannel: 'A csatorna emote-jai',
+      partRow: 'Sor a chat beállításaiban',
     }),
     id: Object.freeze({
       close: 'Tutup',
@@ -746,6 +812,12 @@
       retryLoaded: 'Percobaan ulang memuat {n} emote',
       givingUp: 'Menyerah pada {providers} sampai halaman dimuat ulang',
       menuSettings: 'Pengaturan emote',
+      kickChanged: 'Kick mengubah sesuatu',
+      kickBroken: 'Tidak berfungsi: {list}. Pembaruan skrip ini mungkin memperbaikinya.',
+      partChat: 'Emote di chat',
+      partPicker: 'Tab pemilih emote',
+      partChannel: 'Emote channel',
+      partRow: 'Baris di pengaturan chat',
     }),
     it: Object.freeze({
       close: 'Chiudi',
@@ -804,6 +876,12 @@
       retryLoaded: 'Il nuovo tentativo ha caricato emote: {n}',
       givingUp: 'Rinuncio a {providers} fino al prossimo caricamento della pagina',
       menuSettings: 'Impostazioni emote',
+      kickChanged: 'Kick ha cambiato qualcosa',
+      kickBroken: 'Non funziona: {list}. Un aggiornamento dello script potrebbe risolvere.',
+      partChat: 'Emote in chat',
+      partPicker: 'Scheda del selettore di emote',
+      partChannel: 'Emote del canale',
+      partRow: 'Riga nelle impostazioni della chat',
     }),
     ja: Object.freeze({
       close: '閉じる',
@@ -862,6 +940,12 @@
       retryLoaded: '再試行で {n} 個のエモートを読み込みました',
       givingUp: '{providers} は次のページ読み込みまで諦めます',
       menuSettings: 'エモート設定',
+      kickChanged: 'Kickの仕様が変わりました',
+      kickBroken: '動作していません: {list}。スクリプトの更新で直る可能性があります。',
+      partChat: 'チャットのエモート',
+      partPicker: 'エモートピッカーのタブ',
+      partChannel: 'チャンネルのエモート',
+      partRow: 'チャット設定の項目',
     }),
     ko: Object.freeze({
       close: '닫기',
@@ -920,6 +1004,12 @@
       retryLoaded: '재시도로 이모트 {n}개를 불러옴',
       givingUp: '다음 페이지 로드까지 {providers} 포기',
       menuSettings: '이모트 설정',
+      kickChanged: 'Kick에서 무언가 변경되었습니다',
+      kickBroken: '작동하지 않음: {list}. 스크립트를 업데이트하면 해결될 수 있습니다.',
+      partChat: '채팅 이모트',
+      partPicker: '이모트 선택기 탭',
+      partChannel: '채널 이모트',
+      partRow: '채팅 설정의 항목',
     }),
     nl: Object.freeze({
       close: 'Sluiten',
@@ -978,6 +1068,12 @@
       retryLoaded: 'Nieuwe poging laadde emotes: {n}',
       givingUp: 'Opgegeven voor {providers} tot de volgende paginalading',
       menuSettings: 'Emote-instellingen',
+      kickChanged: 'Kick heeft iets veranderd',
+      kickBroken: 'Werkt niet: {list}. Een update van het script kan dit oplossen.',
+      partChat: 'Emotes in de chat',
+      partPicker: 'Tabblad in de emotekiezer',
+      partChannel: 'Kanaalemotes',
+      partRow: 'Rij in de chatinstellingen',
     }),
     no: Object.freeze({
       close: 'Lukk',
@@ -1036,6 +1132,12 @@
       retryLoaded: 'Nytt forsøk lastet emotes: {n}',
       givingUp: 'Gir opp {providers} til neste sideinnlasting',
       menuSettings: 'Emote-innstillinger',
+      kickChanged: 'Kick har endret noe',
+      kickBroken: 'Fungerer ikke: {list}. En oppdatering av skriptet kan løse det.',
+      partChat: 'Emotes i chatten',
+      partPicker: 'Fanen i emotevelgeren',
+      partChannel: 'Kanalens emotes',
+      partRow: 'Raden i chatinnstillingene',
     }),
     pl: Object.freeze({
       close: 'Zamknij',
@@ -1094,6 +1196,12 @@
       retryLoaded: 'Ponowna próba wczytała emotki: {n}',
       givingUp: 'Rezygnacja z {providers} do następnego wczytania strony',
       menuSettings: 'Ustawienia emotek',
+      kickChanged: 'Kick coś zmienił',
+      kickBroken: 'Nie działa: {list}. Może pomóc aktualizacja skryptu.',
+      partChat: 'Emotki na czacie',
+      partPicker: 'Karta w wyborze emotek',
+      partChannel: 'Emotki kanału',
+      partRow: 'Wiersz w ustawieniach czatu',
     }),
     pt: Object.freeze({
       close: 'Fechar',
@@ -1152,6 +1260,12 @@
       retryLoaded: 'A nova tentativa carregou emotes: {n}',
       givingUp: 'Desistindo de {providers} até o próximo carregamento da página',
       menuSettings: 'Configurações de emotes',
+      kickChanged: 'O Kick mudou alguma coisa',
+      kickBroken: 'Não funciona: {list}. Uma atualização do script pode resolver.',
+      partChat: 'Emotes no chat',
+      partPicker: 'Aba do seletor de emotes',
+      partChannel: 'Emotes do canal',
+      partRow: 'Linha nas configurações do chat',
     }),
     ro: Object.freeze({
       close: 'Închide',
@@ -1210,6 +1324,12 @@
       retryLoaded: 'Reîncercarea a încărcat emote-uri: {n}',
       givingUp: 'Renunț la {providers} până la următoarea încărcare a paginii',
       menuSettings: 'Setări emote-uri',
+      kickChanged: 'Kick a schimbat ceva',
+      kickBroken: 'Nu funcționează: {list}. O actualizare a scriptului ar putea rezolva problema.',
+      partChat: 'Emote-uri în chat',
+      partPicker: 'Fila din selectorul de emote-uri',
+      partChannel: 'Emote-urile canalului',
+      partRow: 'Rândul din setările chatului',
     }),
     ru: Object.freeze({
       close: 'Закрыть',
@@ -1268,6 +1388,12 @@
       retryLoaded: 'Повтор загрузил эмоутов: {n}',
       givingUp: 'Отказ от {providers} до следующей загрузки страницы',
       menuSettings: 'Настройки эмоутов',
+      kickChanged: 'Kick что-то изменил',
+      kickBroken: 'Не работает: {list}. Возможно, поможет обновление скрипта.',
+      partChat: 'Эмоуты в чате',
+      partPicker: 'Вкладка в выборе эмоутов',
+      partChannel: 'Эмоуты канала',
+      partRow: 'Строка в настройках чата',
     }),
     sk: Object.freeze({
       close: 'Zavrieť',
@@ -1326,6 +1452,12 @@
       retryLoaded: 'Ďalší pokus načítal emoty: {n}',
       givingUp: 'Vzdávam {providers} do ďalšieho načítania stránky',
       menuSettings: 'Nastavenia emotov',
+      kickChanged: 'Kick niečo zmenil',
+      kickBroken: 'Nefunguje: {list}. Môže pomôcť aktualizácia skriptu.',
+      partChat: 'Emoty v chate',
+      partPicker: 'Karta vo výbere emotov',
+      partChannel: 'Emoty kanála',
+      partRow: 'Riadok v nastaveniach chatu',
     }),
     sv: Object.freeze({
       close: 'Stäng',
@@ -1384,6 +1516,12 @@
       retryLoaded: 'Nytt försök läste in emotes: {n}',
       givingUp: 'Ger upp {providers} till nästa sidinläsning',
       menuSettings: 'Emote-inställningar',
+      kickChanged: 'Kick har ändrat något',
+      kickBroken: 'Fungerar inte: {list}. En uppdatering av skriptet kan lösa det.',
+      partChat: 'Emotes i chatten',
+      partPicker: 'Fliken i emoteväljaren',
+      partChannel: 'Kanalens emotes',
+      partRow: 'Raden i chattinställningarna',
     }),
     th: Object.freeze({
       close: 'ปิด',
@@ -1442,6 +1580,12 @@
       retryLoaded: 'ลองใหม่แล้วโหลดอีโมตได้ {n} รายการ',
       givingUp: 'เลิกลอง {providers} จนกว่าจะโหลดหน้าใหม่',
       menuSettings: 'การตั้งค่าอีโมต',
+      kickChanged: 'Kick มีการเปลี่ยนแปลงบางอย่าง',
+      kickBroken: 'ใช้งานไม่ได้: {list} การอัปเดตสคริปต์อาจช่วยแก้ไขได้',
+      partChat: 'อีโมตในแชท',
+      partPicker: 'แท็บในตัวเลือกอีโมต',
+      partChannel: 'อีโมตของช่อง',
+      partRow: 'แถวในการตั้งค่าแชท',
     }),
     tr: Object.freeze({
       close: 'Kapat',
@@ -1500,6 +1644,12 @@
       retryLoaded: 'Yeniden deneme {n} emote yükledi',
       givingUp: '{providers} bir sonraki sayfa yüklemesine kadar bırakıldı',
       menuSettings: 'Emote ayarları',
+      kickChanged: 'Kick bir şeyi değiştirdi',
+      kickBroken: 'Çalışmıyor: {list}. Betiğin güncellenmesi bunu düzeltebilir.',
+      partChat: 'Sohbetteki emote\'lar',
+      partPicker: 'Emote seçici sekmesi',
+      partChannel: 'Kanal emote\'ları',
+      partRow: 'Sohbet ayarlarındaki satır',
     }),
     uk: Object.freeze({
       close: 'Закрити',
@@ -1558,6 +1708,12 @@
       retryLoaded: 'Повтор завантажив емоутів: {n}',
       givingUp: 'Відмова від {providers} до наступного завантаження сторінки',
       menuSettings: 'Налаштування емоутів',
+      kickChanged: 'Kick щось змінив',
+      kickBroken: 'Не працює: {list}. Можливо, допоможе оновлення скрипту.',
+      partChat: 'Емоути в чаті',
+      partPicker: 'Вкладка вибору емоутів',
+      partChannel: 'Емоути каналу',
+      partRow: 'Рядок у налаштуваннях чату',
     }),
     vi: Object.freeze({
       close: 'Đóng',
@@ -1616,6 +1772,12 @@
       retryLoaded: 'Lần thử lại đã tải {n} emote',
       givingUp: 'Bỏ qua {providers} cho đến lần tải trang sau',
       menuSettings: 'Cài đặt emote',
+      kickChanged: 'Kick đã thay đổi điều gì đó',
+      kickBroken: 'Không hoạt động: {list}. Bản cập nhật script có thể khắc phục.',
+      partChat: 'Emote trong chat',
+      partPicker: 'Thẻ trong bảng chọn emote',
+      partChannel: 'Emote của kênh',
+      partRow: 'Dòng trong cài đặt chat',
     }),
     zh: Object.freeze({
       close: '关闭',
@@ -1674,6 +1836,12 @@
       retryLoaded: '重试加载了 {n} 个表情',
       givingUp: '放弃 {providers}，直到下次加载页面',
       menuSettings: '表情设置',
+      kickChanged: 'Kick 做了改动',
+      kickBroken: '无法使用：{list}。更新此脚本或可解决。',
+      partChat: '聊天中的表情',
+      partPicker: '表情选择器标签页',
+      partChannel: '频道表情',
+      partRow: '聊天设置中的条目',
     }),
   });
   function uiText() {
@@ -1718,7 +1886,10 @@
   const SEVENTV_API = 'https://7tv.io/v3';
   const FFZ_API = 'https://api.frankerfacez.com/v1';
   // Same-origin, so it goes through the page's fetch — no GM request, no @connect.
-  const KICK_CHANNEL_API = '/api/v2/channels';
+  // Two generations of the same endpoint, both carrying user_id and
+  // user.username (checked 2026-12-22): the older one steps in when the newer
+  // one is gone or answers something else.
+  const KICK_CHANNEL_APIS = ['/api/v2/channels', '/api/v1/channels'];
   // Kick's own emotes a viewer can type in this channel: the Global and Emojis
   // sets plus the channel's set. Same-origin, so no @connect.
   const KICK_EMOTES_API = '/emotes';
@@ -1748,6 +1919,15 @@
     '.chat-entry .message',
   ];
   const MSG_SELECTOR = MSG_SELECTORS.join(', ');
+  // The rows those sit in. Used only when chat has rows and none of them holds
+  // an element from the list above (see checkChatMessages).
+  const MSG_ROW_SELECTORS = [
+    '#chatroom-messages [data-index]',
+    '[data-testid="chatroom-messages"] [data-index]',
+    '[data-chat-entries] [data-index]',
+  ];
+  const MSG_ROW_SELECTOR = MSG_ROW_SELECTORS.join(', ');
+  const CHAT_LIST_SELECTOR = '#chatroom-messages, [data-testid="chatroom-messages"], [data-chat-entries]';
 
   // Text inside these is chrome, not message content. Kick renders the chatter's
   // name as a plain <button> inside the message row, so without the button rule
@@ -2948,6 +3128,33 @@
        flex columns: in Safari a group came out a note line short of its
        content, with the Clear recently used button poking out through its
        bottom edge, and grid rows always size to what they hold. */
+    .kte-kick-note {
+      padding: 10px 12px;
+      border: 1px solid rgba(251,146,60,.35);
+      border-radius: 12px;
+      background: rgba(251,146,60,.12);
+      color: #a9adb5;
+      font: 400 12px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .kte-kick-note-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      color: #fff;
+      font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .kte-kick-note-title::before {
+      content: '!';
+      content: '!' / '';
+      flex: none;
+      width: 16px;
+      border-radius: 999px;
+      background: #fb923c;
+      color: #181b1f;
+      font: 600 12px/16px Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      text-align: center;
+    }
     .kte-panel-group {
       display: grid;
       gap: 8px;
@@ -3572,18 +3779,41 @@
     return typeof value === 'string' && /^\d{1,20}$/.test(value);
   }
 
+  // Whether Kick's channel lookup still answers the way it did: null until it
+  // has, false for an answer that means the API itself changed. An outage or a
+  // dropped connection says nothing. Read by the self-check.
+  let kickLookupWorks = null;
+
   // → { userId, username }, or null when Kick has no such channel. The one hard
   // dependency of every channel loader: without it there is nothing to look up.
   function kickChannel(slug) {
     return channelLookup('kick', slug, async () => {
-      const data = await fetchKickJSONOrNull(`${KICK_CHANNEL_API}/${encodeURIComponent(slug)}`);
-      if (!data) return null;
-      const userId = String(data.user_id ?? '');
-      const username = data.user?.username;
-      if (!isNumericId(userId) || !isSafeTextToken(username, 64)) {
-        throw new Error('unexpected Kick channel response');
+      let failure = null;
+      for (const api of KICK_CHANNEL_APIS) {
+        try {
+          const data = await fetchKickJSONOrNull(`${api}/${encodeURIComponent(slug)}`);
+          if (!data) continue;
+          const userId = String(data.user_id ?? '');
+          const username = data.user?.username;
+          if (isNumericId(userId) && isSafeTextToken(username, 64)) {
+            kickLookupWorks = true;
+            return { userId, username };
+          }
+          kickLookupWorks = false;
+          failure = new Error('unexpected Kick channel response');
+        } catch (e) {
+          failure ??= e;
+        }
       }
-      return { userId, username };
+      if (failure) throw failure;
+      // "No such channel" while its chat is on the page means the address is
+      // gone, not the channel. Rejecting keeps the cached sets; null would
+      // replace them with empty ones.
+      if (acFindInput() || document.querySelector(MSG_SELECTOR)) {
+        kickLookupWorks = false;
+        throw new Error('Kick answered 404 for a channel whose chat is open');
+      }
+      return null;
     });
   }
 
@@ -4020,7 +4250,7 @@
   }
 
   function pickerRefreshIfBuilt() {
-    const panel = document.getElementById('chat-emotes-picker-panel');
+    const panel = pickerPanel();
     if (panel?.querySelector('#kte-picker-content')) {
       pickerRefreshContent(panel);
       pickerApplyActiveState(panel);
@@ -4059,6 +4289,9 @@
     if (imgUrl) addItem(t.copyUrl, () => copyText(imgUrl));
     const pageUrl = emotePageUrl(emote);
     if (pageUrl) addItem(t.openOn.replace('{provider}', sourceName(emote.source)), () => window.open(pageUrl, '_blank', 'noopener'));
+    // The second way into the settings, for managers without a menu of their
+    // own when Kick rebuilds the chat settings menu the row lives in.
+    addItem(t.menuSettings, settingsPanelOpen);
 
     overlayParent().appendChild(menu);
     const rect = menu.getBoundingClientRect();
@@ -4187,17 +4420,36 @@
     node.parentNode.replaceChild(frag, node);
   }
 
+  // On when the message elements can't be told apart any more and whole chat
+  // rows are read instead. Every button and icon is left alone then: the name of
+  // a chatter can't be recognised by its own markers either, and a level badge is
+  // an svg with "Level 21" in it, which would turn into the emote called 21.
+  let msgRowFallback = false;
+
+  function messageSelector() {
+    return msgRowFallback ? MSG_ROW_SELECTOR : MSG_SELECTOR;
+  }
+
+  function setMsgRowFallback(on) {
+    if (on === msgRowFallback) return;
+    unrenderEmoteWraps(); // with the selector they were rendered under
+    msgRowFallback = on;
+    log(on ? 'Kick changed its chat messages; reading whole rows instead' : 'chat messages recognised again');
+    rerenderEmotes();
+  }
+
   function processMessageEl(el) {
     const version = String(emoteVersion);
     if (el.dataset.kteVersion === version) return;
     el.dataset.kteVersion = version;
 
+    const skip = msgRowFallback ? `${SKIP_TEXT_SELECTOR}, button, svg` : SKIP_TEXT_SELECTOR;
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
         const p = node.parentElement;
         if (!p) return NodeFilter.FILTER_REJECT;
         // closest, not tagName — Kick nests both link and username text in spans.
-        if (p.classList.contains('kte-wrap') || p.closest(SKIP_TEXT_SELECTOR)) return NodeFilter.FILTER_REJECT;
+        if (p.classList.contains('kte-wrap') || p.closest(skip)) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       },
     });
@@ -4210,7 +4462,7 @@
 
   function processAllVisible() {
     const seq = initSeq;
-    const nodes = [...document.querySelectorAll(MSG_SELECTOR)];
+    const nodes = [...document.querySelectorAll(messageSelector())];
     let i = 0;
 
     function step() {
@@ -4231,7 +4483,7 @@
   // the wrap — so the original tokens reconstruct exactly. Clearing the version
   // mark and normalizing makes the element eligible for a clean reprocess.
   function unrenderEmoteWraps() {
-    for (const el of document.querySelectorAll(MSG_SELECTOR)) {
+    for (const el of document.querySelectorAll(messageSelector())) {
       const wraps = el.querySelectorAll('.kte-wrap');
       if (!wraps.length) continue;
       for (const wrap of wraps) {
@@ -4272,8 +4524,9 @@
   }
 
   function processMessageTree(root) {
-    if (root.matches?.(MSG_SELECTOR)) processMessageEl(root);
-    root.querySelectorAll?.(MSG_SELECTOR).forEach(processMessageEl);
+    const selector = messageSelector();
+    if (root.matches?.(selector)) processMessageEl(root);
+    root.querySelectorAll?.(selector).forEach(processMessageEl);
   }
 
   function queueProcessMessageTree(root) {
@@ -4753,6 +5006,20 @@
     return sub;
   }
 
+  // The family "Kick changed something" note (DESIGN.md): first in the card, and
+  // only while the self-check finds a part of the script that stopped working.
+  function panelKickNote(t) {
+    const names = kickHealth.broken().map(name => t[KICK_CHECK_WORDS[name]]);
+    if (!names.length) return null;
+    const note = panelEl('div', 'kte-kick-note');
+    note.setAttribute('role', 'status');
+    note.append(
+      panelEl('div', 'kte-kick-note-title', t.kickChanged),
+      panelEl('div', null, t.kickBroken.replace('{list}', names.join(', '))),
+    );
+    return note;
+  }
+
   function panelSwitch(key, label, on, flip) {
     const row = panelEl('div', 'kte-switch-row');
     const toggle = panelEl('button', 'kte-switch');
@@ -4838,6 +5105,8 @@
     close.addEventListener('click', settingsPanelClose);
     head.append(mark, titles, close);
     card.appendChild(head);
+    const kickNote = panelKickNote(t);
+    if (kickNote) card.appendChild(kickNote);
 
     card.setAttribute('aria-label', chatSettingsRowLabel());
     // Group order (DESIGN.md, the same in every card): what applies right now,
@@ -5153,7 +5422,7 @@
     // and end with the chevron, which goes, since this row opens the panel
     // rather than a sub-page.
     row.setAttribute('data-kick-family-row', '');
-    const nativeIcon = row.querySelector('svg');
+    const [nativeIcon, ...otherIcons] = row.querySelectorAll('svg');
     if (nativeIcon) {
       const tile = document.createElement('span');
       tile.setAttribute('data-kick-family-tile', '');
@@ -5161,7 +5430,7 @@
       tile.appendChild(panelMarkIcon());
       nativeIcon.replaceWith(tile);
     }
-    for (const chevron of row.querySelectorAll(CHAT_SETTINGS_CHEVRON)) chevron.remove();
+    for (const icon of otherIcons) icon.remove();
 
     row.addEventListener('click', chatSettingsRowOpen);
     // A <button> turns Enter and Space into a click by itself.
@@ -5218,11 +5487,31 @@
     return Object.hasOwn(CHAT_SETTINGS_ROW_LABELS, lang) ? CHAT_SETTINGS_ROW_LABELS[lang] : CHAT_SETTINGS_ROW_LABELS.en;
   }
 
-  function chatSettingsInject(panel) {
-    const list = chatSettingsMenuList(panel);
+  // The rows of a menu without chevrons to go by: three or more buttons (or
+  // li) side by side, each an icon and a label. Only ever asked about the menu
+  // the gear just opened; other footer dialogs can look like this too.
+  function chatSettingsListByShape(panel) {
+    for (const first of panel?.querySelectorAll?.('button, li') ?? []) {
+      const list = first.parentElement;
+      const rows = list ? [...list.children] : [];
+      if (rows.length >= 3 && rows.every(chatSettingsIsMenuRow)) return list;
+    }
+    return null;
+  }
+
+  function chatSettingsIsMenuRow(row) {
+    return /^(BUTTON|LI)$/.test(row.tagName) && Boolean(row.querySelector('svg')) && row.textContent.trim() !== '';
+  }
+
+  // Whether the row could be added: null until the menu has been open.
+  let chatSettingsRowWorks = null;
+
+  function chatSettingsInject(panel, byShape = false) {
+    const list = chatSettingsMenuList(panel) ?? (byShape ? chatSettingsListByShape(panel) : null);
     if (!list) return;
     const existing = list.querySelector(`#${CHAT_SETTINGS_ROW_ID}`);
     if (existing) {
+      chatSettingsRowWorks = true;
       // Kick can switch language without re-rendering a menu it keeps mounted.
       const label = existing.querySelector?.('[data-kick-family-label]');
       if (label) {
@@ -5232,11 +5521,44 @@
       return;
     }
     // One of Kick's own rows, never another kick-* script's restyled one.
-    const template = [...list.children].find(row =>
-      !row.hasAttribute?.('data-kick-family-row') && row.querySelector(CHAT_SETTINGS_CHEVRON));
+    const native = [...list.children].filter(row => !row.hasAttribute?.('data-kick-family-row'));
+    const template = native.find(row => row.querySelector(CHAT_SETTINGS_CHEVRON)) ?? (byShape ? native[0] : null);
     if (!template) return;
     list.appendChild(chatSettingsBuildRow(template));
+    chatSettingsRowWorks = true;
   }
+
+  const CHAT_GEAR_SELECTOR = 'svg[data-ds-icon="Settings"]';
+  const CHAT_GEAR_AREA_SELECTOR = '#chatroom-footer, #channel-chatroom, #chatroom';
+  const CHAT_GEAR_RETRY_DELAY = 500;
+  const CHAT_GEAR_VERDICT_DELAY = 1500;
+
+  // The dialog on screen now, preferring one in the chat.
+  function chatSettingsOpenDialog(before = []) {
+    const open = [...document.querySelectorAll('[role="dialog"]')].filter(dialog =>
+      !before.includes(dialog) && !dialog.closest('.kte-panel-backdrop') && dialog.getClientRects().length > 0);
+    return open.find(dialog => dialog.closest(CHAT_GEAR_AREA_SELECTOR)) ?? open[0] ?? null;
+  }
+
+  // The user opened the chat settings menu. The observer adds the row as soon
+  // as the menu renders. If it couldn't, try by the menu's shape, and if that
+  // fails too while the menu is on screen, Kick rebuilt it.
+  function onChatGearClick(e) {
+    const button = e.target?.closest?.('button');
+    if (!button?.querySelector(CHAT_GEAR_SELECTOR) || !button.closest(CHAT_GEAR_AREA_SELECTOR)) return;
+    if (button.closest('[role="dialog"]')) return; // the menu's own Chat appearance row
+    chatSettingsRowWorks = null;
+    // Only a dialog this click opened is the menu: the gear also closes it, and
+    // another one (a user card) may stay open meanwhile.
+    const before = [...document.querySelectorAll('[role="dialog"]')];
+    setTimeout(() => {
+      if (chatSettingsRowWorks === null) chatSettingsInject(chatSettingsOpenDialog(before), true);
+    }, CHAT_GEAR_RETRY_DELAY);
+    setTimeout(() => {
+      if (chatSettingsRowWorks === null && chatSettingsOpenDialog(before)) chatSettingsRowWorks = false;
+    }, CHAT_GEAR_VERDICT_DELAY);
+  }
+  document.addEventListener('click', onChatGearClick, true);
 
   // ── Emote Picker ─────────────────────────────────────────────────────────
 
@@ -5361,7 +5683,7 @@
   }
 
   function pickerFindImageViewport(content) {
-    const panel = content?.closest?.('#chat-emotes-picker-panel');
+    const panel = pickerPanelOf(content);
     let el = content?.parentElement;
     while (el && el !== panel) {
       const className = typeof el.className === 'string' ? el.className : '';
@@ -5651,7 +5973,7 @@
           content._kteAppendingMore = false;
           if (content._kteRefreshAfterAppend) {
             content._kteRefreshAfterAppend = false;
-            const panel = content.closest('#chat-emotes-picker-panel');
+            const panel = pickerPanelOf(content);
             if (panel) queuePickerInject(panel, PICKER_APPEND_REFRESH_DELAY);
           }
         }
@@ -5837,7 +6159,7 @@
         settingsUpdate(store => { store.providers[provider] = !store.providers[provider]; });
         applyProviderSettings(); // hides the tooltip and re-renders chat
         // The section list changes, so the tab content has to be rebuilt.
-        const panel = document.getElementById('chat-emotes-picker-panel');
+        const panel = pickerPanel();
         if (panel) {
           pickerRefreshContent(panel);
           pickerApplyActiveState(panel);
@@ -6007,6 +6329,34 @@
     return null;
   }
 
+  const PICKER_PANEL_ID = 'chat-emotes-picker-panel';
+
+  // Kick's emote picker panel. Should the panel lose its id, it is the box
+  // around one of Kick's emote sections, the set tabs and the search box.
+  function pickerPanel() {
+    return document.getElementById(PICKER_PANEL_ID) ?? pickerPanelByParts();
+  }
+
+  function pickerPanelByParts() {
+    let el = document.querySelector('[id^="emote-picker-section-"]')?.parentElement;
+    while (el && el !== document.body) {
+      if (el.querySelectorAll('button[data-active]').length >= 2 && pickerFindSearchInput(el)) {
+        // One level up, so that the box holding the tabs and the sections is
+        // inside the panel, as pickerFindParts() expects.
+        return el.parentElement === document.body ? el : el.parentElement;
+      }
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function pickerPanelOf(node) {
+    const byId = node?.closest?.(`#${PICKER_PANEL_ID}`);
+    if (byId || !node) return byId ?? null;
+    const panel = pickerPanel();
+    return panel?.contains(node) ? panel : null;
+  }
+
   function pickerFindParts(panel) {
     const tabButtons = [...panel.querySelectorAll('button[data-active]')];
     const tabsRow = tabButtons
@@ -6116,7 +6466,7 @@
   }
 
   function queueProviderPickerRefresh() {
-    const panel = document.getElementById('chat-emotes-picker-panel');
+    const panel = pickerPanel();
     const content = panel?.querySelector('#kte-picker-content');
     const active = panel ? pickerIsActive(panel) : false;
     const deferActiveRefresh = active && content
@@ -6351,7 +6701,7 @@
       pickerInjectTimer = null;
       requestAnimationFrame(() => {
         if (seq !== initSeq) return;
-        const target = panel?.isConnected ? panel : document.getElementById('chat-emotes-picker-panel');
+        const target = panel?.isConnected ? panel : pickerPanel();
         if (target) pickerInject(target);
       });
     }, delay);
@@ -6371,7 +6721,7 @@
       pickerDeferredRefreshTimer = null;
     }
 
-    const panel = document.getElementById('chat-emotes-picker-panel');
+    const panel = pickerPanel();
     if (!panel) return;
     panel.querySelectorAll('[data-kte-native-hidden="1"]').forEach(child => {
       child.hidden = false;
@@ -6416,16 +6766,16 @@
             || added.querySelector?.(CHAT_SETTINGS_PANEL_SELECTOR)) {
             chatSettingsChanged = true;
           }
-          if (added.id === 'chat-emotes-picker-panel') {
+          if (added.id === PICKER_PANEL_ID) {
             pickerPanelToInject = added;
             continue;
           }
-          const containingPicker = added.closest?.('#chat-emotes-picker-panel');
+          const containingPicker = added.closest?.(`#${PICKER_PANEL_ID}`);
           if (containingPicker) {
             pickerPanelToInject = containingPicker;
             continue;
           }
-          const nestedPicker = added.querySelector?.('#chat-emotes-picker-panel');
+          const nestedPicker = added.querySelector?.(`#${PICKER_PANEL_ID}`);
           if (nestedPicker) {
             pickerPanelToInject = nestedPicker;
             continue;
@@ -6434,6 +6784,12 @@
         }
       }
 
+      // A picker without its id shows in no added node above. Not while an
+      // inject is pending: a busy chat would push it back forever.
+      if (!pickerPanelToInject && !pickerInjectTimer && !document.getElementById(PICKER_PANEL_ID)) {
+        const panel = pickerPanelByParts();
+        if (panel && !panel.querySelector('#kte-picker-tab')) pickerPanelToInject = panel;
+      }
       if (pickerPanelToInject) queuePickerInject(pickerPanelToInject);
       if (chatSettingsChanged) chatSettingsInject(chatSettingsPanel());
       // Kick may replace the chat input element during stream switches — piggyback
@@ -6491,6 +6847,8 @@
     }
 
     channelSlug = slug;
+    kickLookupWorks = null;
+    chatSettingsRowWorks = null;
     kickEmoteNames = new Set();
     loadKickEmoteNames(slug, seq);
     emoteMap.clear();
@@ -6614,6 +6972,110 @@
       }
     };
   }
+
+  // ── Self-check ───────────────────────────────────────────────────────────
+  // Notices when Kick changed something this script relies on, for the note in
+  // the settings card. createKickHealth() is the same in every kick-* script.
+  //
+  // Each check answers true (this part works), false (it is broken) or null
+  // (can't tell from this page). A missing element is NOT a reason for false:
+  // an offline channel, a signed-out viewer, a closed menu and a slow load all
+  // look like that. false needs evidence that the part should be there, and has
+  // to hold for the whole grace period. One true, or another page, clears it.
+  // Nothing is stored or sent.
+  const KICK_CHECK_MS = 5000;
+  const KICK_CHECK_GRACE_MS = 20000;
+  function createKickHealth(checks) {
+    const since = new Map();
+    const broken = new Set();
+    let page = null;
+    let lastRun = 0;
+    return {
+      // Runs every check; true when the list of broken parts changed.
+      run(now, currentPage) {
+        const before = [...broken].join();
+        if (currentPage !== page) {
+          page = currentPage;
+          since.clear();
+          broken.clear();
+        }
+        // After a gap (a hidden tab, a sleeping computer) the page may still be
+        // catching up, so the grace period starts again.
+        if (now - lastRun > KICK_CHECK_MS * 3) since.clear();
+        lastRun = now;
+        for (const [name, check] of Object.entries(checks)) {
+          let works = null;
+          try {
+            works = check();
+          } catch (_) { /* a check that throws can't tell */ }
+          if (works === false) {
+            if (!since.has(name)) since.set(name, now);
+            if (now - since.get(name) >= KICK_CHECK_GRACE_MS) broken.add(name);
+          } else {
+            since.delete(name);
+            if (works === true) broken.delete(name);
+          }
+        }
+        return [...broken].join() !== before;
+      },
+      broken: () => [...broken],
+    };
+  }
+
+  function isOnScreen(el) {
+    return Boolean(el) && el.getClientRects().length > 0;
+  }
+
+  // Chat rows with no message element this script knows switch it to reading
+  // whole rows. Broken only when there is chat text and no rows either.
+  function checkChatMessages() {
+    const rows = [...document.querySelectorAll(MSG_ROW_SELECTOR)];
+    if (rows.length ? rows.some(row => row.querySelector(MSG_SELECTOR)) : document.querySelector(MSG_SELECTOR)) {
+      setMsgRowFallback(false);
+      return true;
+    }
+    if (rows.length >= 5) {
+      setMsgRowFallback(true);
+      return true;
+    }
+    const list = document.querySelector(CHAT_LIST_SELECTOR);
+    return !rows.length && isOnScreen(list) && list.textContent.length > 400 ? false : null;
+  }
+
+  // Only an open picker counts: a closed one may not have its tabs yet.
+  function checkPickerTab() {
+    const panel = pickerPanel();
+    if (!isOnScreen(panel)) return null;
+    if (panel.querySelector('#kte-picker-tab')) return true;
+    queuePickerInject(panel);
+    return false;
+  }
+
+  // A send button on screen means there is a message box to type in.
+  function checkChatInput() {
+    if (acFindInput()) return true;
+    return isOnScreen(document.getElementById('send-message-button')) ? false : null;
+  }
+
+  const KICK_CHECK_WORDS = {
+    messages: 'partChat', channel: 'partChannel', picker: 'partPicker', row: 'partRow', input: 'suggest',
+  };
+  const kickHealth = createKickHealth({
+    messages: checkChatMessages,
+    channel: () => kickLookupWorks,
+    picker: checkPickerTab,
+    row: () => chatSettingsRowWorks,
+    input: checkChatInput,
+  });
+
+  function runKickChecks() {
+    if (document.hidden || !channelSlug) return;
+    if (!kickHealth.run(Date.now(), channelSlug)) return;
+    const broken = kickHealth.broken();
+    if (broken.length) log('self-check: Kick changed something, not working:', broken.join(', '));
+    settingsPanelRender();
+  }
+  setInterval(runKickChecks, KICK_CHECK_MS);
 
   // ── Cross-tab sync ───────────────────────────────────────────────────────
   // `storage` fires only in the other tabs, after one of them wrote. Take the

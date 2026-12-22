@@ -4,9 +4,12 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
-**2.22.2** — Tidier settings
+**2.23.0** — Holds up better when Kick changes
 
-- **Settings panel** — the scrollbar stays out of the rounded corners.
+- **Backup ways to find chat messages, the emote picker, the settings menu and the channel**, so emotes keep working if Kick renames or moves them.
+- **A warning when something breaks** — if one of them can't be found any more, an amber **Kick changed something** warning at the top of the settings says what isn't working. It checks on your device only; nothing is stored or sent.
+- **Emote settings in the right-click menu** — right-click any third-party emote to open the settings.
+- **Fixed:** a change to Kick's channel lookup can no longer empty your saved channel emotes.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes/blob/main/CHANGELOG.md)
 
@@ -18,7 +21,7 @@ Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes
 - **Hover previews** — a large preview with the emote's name and provider (can be switched off)
 - **Autocomplete** while typing — favourites first, then your most-used emotes, with keyboard navigation
 - **Favourites** — star emotes from the right-click menu; up to 100 are kept
-- **Right-click menu** — favourite an emote, copy its name or image URL, or open its 7TV/BTTV/FFZ page
+- **Right-click menu** — favourite an emote, copy its name or image URL, open its 7TV/BTTV/FFZ page, or open the emote settings
 - **7TV+ picker tab** inside Kick's emote picker, with Favourites and Recently used sections, search (closest names first), and **Load more** / **Show less** per provider (40 at a time)
 - **Settings** — turn 7TV, BTTV or FFZ off from chips in the picker; the settings panel switches off each provider's global emotes, sets how animated emotes play, resizes emotes in chat (24, 28 or 36 px), turns autocomplete or the large preview off, and shows your recently used emotes with a button to clear them. Changes apply instantly and carry over to your other open Kick tabs. Everything the script shows follows the language Kick is shown in (28 languages, English otherwise)
 - **Fast repeat visits** — emote sets are cached locally and refreshed in the background
