@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [2.23.2] - 2026-12-22
+
+### Fixed
+- **The settings no longer blur the stream in fullscreen.** The video stays sharp and undimmed behind them. In the normal page the background is still dimmed.
+
 ## [2.23.1] - 2026-12-22
 
 ### Fixed

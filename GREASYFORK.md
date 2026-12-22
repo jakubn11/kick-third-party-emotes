@@ -4,9 +4,10 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
-**2.23.1** — Suggestions work after switching channels
+**2.23.2** — The stream stays sharp behind the settings
 
-- **Fixed:** emote suggestions stopped appearing after you switched to another channel, until you reloaded the page.
+- **Fixed:** opening the settings in fullscreen no longer blurs and dims the stream.
+- **Since 2.23.1:** emote suggestions keep working after you switch channels.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes/blob/main/CHANGELOG.md)
 

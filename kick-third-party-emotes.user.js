@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.23.1
+// @version      2.23.2
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -25,7 +25,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.23.1';
+  const VERSION = '2.23.2';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -2983,6 +2983,13 @@
       -webkit-backdrop-filter: blur(3px);
       backdrop-filter: blur(3px);
       animation: kte-panel-fade .16s ease-out;
+    }
+    /* In fullscreen the stream is right behind the card: keep it sharp, as
+       kick-quality-saver does. The backdrop still closes the card on a click. */
+    :fullscreen .kte-panel-backdrop {
+      background: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
     #kte-panel {
       box-sizing: border-box;
