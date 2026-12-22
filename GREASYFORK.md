@@ -4,9 +4,9 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
-**2.22.1** — Clearer settings
+**2.22.2** — Tidier settings
 
-- **Settings panel** — section titles are smaller and grey, so they are easy to tell from the settings under them.
+- **Settings panel** — the scrollbar stays out of the rounded corners.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes/blob/main/CHANGELOG.md)
 
