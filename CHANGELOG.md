@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Fixed
+- **The settings scrollbar stays out of the rounded corners.** It ran the card's full height, so its ends poked into the curve.
+
 ## [2.22.1] - 2026-12-22
 
 ### Changed

@@ -2845,7 +2845,10 @@
     #kte-panel::-webkit-scrollbar {
       width: 8px;
     }
+    /* The track stops where the 18px corners begin, or the thumb runs into
+       the curve at the top and bottom. */
     #kte-panel::-webkit-scrollbar-track {
+      margin: 18px 0;
       background: transparent;
     }
     #kte-panel::-webkit-scrollbar-thumb {
