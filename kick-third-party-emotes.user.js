@@ -2290,7 +2290,7 @@
   //   { warn, text }                              "Kick changed something"
   //   { remove, label, value, removeLabel }       an entry in a list
 
-  function createFamilyMenu({ id, words, host, anchor, keepOpen = () => false, onToggle = () => {}, onRefresh = () => {} }) {
+  function createFamilyMenu({ id, words, host, anchor, dock = () => null, keepOpen = () => false, onToggle = () => {}, onRefresh = () => {} }) {
     let card = null;
     let body = null;
     let stack = [];
@@ -2377,7 +2377,12 @@
     const place = () => {
       if (!card) return;
       const el = anchor();
-      if (el && el.isConnected && el.getClientRects().length) {
+      const box = dock();
+      if (box && box.getClientRects().length) {
+        // Kick's own chat menus lie in the bottom corner of the chat, over the message box.
+        const r = box.getBoundingClientRect();
+        geometry = { right: Math.max(10, innerWidth - r.right + 10), y: Math.max(10, innerHeight - r.bottom + 10), below: false };
+      } else if (el && el.isConnected && el.getClientRects().length) {
         const r = el.getBoundingClientRect();
         const below = r.top < innerHeight / 2;
         // Above the control bar the seek bar lies between.
@@ -3121,11 +3126,22 @@
       gap: 4px;
     }
     /* Line our emotes up with Kick's, and round the cells like its own. */
+    /* Kick's own tab in the new design, so the panel keeps its size. */
     html[data-theme="next"] #kte-picker-content {
-      padding-left: 0;
+      height: 16.25rem;
+      margin-right: -8px;
+      padding: 0 8px 0 0;
+    }
+    html[data-theme="next"] .kte-picker-provider {
+      padding: 0 2px;
+      color: #a9adb5 !important;
+      font-weight: 700;
     }
     html[data-theme="next"] .kte-picker-btn {
       border-radius: 12px;
+    }
+    #kte-tip .kte-tip-star {
+      color: #22c55e;
     }
     /* Nothing to show: a grey line in the middle of the tab. */
     .kte-picker-empty {
@@ -3938,7 +3954,7 @@
     const source = wrap.dataset.kteTipSource;
     if (code && source) {
       const starred = favHas(wrap.dataset.kteTipBase ?? code);
-      label.append(familyNode('span', '', starred ? `★ ${code}` : code), familyNode('span', 'kte-src', sourceName(source)));
+      label.append(familyNode('span', '', ...(starred ? [familyNode('span', 'kte-tip-star', '★ ')] : []), code), familyNode('span', 'kte-src', sourceName(source)));
     } else {
       label.textContent = text;
     }
@@ -4734,6 +4750,7 @@
     words: uiText,
     host: overlayParent,
     anchor: chatGear,
+    dock: () => chatGear()?.closest('#chatroom-footer') || null,
     onToggle: hideTooltip, // may be anchored to a Recently used emote
     onRefresh: () => { if (tipAnchor && !tipAnchor.isConnected) hideTooltip(); },
   });
