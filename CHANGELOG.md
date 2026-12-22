@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [2.23.1] - 2026-12-22
+
 ### Fixed
 - **Autocomplete works again after you switch channels.** Kick now keeps the channel you came from hidden in the page, and the script took its old message box for the current one, so no suggestions appeared until a reload.
 
