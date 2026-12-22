@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.23.0
+// @version      2.23.1
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -25,7 +25,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.23.0';
+  const VERSION = '2.23.1';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -2368,10 +2368,6 @@
   // the picker panel from the DOM.
   let activePickerImageLoader = null;
 
-  // Currently-attached autocomplete input. Lets the input observer skip work
-  // while the input is still connected, and re-attach when Kick swaps it out.
-  let attachedAcInput = null;
-
   // ── Styles ───────────────────────────────────────────────────────────────
 
   const _style = document.createElement('style');
@@ -3806,11 +3802,13 @@
         }
       }
       if (failure) throw failure;
-      // "No such channel" while its chat is on the page means the address is
-      // gone, not the channel. Rejecting keeps the cached sets; null would
-      // replace them with empty ones.
-      if (acFindInput() || document.querySelector(MSG_SELECTOR)) {
-        kickLookupWorks = false;
+      // "No such channel" while there is a chat on the page means the address
+      // is gone, not the channel. Rejecting keeps the cached sets; null would
+      // replace them with empty ones. A chat you can't see may be one Kick kept
+      // from the channel before, which is no evidence for the self-check.
+      const chat = acFindInput() || document.querySelector(MSG_SELECTOR);
+      if (chat) {
+        if (isOnScreen(chat)) kickLookupWorks = false;
         throw new Error('Kick answered 404 for a channel whose chat is open');
       }
       return null;
@@ -4568,12 +4566,20 @@
 
   // ── Autocomplete ─────────────────────────────────────────────────────────
 
-  function acFindInput() {
+  // Kick keeps the pages you came from in the document, hidden, each with its
+  // own chat input. All of them, under the first selector that matches any.
+  function acInputs() {
     for (const sel of INPUT_SELECTORS) {
-      const el = document.querySelector(sel);
-      if (el) return el;
+      const els = document.querySelectorAll(sel);
+      if (els.length) return [...els];
     }
-    return null;
+    return [];
+  }
+
+  // The input you can see; a hidden one only when there is no other.
+  function acFindInput() {
+    const inputs = acInputs();
+    return (inputs.length > 1 && inputs.find(isOnScreen)) || inputs[0] || null;
   }
 
   function acWordBeforeCursor(inputEl) {
@@ -4928,22 +4934,13 @@
     log(uiText().autocomplete);
   }
 
+  // Attaches to every chat input there is, the hidden ones too: the old
+  // channel's input stays connected after a switch, so "the one we attached to
+  // is still there" says nothing about the one on screen. A repeat costs
+  // nothing (attachAutocomplete marks its element), and picking the visible one
+  // here would force a layout on every new chat message.
   function attemptAcAttach() {
-    if (attachedAcInput?.isConnected) return;
-    const found = acFindInput();
-    if (!found) return;
-    attachAutocomplete(found);
-    attachedAcInput = found;
-  }
-
-  // Forgets the previous channel's input and attaches to the current one if
-  // it is already there. If it isn't yet, there is nothing to wait on here:
-  // the chat observer, already watching the whole body, calls attemptAcAttach
-  // whenever the tracked input is missing. This used to run a second
-  // body-wide MutationObserver for the same job.
-  function waitForInput() {
-    attachedAcInput = null;
-    attemptAcAttach();
+    acInputs().forEach(attachAutocomplete);
   }
 
   // ── Settings panel ───────────────────────────────────────────────────────
@@ -6792,10 +6789,9 @@
       }
       if (pickerPanelToInject) queuePickerInject(pickerPanelToInject);
       if (chatSettingsChanged) chatSettingsInject(chatSettingsPanel());
-      // Kick may replace the chat input element during stream switches — piggyback
-      // on this observer (already watching body subtree) to re-attach autocomplete
-      // when the tracked input disconnects.
-      if (!attachedAcInput?.isConnected) attemptAcAttach();
+      // Kick brings a new chat input on channel switches; this observer already
+      // watches the whole body, so it attaches autocomplete too.
+      attemptAcAttach();
     });
     chatObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-index'] });
   }
@@ -6863,7 +6859,7 @@
     // re-rendered it, so add it now. A no-op with the menu closed, or already
     // holding the row.
     chatSettingsInject(chatSettingsPanel());
-    waitForInput();
+    attemptAcAttach();
     log(uiText().loadingFor.replace('{slug}', channelSlug));
 
     // Every provider is fetched regardless of the settings toggles: the fetches
@@ -7053,7 +7049,7 @@
 
   // A send button on screen means there is a message box to type in.
   function checkChatInput() {
-    if (acFindInput()) return true;
+    if (isOnScreen(acFindInput())) return true;
     return isOnScreen(document.getElementById('send-message-button')) ? false : null;
   }
 
