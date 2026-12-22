@@ -2950,8 +2950,8 @@
       gap: 8px;
     }
     .kte-panel-label {
-      font: 600 14px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #fff;
+      font: 600 12px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #a9adb5;
     }
     .kte-panel-chips {
       display: grid;
