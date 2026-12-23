@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.24.0
+// @version      2.24.1
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -25,7 +25,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.24.0';
+  const VERSION = '2.24.1';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -2273,8 +2273,17 @@
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (tag === 'button') node.type = 'button';
-    node.append(...children.filter((child) => child !== null && child !== undefined && child !== ''));
+    familyAppend(node, ...children);
     return node;
+  }
+
+  // Words go in as text nodes, one child a call: another script or extension on
+  // the page may have wrapped append(), and one seen in Safari throws on a string.
+  function familyAppend(node, ...children) {
+    for (const child of children) {
+      if (child === null || child === undefined || child === '') continue;
+      node.appendChild(typeof child === 'object' ? child : document.createTextNode(String(child)));
+    }
   }
 
   // ── Family: menu ───────────────────────────────────────────────────────────
@@ -4791,7 +4800,7 @@
     line.replaceChildren(
       familyNode('span', 'kte-ac-code', match.code),
       familyNode('span', 'kte-src', clash ? '→ Kick' : sourceName(match.emote.source)),
-      i === Math.max(acFocusIdx, 0) ? familyNode('span', 'kte-ac-key', 'Tab') : '',
+      ...(i === Math.max(acFocusIdx, 0) ? [familyNode('span', 'kte-ac-key', 'Tab')] : []),
     );
   }
 
