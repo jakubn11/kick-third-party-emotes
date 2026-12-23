@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [2.24.0] - 2026-12-23
+
 ### Changed
 - **Emotes look like Kick's own.** Suggestions while typing are one strip of emotes above the message box, with the highlighted emote's name, provider and key under it. Left and Right move along it once an emote is highlighted; Up, Down, Tab, Enter and Esc work as before.
 - **Settings are a menu** instead of a card, opened where Kick's chat settings were, with a way back to them and a page each for the providers, the global emotes, the size, the animation and the emotes you used recently.
