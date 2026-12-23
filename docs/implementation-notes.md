@@ -4,7 +4,7 @@ The long form of [AGENTS.md](../AGENTS.md): why each piece is the way it is, wha
 
 When something new is learned (a verification, a root cause, an upstream change), record it here and in `CHANGELOG.md`. Add to AGENTS.md only if it creates a new rule.
 
-## The new look (after 2.23.3)
+## The new look (new in 2.24.0)
 
 What the sections below say about the settings panel (`#kte-panel`, `panel…()`, `settingsPanel…()`), the picker's provider chips (`pickerBuildSettings()`, the auto-hiding row), the autocomplete rows and the provider colours (`sourceClass()`) describes the code before this change. What replaced it:
 

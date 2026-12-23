@@ -4,11 +4,13 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
-**2.23.3** — Clearer settings
+**2.24.0** — The new look
 
-- **Changed:** section titles in the settings are bigger and bold, with a line above each section.
-- **Changed:** a click on a switch's words flips it too, not only a click on the switch.
-- **Fixed:** screen readers hear which group a provider button belongs to.
+- **Changed:** suggestions while typing are one strip of emotes above the message box, with the highlighted emote's name and provider under it. Left and Right move along it once an emote is highlighted.
+- **Changed:** the picker's tab has plain sections: Favourites, Recently used, the channel's emotes and the global ones.
+- **Changed:** an emote's right-click menu shows the emote, large, above the actions.
+- **Changed:** settings are a menu that opens where Kick's chat settings were, with a way back to them.
+- **Removed:** the provider buttons at the top of the picker's tab. Turn providers on and off in the settings.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes/blob/main/CHANGELOG.md)
 
