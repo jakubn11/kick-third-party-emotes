@@ -142,6 +142,7 @@ The family spec is [DESIGN.md](DESIGN.md), identical in every kick-* repo and ch
 - The preview goes only through `showTooltip()` / `hideTooltip()`, never a native `title`. It tracks its anchor via `tipAnchor` plus a capture-phase `scroll` listener.
 - **Settings** are the family menu (`createFamilyMenu()`, `settingsMenu`), docked where Kick's chat settings were, with `back` to them (`chatGear()`). Pages: Providers · Global emotes · Emote size · Animated emotes · Recently used, then the two switches. *Clear recently used* is there only with something to clear.
 - The code between `── Family: …` and `── End of family` is identical in all five scripts: change it everywhere at once. `test/family-style.js` compares the copies.
+- Never hand words to `append()` / `replaceChildren()` and the like: use `familyNode()`, `familyAppend()` or a text node. Another script or extension may have wrapped them, and one in Safari throws on a string, which left every menu empty.
 - `EMOTE_ICON` is `icon.svg`'s face as a line; `pickerBuildTabIcon()` draws it filled. Change them together.
 
 ## Code Style

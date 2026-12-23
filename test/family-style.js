@@ -17,6 +17,7 @@
 //    smaller than 12px, the system font never comes without Inter in front,
 //    and the focus ring is the green one. EXCEPTIONS takes 'radius 4px'
 //    and 'font 9px'.
+// 6. Building: familyNode() gives append() and appendChild() nodes only.
 //
 // Only the config block differs between repos.
 
@@ -202,6 +203,32 @@ if (/(?:^|[^,]) *system-ui, -apple-system/.test(css.replace(/"Inter Fallback", s
 else ok('the family font stack is used throughout');
 if (/outline:\s*2px solid (?!#22c55e)/.test(css)) fail('a focus ring that isn\'t 2px solid #22c55e');
 else ok('every focus ring is the family one');
+
+// 6. Elements are built without handing words to append(): a wrapped append()
+// on the page (another script, an extension) may take nodes only.
+var builders = ['familyNode', 'familyAppend'].map(function (name) {
+  var from = source.indexOf('  function ' + name + '(');
+  return from < 0 ? '' : source.slice(from, source.indexOf('\n  }\n', from) + 5);
+}).join('');
+var fakeNode = function (name) {
+  return {
+    nodeName: name,
+    kids: [],
+    appendChild: function (el) { el.nodeName.toLowerCase(); this.kids.push(el); return el; },
+    append: function (el) { el.nodeName.toLowerCase(); Array.prototype.push.apply(this.kids, arguments); },
+  };
+};
+var fakeDocument = {
+  createElement: fakeNode,
+  createTextNode: function (text) { return { nodeName: '#text', text: text }; },
+};
+try {
+  var made = new Function('document', builders + 'return familyNode;')(fakeDocument);
+  var built = made('div', 'x', 'words', null, made('span', ''), '', 0);
+  var got = built.kids.map(function (k) { return k.text === undefined ? k.nodeName : k.text; }).join('|');
+  if (got === 'words|span|0') ok('elements are built without handing words to append()');
+  else fail('familyNode() built the wrong children: ' + got);
+} catch (e) { fail('familyNode() breaks when append() takes nodes only: ' + e.message); }
 
 if (failures) throw new Error(failures + ' family style check(s) failed');
 print('all family style checks passed');
