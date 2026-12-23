@@ -4,6 +4,10 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
+**2.24.1** — The settings open next to other scripts
+
+- **Fixed:** with some other scripts or extensions on the page, the settings opened as an empty line.
+
 **2.24.0** — The new look
 
 - **Changed:** suggestions while typing are one strip of emotes above the message box, with the highlighted emote's name and provider under it. Left and Right move along it once an emote is highlighted.
