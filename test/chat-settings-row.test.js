@@ -53,12 +53,11 @@ var observerAt = initSrc.indexOf('startChatObserver();');
 var injectAt = initSrc.indexOf('chatSettingsInject(chatSettingsPanel());');
 check('init() adds the row at startup, after starting the observer', observerAt >= 0 && injectAt > observerAt);
 
-// The row's family look (2.15.10): it keeps Kick's cloned row (and so its
-// place and metrics) but is tagged for the shared stylesheet and the chevron
-// becomes the green tile.
+// The row is Kick's own, cloned, with nothing changed but its words and its
+// leading icon: classes, chevron and all.
 (function () {
   function Node(tag, cls) {
-    this.tag = tag; this.tagName = tag.toUpperCase(); this.attrs = {}; this.kids = []; this.parent = null; this.listeners = {};
+    this.tag = tag; this.tagName = tag.toUpperCase(); this.attrs = {}; this.kids = []; this.parent = null; this.listeners = {}; this.style = {};
     if (cls) this.attrs.class = cls;
   }
   Node.prototype.setAttribute = function (k, v) { this.attrs[k] = String(v); };
@@ -66,6 +65,7 @@ check('init() adds the row at startup, after starting the observer', observerAt 
   Node.prototype.hasAttribute = function (k) { return k in this.attrs; };
   Node.prototype.removeAttribute = function (k) { delete this.attrs[k]; };
   Node.prototype.appendChild = function (c) { c.parent = this; this.kids.push(c); return c; };
+  Node.prototype.append = Node.prototype.appendChild;
   Node.prototype.addEventListener = function (t, f) { this.listeners[t] = f; };
   Node.prototype.all = function () { return this.kids.reduce((a, k) => a.concat(k, k.all()), []); };
   Node.prototype.remove = function () { var k = this.parent.kids; k.splice(k.indexOf(this), 1); this.parent = null; };
@@ -93,7 +93,8 @@ check('init() adds the row at startup, after starting the observer', observerAt 
   };
   globalThis.chatSettingsRowOpen = () => {};
   loadConst(['CHAT_SETTINGS_ROW_LABELS']);
-  load(['panelMarkIcon', 'kickLang', 'chatSettingsRowLabel', 'familyRowStripKickStates', 'chatSettingsBuildRow']);
+  loadConst(['FAMILY_SVG_NS', 'EMOTE_ICON']);
+  load(['familyIcon', 'kickLang', 'chatSettingsRowLabel', 'chatSettingsBuildRow']);
 
   var li = new Node('li', 'h-10 px-1.5');
   var div = li.appendChild(new Node('div', 'flex items-center hover:bg-surface-tint rounded'));
@@ -101,45 +102,32 @@ check('init() adds the row at startup, after starting the observer', observerAt 
   var chev = div.appendChild(new Node('svg')); chev.setAttribute('data-ds-icon', 'ChevronRight');
 
   var row = chatSettingsBuildRow(li);
-  var tile = row.all().find(n => n.hasAttribute('data-kick-family-tile'));
-  check('the row is tagged as a family row and keeps Kick\'s classes',
-    row.hasAttribute('data-kick-family-row') && row.getAttribute('class') === 'h-10 px-1.5');
-  check('the chevron is swapped for the tile holding the panel mark',
-    !!tile && tile.kids[0].tag === 'svg' && !row.all().some(n => n.getAttribute('data-ds-icon') === 'ChevronRight'));
+  check('the row is marked as a script\'s and keeps Kick\'s classes',
+    row.hasAttribute('data-kick-family-row') && row.getAttribute('class') === 'h-10 px-1.5' &&
+    row.kids[0].getAttribute('class') === 'flex items-center hover:bg-surface-tint rounded');
   check('Kick\'s own row is untouched', !li.hasAttribute('data-kick-family-row') && div.kids[1] === chev);
-
-  // Kick's layered !important hover would outrank the family hover (2.21.1).
-  var stateLi = new Node('li', 'h-10 betterhover:hover:bg-[#2A2D32]! focus-within:bg-[#2A2D32]! px-1.5');
-  var stateDiv = stateLi.appendChild(new Node('div', 'flex data-highlighted:bg-state-hovered hover:bg-white/10 active:scale-95 rounded'));
-  stateDiv.appendChild(new Node('span'));
-  stateDiv.appendChild(new Node('svg'));
-  var stateRow = chatSettingsBuildRow(stateLi);
-  check('Kick\'s hover, focus and highlight classes come off the copy, the rest stay',
-    stateRow.getAttribute('class') === 'h-10 px-1.5' && stateRow.kids[0].getAttribute('class') === 'flex rounded');
-  check('…and stay on Kick\'s own row', stateLi.getAttribute('class').includes('betterhover:hover:'));
 
   // The redesigned menu (2026-12): the row is a <button> with a leading icon,
   // the label, Identity's empty unread dot, and the chevron at the end.
   var button = new Node('button', 'h-auto min-h-11.5 w-full betterhover:transition-state-layer gap-3');
   button.setAttribute('type', 'button');
-  var lead = button.appendChild(new Node('svg')); lead.setAttribute('data-ds-icon', 'PersonOutline');
+  var lead = button.appendChild(new Node('svg', 'size-4')); lead.setAttribute('data-ds-icon', 'PersonOutline');
   button.appendChild(new Node('span', 'min-w-0 flex-1 truncate')).textContent = 'Identity';
   var dot = button.appendChild(new Node('span', 'size-3 rounded-full')); dot.setAttribute('aria-hidden', 'true');
   var endChev = button.appendChild(new Node('svg')); endChev.setAttribute('data-ds-icon', 'ChevronRight');
   var newRow = chatSettingsBuildRow(button);
-  var newTile = newRow.all().find(n => n.hasAttribute('data-kick-family-tile'));
-  check('new markup: the leading icon becomes the tile, first in the row', newRow.kids[0] === newTile);
-  check('new markup: the chevron goes (the row opens a panel, not a sub-page)',
-    !newRow.all().some(n => n.getAttribute('data-ds-icon') === 'ChevronRight'));
-  check('new markup: Kick\'s empty unread dot is not copied', newRow.kids.length === 2);
+  check('new markup: the leading icon is ours, in the place and size of Kick\'s',
+    newRow.kids[0].tag === 'svg' && !newRow.kids[0].hasAttribute('data-ds-icon') && newRow.kids[0].getAttribute('class') === 'size-4' &&
+    newRow.kids[0].kids.length === EMOTE_ICON.length);
+  check('new markup: the chevron stays, last (the row opens a menu)',
+    newRow.kids[newRow.kids.length - 1].getAttribute('data-ds-icon') === 'ChevronRight');
+  check('new markup: Kick\'s empty unread dot is not copied', newRow.kids.length === 3);
   check('new markup: still a plain button, with no role or tabindex added',
     newRow.getAttribute('role') === null && newRow.tabIndex === undefined && newRow.getAttribute('type') === 'button');
   check('new markup: no keydown handler of its own (a button clicks on Enter and Space)',
     !newRow.listeners.keydown && typeof newRow.listeners.click === 'function');
   check('old markup: the li still gets the button role and a keydown handler',
     row.getAttribute('role') === 'button' && typeof row.listeners.keydown === 'function');
-  check('new markup: Kick\'s state-layer hover class comes off the copy',
-    !newRow.getAttribute('class').includes('hover'));
 
   var labelOf = r => r.all().find(n => n.hasAttribute('data-kick-family-label'));
   check('the label is English by default, and tagged', labelOf(row) && labelOf(row).text === 'Third-party emotes');

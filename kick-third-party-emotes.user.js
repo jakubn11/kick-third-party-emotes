@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.23.3
+// @version      2.24.0
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -25,14 +25,14 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.23.3';
+  const VERSION = '2.24.0';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
-  // the settings panel (2.17.0), the picker tab (2.18.0), the right-click
+  // the settings (2.17.0), the picker tab (2.18.0), the right-click
   // menu and the autocomplete (2.19.0), and the console and the manager-menu
   // entry (2.20.0). The same languages as the chat settings row
-  // (CHAT_SETTINGS_ROW_LABELS, which is also the panel's title and the tab's
+  // (CHAT_SETTINGS_ROW_LABELS, which is also the menu's title and the tab's
   // name). Read on every build, so a language change shows the next time
   // each one draws; the manager-menu entry is registered once, so it keeps
   // the language Kick was in when the page loaded. Up here, before the
@@ -41,13 +41,11 @@
   // so it can stay with the chat settings row). Provider names stay as they
   // are, and so do the error-style console lines (a provider's failure), for
   // bug reports. `usedNote` takes the count as {n}, phrased so no plural form
-  // is needed; English alone has a `usedOne` for a count of 1. The panel's
-  // status line, `statusProviders`, works the same way, with English's
-  // `statusOne`. `insert`, `chipTip`, `openOn` and `showing` take {code},
+  // is needed; English alone has a `usedOne` for a count of 1.
+  // `insert`, `openOn` and `showing` take {code},
   // {provider} and {shown}/{total}; `active` and `duplicate` take {v} and {running},
   // `loadingFor` and `ready` {slug} (and {n}), `retrying` {n} and {s},
-  // `givingUp` the failing loaders as {providers}. `acHint` keeps the key
-  // names (↑↓, Tab, Esc) as they are on the keyboard.
+  // `givingUp` the failing loaders as {providers}.
   const UI_TEXT = Object.freeze({
     en: Object.freeze({
       close: 'Close',
@@ -55,10 +53,7 @@
       globals: 'Global emotes',
       animated: 'Animated emotes',
       size: 'Emote size in chat',
-      options: 'Options',
       recent: 'Recently used',
-      statusProviders: '{n} providers',
-      statusOne: '1 provider',
       providersNote: 'Hiding a provider removes all of its emotes, from chat too.',
       globalsNote: 'Each provider\'s emotes for every channel. Turn them off to keep only the streamer\'s own set.',
       reducedNote: 'Your system\'s Reduce motion setting is on, so emotes stay still whatever you pick.',
@@ -84,10 +79,9 @@
       showLessLabel: 'Show fewer emotes',
       showing: 'Showing {shown} of {total}',
       loading: 'Loading…',
-      chipTip: 'Show or hide {provider} emotes',
       tabTip: '7TV / BTTV / FFZ emotes',
       emptySearch: 'No matching emotes',
-      emptyHidden: 'Every provider is hidden — turn one back on above',
+      emptyHidden: 'Every provider is hidden',
       emptyLoading: 'Emotes loading…',
       emptyGlobalsOff: 'No channel emotes here, and global emotes are off — turn them back on in Settings',
       emptyChannel: 'No emotes for this channel',
@@ -96,8 +90,6 @@
       copyName: 'Copy name',
       copyUrl: 'Copy image URL',
       openOn: 'Open on {provider}',
-      acHeader: 'Emotes',
-      acHint: '↑↓ navigate  ·  Tab select  ·  Esc close',
       active: 'v{v} active',
       duplicate: 'v{v} is standing down: v{running} is already running on this page. Disable or uninstall the duplicate copy.',
       autocomplete: 'Autocomplete attached',
@@ -121,9 +113,7 @@
       globals: 'الرموز العامة',
       animated: 'الرموز المتحركة',
       size: 'حجم الرموز في الدردشة',
-      options: 'خيارات',
       recent: 'المستخدمة مؤخرًا',
-      statusProviders: 'المزوّدون: {n}',
       providersNote: 'إخفاء مزوّد يزيل كل رموزه، من الدردشة أيضًا.',
       globalsNote: 'رموز كل مزوّد المتاحة في جميع القنوات. أوقفها لتبقى رموز صاحب القناة فقط.',
       reducedNote: 'إعداد تقليل الحركة في نظامك مفعّل، لذا تبقى الرموز ثابتة مهما اخترت.',
@@ -149,10 +139,9 @@
       showLessLabel: 'عرض رموز أقل',
       showing: 'معروض {shown} من {total}',
       loading: 'جارٍ التحميل…',
-      chipTip: 'إظهار رموز {provider} أو إخفاؤها',
       tabTip: 'رموز 7TV / BTTV / FFZ',
       emptySearch: 'لا توجد رموز مطابقة',
-      emptyHidden: 'كل المزوّدين مخفيون — أعد تشغيل أحدهم في الأعلى',
+      emptyHidden: 'كل المزوّدين مخفيون',
       emptyLoading: 'جارٍ تحميل الرموز…',
       emptyGlobalsOff: 'لا رموز للقناة هنا، والرموز العامة متوقفة — أعد تشغيلها من الإعدادات',
       emptyChannel: 'لا توجد رموز لهذه القناة',
@@ -161,8 +150,6 @@
       copyName: 'نسخ الاسم',
       copyUrl: 'نسخ رابط الصورة',
       openOn: 'فتح في {provider}',
-      acHeader: 'الرموز',
-      acHint: '↑↓ تنقّل  ·  Tab اختيار  ·  Esc إغلاق',
       active: 'v{v} يعمل',
       duplicate: 'v{v} يتوقف: v{running} يعمل بالفعل في هذه الصفحة. عطّل النسخة المكررة أو أزلها.',
       autocomplete: 'الإكمال التلقائي مُفعّل',
@@ -185,9 +172,7 @@
       globals: 'Глобални емоути',
       animated: 'Анимирани емоути',
       size: 'Размер на емоутите в чата',
-      options: 'Опции',
       recent: 'Наскоро използвани',
-      statusProviders: 'Доставчици: {n}',
       providersNote: 'Скриването на доставчик премахва всичките му емоути, и от чата.',
       globalsNote: 'Емоутите на всеки доставчик за всички канали. Изключи ги, за да остане само наборът на стриймъра.',
       reducedNote: 'Системната настройка „Намаляване на движението“ е включена, така че емоутите остават неподвижни, каквото и да избереш.',
@@ -213,10 +198,9 @@
       showLessLabel: 'Покажи по-малко емоути',
       showing: '{shown} от {total}',
       loading: 'Зареждане…',
-      chipTip: 'Покажи или скрий емоутите от {provider}',
       tabTip: 'Емоути от 7TV / BTTV / FFZ',
       emptySearch: 'Няма съвпадащи емоути',
-      emptyHidden: 'Всички доставчици са скрити — включи някой отгоре',
+      emptyHidden: 'Всички доставчици са скрити',
       emptyLoading: 'Емоутите се зареждат…',
       emptyGlobalsOff: 'Тук няма емоути на канала, а глобалните са изключени — включи ги в настройките',
       emptyChannel: 'Няма емоути за този канал',
@@ -225,8 +209,6 @@
       copyName: 'Копирай името',
       copyUrl: 'Копирай URL на изображението',
       openOn: 'Отвори в {provider}',
-      acHeader: 'Емоути',
-      acHint: '↑↓ придвижване  ·  Tab избор  ·  Esc затваряне',
       active: 'v{v} е активен',
       duplicate: 'v{v} се спира: v{running} вече работи на тази страница. Изключи или премахни дублираното копие.',
       autocomplete: 'Автодовършването е свързано',
@@ -249,9 +231,7 @@
       globals: 'Globální emoty',
       animated: 'Animované emoty',
       size: 'Velikost emotů v chatu',
-      options: 'Možnosti',
       recent: 'Nedávno použité',
-      statusProviders: 'Poskytovatelé: {n}',
       providersNote: 'Skrytím poskytovatele zmizí všechny jeho emoty, i z chatu.',
       globalsNote: 'Emoty každého poskytovatele pro všechny kanály. Vypni je a zůstane jen vlastní sada streamera.',
       reducedNote: 'V systému je zapnuté Omezit pohyb, takže emoty zůstanou v klidu, ať vybereš cokoli.',
@@ -277,10 +257,9 @@
       showLessLabel: 'Zobrazit méně emotů',
       showing: 'Zobrazeno {shown} z {total}',
       loading: 'Načítání…',
-      chipTip: 'Zobrazit nebo skrýt emoty {provider}',
       tabTip: 'Emoty 7TV / BTTV / FFZ',
       emptySearch: 'Žádné odpovídající emoty',
-      emptyHidden: 'Všichni poskytovatelé jsou skrytí — zapni některého výše',
+      emptyHidden: 'Všichni poskytovatelé jsou skrytí',
       emptyLoading: 'Emoty se načítají…',
       emptyGlobalsOff: 'Kanál tu nemá žádné emoty a globální emoty jsou vypnuté — zapni je v nastavení',
       emptyChannel: 'Tento kanál nemá žádné emoty',
@@ -289,8 +268,6 @@
       copyName: 'Kopírovat název',
       copyUrl: 'Kopírovat URL obrázku',
       openOn: 'Otevřít na {provider}',
-      acHeader: 'Emoty',
-      acHint: '↑↓ pohyb  ·  Tab výběr  ·  Esc zavřít',
       active: 'v{v} běží',
       duplicate: 'v{v} se vypíná: na této stránce už běží v{running}. Vypni nebo odinstaluj duplicitní kopii.',
       autocomplete: 'Našeptávač připojen',
@@ -313,9 +290,7 @@
       globals: 'Globale emotes',
       animated: 'Animerede emotes',
       size: 'Emote-størrelse i chatten',
-      options: 'Indstillinger',
       recent: 'Senest brugt',
-      statusProviders: 'Udbydere: {n}',
       providersNote: 'Skjuler du en udbyder, forsvinder alle dens emotes, også fra chatten.',
       globalsNote: 'Hver udbyders emotes til alle kanaler. Slå dem fra for kun at beholde streamerens eget sæt.',
       reducedNote: 'Systemets Reducer bevægelse er slået til, så emotes står stille, uanset hvad du vælger.',
@@ -341,10 +316,9 @@
       showLessLabel: 'Vis færre emotes',
       showing: 'Viser {shown} af {total}',
       loading: 'Indlæser…',
-      chipTip: 'Vis eller skjul emotes fra {provider}',
       tabTip: 'Emotes fra 7TV / BTTV / FFZ',
       emptySearch: 'Ingen matchende emotes',
-      emptyHidden: 'Alle udbydere er skjult — slå en til igen ovenfor',
+      emptyHidden: 'Alle udbydere er skjult',
       emptyLoading: 'Emotes indlæses…',
       emptyGlobalsOff: 'Ingen kanal-emotes her, og globale emotes er slået fra — slå dem til igen i indstillingerne',
       emptyChannel: 'Ingen emotes til denne kanal',
@@ -353,8 +327,6 @@
       copyName: 'Kopiér navn',
       copyUrl: 'Kopiér billed-URL',
       openOn: 'Åbn på {provider}',
-      acHeader: 'Emotes',
-      acHint: '↑↓ naviger  ·  Tab vælg  ·  Esc luk',
       active: 'v{v} aktiv',
       duplicate: 'v{v} trækker sig: v{running} kører allerede på siden. Slå den dobbelte kopi fra, eller afinstaller den.',
       autocomplete: 'Autofuldførelse tilknyttet',
@@ -377,9 +349,7 @@
       globals: 'Globale Emotes',
       animated: 'Animierte Emotes',
       size: 'Emote-Größe im Chat',
-      options: 'Optionen',
       recent: 'Zuletzt verwendet',
-      statusProviders: 'Anbieter: {n}',
       providersNote: 'Ein ausgeblendeter Anbieter verliert alle seine Emotes, auch im Chat.',
       globalsNote: 'Die Emotes jedes Anbieters für alle Kanäle. Aus, und es bleibt nur das eigene Set des Streamers.',
       reducedNote: 'In deinem System ist „Bewegung reduzieren“ an, daher bleiben Emotes still, egal was du wählst.',
@@ -405,10 +375,9 @@
       showLessLabel: 'Weniger Emotes zeigen',
       showing: '{shown} von {total}',
       loading: 'Lädt…',
-      chipTip: 'Emotes von {provider} zeigen oder ausblenden',
       tabTip: 'Emotes von 7TV / BTTV / FFZ',
       emptySearch: 'Keine passenden Emotes',
-      emptyHidden: 'Alle Anbieter sind ausgeblendet — schalte oben einen wieder ein',
+      emptyHidden: 'Alle Anbieter sind ausgeblendet',
       emptyLoading: 'Emotes werden geladen…',
       emptyGlobalsOff: 'Keine Kanal-Emotes hier, und globale Emotes sind aus — schalte sie in den Einstellungen wieder ein',
       emptyChannel: 'Keine Emotes für diesen Kanal',
@@ -417,8 +386,6 @@
       copyName: 'Namen kopieren',
       copyUrl: 'Bild-URL kopieren',
       openOn: 'Auf {provider} öffnen',
-      acHeader: 'Emotes',
-      acHint: '↑↓ navigieren  ·  Tab auswählen  ·  Esc schließen',
       active: 'v{v} aktiv',
       duplicate: 'v{v} hält an: v{running} läuft bereits auf dieser Seite. Deaktiviere oder deinstalliere die doppelte Kopie.',
       autocomplete: 'Autovervollständigung verbunden',
@@ -441,9 +408,7 @@
       globals: 'Καθολικά emotes',
       animated: 'Κινούμενα emotes',
       size: 'Μέγεθος emotes στη συνομιλία',
-      options: 'Επιλογές',
       recent: 'Πρόσφατα',
-      statusProviders: 'Πάροχοι: {n}',
       providersNote: 'Η απόκρυψη ενός παρόχου αφαιρεί όλα τα emotes του, και από τη συνομιλία.',
       globalsNote: 'Τα emotes κάθε παρόχου για όλα τα κανάλια. Απενεργοποίησέ τα για να μείνει μόνο το σετ του streamer.',
       reducedNote: 'Η ρύθμιση Μείωση κίνησης του συστήματος είναι ενεργή, οπότε τα emotes μένουν ακίνητα ό,τι κι αν διαλέξεις.',
@@ -469,10 +434,9 @@
       showLessLabel: 'Λιγότερα emotes',
       showing: '{shown} από {total}',
       loading: 'Φόρτωση…',
-      chipTip: 'Εμφάνιση ή απόκρυψη emotes του {provider}',
       tabTip: 'Emotes 7TV / BTTV / FFZ',
       emptySearch: 'Κανένα emote δεν ταιριάζει',
-      emptyHidden: 'Όλοι οι πάροχοι είναι κρυμμένοι — ενεργοποίησε έναν παραπάνω',
+      emptyHidden: 'Όλοι οι πάροχοι είναι κρυμμένοι',
       emptyLoading: 'Φόρτωση emotes…',
       emptyGlobalsOff: 'Δεν υπάρχουν emotes καναλιού και τα καθολικά είναι ανενεργά — ενεργοποίησέ τα στις ρυθμίσεις',
       emptyChannel: 'Δεν υπάρχουν emotes για αυτό το κανάλι',
@@ -481,8 +445,6 @@
       copyName: 'Αντιγραφή ονόματος',
       copyUrl: 'Αντιγραφή URL εικόνας',
       openOn: 'Άνοιγμα στο {provider}',
-      acHeader: 'Emotes',
-      acHint: '↑↓ πλοήγηση  ·  Tab επιλογή  ·  Esc κλείσιμο',
       active: 'v{v} ενεργό',
       duplicate: 'Το v{v} σταματά: το v{running} τρέχει ήδη σε αυτή τη σελίδα. Απενεργοποίησε ή απεγκατέστησε το διπλό αντίγραφο.',
       autocomplete: 'Η αυτόματη συμπλήρωση συνδέθηκε',
@@ -505,9 +467,7 @@
       globals: 'Emotes globales',
       animated: 'Emotes animados',
       size: 'Tamaño de los emotes en el chat',
-      options: 'Opciones',
       recent: 'Usados recientemente',
-      statusProviders: 'Proveedores: {n}',
       providersNote: 'Ocultar un proveedor quita todos sus emotes, también del chat.',
       globalsNote: 'Los emotes de cada proveedor para todos los canales. Desactívalos para quedarte solo con los del streamer.',
       reducedNote: 'La opción Reducir movimiento de tu sistema está activada, así que los emotes quedan quietos elijas lo que elijas.',
@@ -533,10 +493,9 @@
       showLessLabel: 'Ver menos emotes',
       showing: '{shown} de {total}',
       loading: 'Cargando…',
-      chipTip: 'Mostrar u ocultar los emotes de {provider}',
       tabTip: 'Emotes de 7TV / BTTV / FFZ',
       emptySearch: 'Ningún emote coincide',
-      emptyHidden: 'Todos los proveedores están ocultos: activa uno arriba',
+      emptyHidden: 'Todos los proveedores están ocultos',
       emptyLoading: 'Cargando emotes…',
       emptyGlobalsOff: 'Este canal no tiene emotes y los globales están desactivados: actívalos en los ajustes',
       emptyChannel: 'Este canal no tiene emotes',
@@ -545,8 +504,6 @@
       copyName: 'Copiar nombre',
       copyUrl: 'Copiar URL de la imagen',
       openOn: 'Abrir en {provider}',
-      acHeader: 'Emotes',
-      acHint: '↑↓ moverse  ·  Tab elegir  ·  Esc cerrar',
       active: 'v{v} activo',
       duplicate: 'v{v} se detiene: v{running} ya se está ejecutando en esta página. Desactiva o desinstala la copia duplicada.',
       autocomplete: 'Autocompletado conectado',
@@ -569,9 +526,7 @@
       globals: 'Yleiset emotet',
       animated: 'Animoidut emotet',
       size: 'Emotejen koko chatissa',
-      options: 'Asetukset',
       recent: 'Viimeksi käytetyt',
-      statusProviders: 'Palveluntarjoajat: {n}',
       providersNote: 'Piilotetun palveluntarjoajan kaikki emotet katoavat, myös chatista.',
       globalsNote: 'Jokaisen palveluntarjoajan emotet kaikilla kanavilla. Poista ne käytöstä, niin jäljelle jää vain striimaajan oma setti.',
       reducedNote: 'Järjestelmän Vähennä liikettä on päällä, joten emotet pysyvät paikallaan valinnasta riippumatta.',
@@ -597,10 +552,9 @@
       showLessLabel: 'Näytä vähemmän emoteja',
       showing: '{shown}/{total}',
       loading: 'Ladataan…',
-      chipTip: 'Näytä tai piilota {provider}-emotet',
       tabTip: '7TV / BTTV / FFZ -emotet',
       emptySearch: 'Ei osuvia emoteja',
-      emptyHidden: 'Kaikki palveluntarjoajat on piilotettu — ota yksi käyttöön yllä',
+      emptyHidden: 'Kaikki palveluntarjoajat on piilotettu',
       emptyLoading: 'Emoteja ladataan…',
       emptyGlobalsOff: 'Kanavalla ei ole emoteja, ja yleiset emotet ovat pois päältä — ota ne käyttöön asetuksista',
       emptyChannel: 'Tällä kanavalla ei ole emoteja',
@@ -609,8 +563,6 @@
       copyName: 'Kopioi nimi',
       copyUrl: 'Kopioi kuvan URL',
       openOn: 'Avaa palvelussa {provider}',
-      acHeader: 'Emotet',
-      acHint: '↑↓ liiku  ·  Tab valitse  ·  Esc sulje',
       active: 'v{v} käytössä',
       duplicate: 'v{v} väistyy: v{running} on jo käynnissä tällä sivulla. Poista kaksoiskappale käytöstä tai asennuksesta.',
       autocomplete: 'Automaattitäydennys liitetty',
@@ -633,9 +585,7 @@
       globals: 'Emotes globales',
       animated: 'Emotes animées',
       size: 'Taille des emotes dans le chat',
-      options: 'Options',
       recent: 'Utilisées récemment',
-      statusProviders: 'Fournisseurs : {n}',
       providersNote: 'Masquer un fournisseur retire toutes ses emotes, du chat aussi.',
       globalsNote: 'Les emotes de chaque fournisseur pour toutes les chaînes. Désactivez-les pour ne garder que celles du streamer.',
       reducedNote: 'Le réglage Réduire les animations de votre système est activé : les emotes restent fixes, quel que soit votre choix.',
@@ -661,10 +611,9 @@
       showLessLabel: 'Afficher moins d’emotes',
       showing: '{shown} sur {total}',
       loading: 'Chargement…',
-      chipTip: 'Afficher ou masquer les emotes {provider}',
       tabTip: 'Emotes 7TV / BTTV / FFZ',
       emptySearch: 'Aucune emote correspondante',
-      emptyHidden: 'Tous les fournisseurs sont masqués : réactivez-en un ci-dessus',
+      emptyHidden: 'Tous les fournisseurs sont masqués',
       emptyLoading: 'Chargement des emotes…',
       emptyGlobalsOff: 'Aucune emote de chaîne ici et les emotes globales sont désactivées : réactivez-les dans les réglages',
       emptyChannel: 'Aucune emote pour cette chaîne',
@@ -673,8 +622,6 @@
       copyName: 'Copier le nom',
       copyUrl: 'Copier l’URL de l’image',
       openOn: 'Ouvrir sur {provider}',
-      acHeader: 'Emotes',
-      acHint: '↑↓ naviguer  ·  Tab choisir  ·  Échap fermer',
       active: 'v{v} actif',
       duplicate: 'v{v} s’arrête : v{running} tourne déjà sur cette page. Désactivez ou désinstallez la copie en double.',
       autocomplete: 'Autocomplétion branchée',
@@ -697,9 +644,7 @@
       globals: 'Globális emote-ok',
       animated: 'Animált emote-ok',
       size: 'Emote-méret a chatben',
-      options: 'Beállítások',
       recent: 'Legutóbb használt',
-      statusProviders: 'Szolgáltatók: {n}',
       providersNote: 'Egy szolgáltató elrejtése az összes emote-ját eltünteti, a chatből is.',
       globalsNote: 'Minden szolgáltató emote-jai minden csatornán. Kapcsold ki, és csak a streamer saját készlete marad.',
       reducedNote: 'A rendszerben be van kapcsolva a Mozgás csökkentése, így az emote-ok állók maradnak, bármit is választasz.',
@@ -725,10 +670,9 @@
       showLessLabel: 'Kevesebb emote',
       showing: '{shown} / {total}',
       loading: 'Betöltés…',
-      chipTip: '{provider} emote-ok megjelenítése vagy elrejtése',
       tabTip: '7TV / BTTV / FFZ emote-ok',
       emptySearch: 'Nincs egyező emote',
-      emptyHidden: 'Minden szolgáltató el van rejtve — kapcsolj be egyet fent',
+      emptyHidden: 'Minden szolgáltató el van rejtve',
       emptyLoading: 'Emote-ok betöltése…',
       emptyGlobalsOff: 'Itt nincsenek csatorna-emote-ok, a globálisak pedig ki vannak kapcsolva — kapcsold be őket a beállításokban',
       emptyChannel: 'Ennek a csatornának nincsenek emote-jai',
@@ -737,8 +681,6 @@
       copyName: 'Név másolása',
       copyUrl: 'Kép URL-jének másolása',
       openOn: 'Megnyitás: {provider}',
-      acHeader: 'Emote-ok',
-      acHint: '↑↓ mozgás  ·  Tab kiválasztás  ·  Esc bezárás',
       active: 'v{v} aktív',
       duplicate: 'A v{v} leáll: a v{running} már fut ezen az oldalon. Kapcsold ki vagy távolítsd el a dupla példányt.',
       autocomplete: 'Automatikus kiegészítés csatolva',
@@ -761,9 +703,7 @@
       globals: 'Emote global',
       animated: 'Emote animasi',
       size: 'Ukuran emote di chat',
-      options: 'Opsi',
       recent: 'Baru dipakai',
-      statusProviders: 'Penyedia: {n}',
       providersNote: 'Menyembunyikan penyedia menghapus semua emote-nya, dari chat juga.',
       globalsNote: 'Emote tiap penyedia untuk semua channel. Matikan agar hanya set milik streamer yang tersisa.',
       reducedNote: 'Pengaturan Kurangi gerakan di sistemmu aktif, jadi emote tetap diam apa pun pilihanmu.',
@@ -789,10 +729,9 @@
       showLessLabel: 'Tampilkan lebih sedikit emote',
       showing: '{shown} dari {total}',
       loading: 'Memuat…',
-      chipTip: 'Tampilkan atau sembunyikan emote {provider}',
       tabTip: 'Emote 7TV / BTTV / FFZ',
       emptySearch: 'Tidak ada emote yang cocok',
-      emptyHidden: 'Semua penyedia disembunyikan — aktifkan lagi salah satu di atas',
+      emptyHidden: 'Semua penyedia disembunyikan',
       emptyLoading: 'Memuat emote…',
       emptyGlobalsOff: 'Channel ini tidak punya emote dan emote global mati — aktifkan lagi di pengaturan',
       emptyChannel: 'Tidak ada emote untuk channel ini',
@@ -801,8 +740,6 @@
       copyName: 'Salin nama',
       copyUrl: 'Salin URL gambar',
       openOn: 'Buka di {provider}',
-      acHeader: 'Emote',
-      acHint: '↑↓ pindah  ·  Tab pilih  ·  Esc tutup',
       active: 'v{v} aktif',
       duplicate: 'v{v} berhenti: v{running} sudah berjalan di halaman ini. Nonaktifkan atau hapus salinan gandanya.',
       autocomplete: 'Pelengkapan otomatis terpasang',
@@ -825,9 +762,7 @@
       globals: 'Emote globali',
       animated: 'Emote animate',
       size: 'Dimensione delle emote in chat',
-      options: 'Opzioni',
       recent: 'Usate di recente',
-      statusProviders: 'Fornitori: {n}',
       providersNote: 'Nascondere un fornitore rimuove tutte le sue emote, anche dalla chat.',
       globalsNote: 'Le emote di ogni fornitore per tutti i canali. Disattivale per tenere solo il set dello streamer.',
       reducedNote: 'L’impostazione Riduci movimento del sistema è attiva, quindi le emote restano ferme qualunque cosa scegli.',
@@ -853,10 +788,9 @@
       showLessLabel: 'Mostra meno emote',
       showing: '{shown} di {total}',
       loading: 'Caricamento…',
-      chipTip: 'Mostra o nascondi le emote di {provider}',
       tabTip: 'Emote di 7TV / BTTV / FFZ',
       emptySearch: 'Nessuna emote corrispondente',
-      emptyHidden: 'Tutti i fornitori sono nascosti: riattivane uno qui sopra',
+      emptyHidden: 'Tutti i fornitori sono nascosti',
       emptyLoading: 'Caricamento emote…',
       emptyGlobalsOff: 'Nessuna emote del canale e le emote globali sono disattivate: riattivale nelle impostazioni',
       emptyChannel: 'Nessuna emote per questo canale',
@@ -865,8 +799,6 @@
       copyName: 'Copia nome',
       copyUrl: 'Copia URL immagine',
       openOn: 'Apri su {provider}',
-      acHeader: 'Emote',
-      acHint: '↑↓ sposta  ·  Tab scegli  ·  Esc chiudi',
       active: 'v{v} attivo',
       duplicate: 'v{v} si ferma: v{running} è già in esecuzione su questa pagina. Disattiva o disinstalla la copia doppia.',
       autocomplete: 'Completamento automatico collegato',
@@ -889,9 +821,7 @@
       globals: 'グローバルエモート',
       animated: 'アニメーションエモート',
       size: 'チャットでのエモートサイズ',
-      options: 'オプション',
       recent: '最近使用',
-      statusProviders: 'プロバイダー: {n}',
       providersNote: 'プロバイダーを非表示にすると、そのエモートはチャットからも消えます。',
       globalsNote: '各プロバイダーの全チャンネル共通エモート。オフにすると配信者自身のセットだけが残ります。',
       reducedNote: 'システムの「視差効果を減らす」がオンなので、どれを選んでもエモートは静止したままです。',
@@ -917,10 +847,9 @@
       showLessLabel: '表示するエモートを減らす',
       showing: '{total}件中{shown}件',
       loading: '読み込み中…',
-      chipTip: '{provider} のエモートを表示/非表示',
       tabTip: '7TV / BTTV / FFZ のエモート',
       emptySearch: '一致するエモートはありません',
-      emptyHidden: 'すべてのプロバイダーが非表示です — 上でどれかをオンにしてください',
+      emptyHidden: 'すべてのプロバイダーが非表示です',
       emptyLoading: 'エモートを読み込み中…',
       emptyGlobalsOff: 'チャンネルのエモートがなく、グローバルエモートもオフです — 設定でオンにしてください',
       emptyChannel: 'このチャンネルのエモートはありません',
@@ -929,8 +858,6 @@
       copyName: '名前をコピー',
       copyUrl: '画像URLをコピー',
       openOn: '{provider} で開く',
-      acHeader: 'エモート',
-      acHint: '↑↓ 移動  ·  Tab 選択  ·  Esc 閉じる',
       active: 'v{v} 動作中',
       duplicate: 'v{v} は停止します: このページではすでに v{running} が動作しています。重複したコピーを無効にするか削除してください。',
       autocomplete: '入力補完を接続しました',
@@ -953,9 +880,7 @@
       globals: '전역 이모트',
       animated: '움직이는 이모트',
       size: '채팅 이모트 크기',
-      options: '옵션',
       recent: '최근 사용',
-      statusProviders: '제공자: {n}개',
       providersNote: '제공자를 숨기면 해당 이모트가 채팅에서도 모두 사라집니다.',
       globalsNote: '모든 채널에서 쓰는 각 제공자의 이모트입니다. 끄면 스트리머 자신의 세트만 남습니다.',
       reducedNote: '시스템의 동작 줄이기 설정이 켜져 있어 무엇을 고르든 이모트가 멈춰 있습니다.',
@@ -981,10 +906,9 @@
       showLessLabel: '이모트 적게 보기',
       showing: '{total}개 중 {shown}개',
       loading: '불러오는 중…',
-      chipTip: '{provider} 이모트 표시/숨기기',
       tabTip: '7TV / BTTV / FFZ 이모트',
       emptySearch: '일치하는 이모트가 없습니다',
-      emptyHidden: '모든 제공자가 숨겨져 있습니다 — 위에서 하나를 켜세요',
+      emptyHidden: '모든 제공자가 숨겨져 있습니다',
       emptyLoading: '이모트를 불러오는 중…',
       emptyGlobalsOff: '채널 이모트가 없고 전역 이모트가 꺼져 있습니다 — 설정에서 다시 켜세요',
       emptyChannel: '이 채널의 이모트가 없습니다',
@@ -993,8 +917,6 @@
       copyName: '이름 복사',
       copyUrl: '이미지 URL 복사',
       openOn: '{provider}에서 열기',
-      acHeader: '이모트',
-      acHint: '↑↓ 이동  ·  Tab 선택  ·  Esc 닫기',
       active: 'v{v} 실행 중',
       duplicate: 'v{v} 중지: 이 페이지에서 이미 v{running}이(가) 실행 중입니다. 중복된 사본을 끄거나 제거하세요.',
       autocomplete: '자동 완성 연결됨',
@@ -1017,9 +939,7 @@
       globals: 'Globale emotes',
       animated: 'Geanimeerde emotes',
       size: 'Emotegrootte in de chat',
-      options: 'Opties',
       recent: 'Recent gebruikt',
-      statusProviders: 'Aanbieders: {n}',
       providersNote: 'Een verborgen aanbieder verliest al zijn emotes, ook in de chat.',
       globalsNote: 'De emotes van elke aanbieder voor alle kanalen. Zet ze uit om alleen de eigen set van de streamer te houden.',
       reducedNote: 'De systeeminstelling Verminder beweging staat aan, dus emotes blijven stil wat je ook kiest.',
@@ -1045,10 +965,9 @@
       showLessLabel: 'Minder emotes tonen',
       showing: '{shown} van {total}',
       loading: 'Laden…',
-      chipTip: 'Emotes van {provider} tonen of verbergen',
       tabTip: 'Emotes van 7TV / BTTV / FFZ',
       emptySearch: 'Geen passende emotes',
-      emptyHidden: 'Alle aanbieders zijn verborgen — zet er hierboven een aan',
+      emptyHidden: 'Alle aanbieders zijn verborgen',
       emptyLoading: 'Emotes laden…',
       emptyGlobalsOff: 'Geen kanaalemotes hier, en globale emotes staan uit — zet ze weer aan in de instellingen',
       emptyChannel: 'Geen emotes voor dit kanaal',
@@ -1057,8 +976,6 @@
       copyName: 'Naam kopiëren',
       copyUrl: 'Afbeeldings-URL kopiëren',
       openOn: 'Openen op {provider}',
-      acHeader: 'Emotes',
-      acHint: '↑↓ navigeren  ·  Tab kiezen  ·  Esc sluiten',
       active: 'v{v} actief',
       duplicate: 'v{v} stopt: v{running} draait al op deze pagina. Schakel de dubbele kopie uit of verwijder hem.',
       autocomplete: 'Automatisch aanvullen gekoppeld',
@@ -1081,9 +998,7 @@
       globals: 'Globale emotes',
       animated: 'Animerte emotes',
       size: 'Emote-størrelse i chatten',
-      options: 'Alternativer',
       recent: 'Nylig brukt',
-      statusProviders: 'Leverandører: {n}',
       providersNote: 'Skjuler du en leverandør, forsvinner alle emotene dens, også fra chatten.',
       globalsNote: 'Hver leverandørs emotes for alle kanaler. Slå dem av for å beholde bare streamerens eget sett.',
       reducedNote: 'Systemets Reduser bevegelse er på, så emotes står stille uansett hva du velger.',
@@ -1109,10 +1024,9 @@
       showLessLabel: 'Vis færre emotes',
       showing: 'Viser {shown} av {total}',
       loading: 'Laster…',
-      chipTip: 'Vis eller skjul emotes fra {provider}',
       tabTip: 'Emotes fra 7TV / BTTV / FFZ',
       emptySearch: 'Ingen samsvarende emotes',
-      emptyHidden: 'Alle leverandører er skjult — slå på en ovenfor',
+      emptyHidden: 'Alle leverandører er skjult',
       emptyLoading: 'Laster emotes…',
       emptyGlobalsOff: 'Ingen kanal-emotes her, og globale emotes er av — slå dem på igjen i innstillingene',
       emptyChannel: 'Ingen emotes for denne kanalen',
@@ -1121,8 +1035,6 @@
       copyName: 'Kopier navn',
       copyUrl: 'Kopier bilde-URL',
       openOn: 'Åpne på {provider}',
-      acHeader: 'Emotes',
-      acHint: '↑↓ naviger  ·  Tab velg  ·  Esc lukk',
       active: 'v{v} aktiv',
       duplicate: 'v{v} trekker seg: v{running} kjører allerede på siden. Slå av eller avinstaller den doble kopien.',
       autocomplete: 'Autofullføring koblet til',
@@ -1145,9 +1057,7 @@
       globals: 'Emotki globalne',
       animated: 'Emotki animowane',
       size: 'Rozmiar emotek na czacie',
-      options: 'Opcje',
       recent: 'Ostatnio używane',
-      statusProviders: 'Dostawcy: {n}',
       providersNote: 'Ukrycie dostawcy usuwa wszystkie jego emotki, także z czatu.',
       globalsNote: 'Emotki każdego dostawcy na wszystkich kanałach. Wyłącz je, by zostawić tylko zestaw streamera.',
       reducedNote: 'Systemowe Ogranicz ruch jest włączone, więc emotki pozostają nieruchome bez względu na wybór.',
@@ -1173,10 +1083,9 @@
       showLessLabel: 'Pokaż mniej emotek',
       showing: '{shown} z {total}',
       loading: 'Wczytywanie…',
-      chipTip: 'Pokaż lub ukryj emotki {provider}',
       tabTip: 'Emotki 7TV / BTTV / FFZ',
       emptySearch: 'Brak pasujących emotek',
-      emptyHidden: 'Wszyscy dostawcy są ukryci — włącz któregoś powyżej',
+      emptyHidden: 'Wszyscy dostawcy są ukryci',
       emptyLoading: 'Wczytywanie emotek…',
       emptyGlobalsOff: 'Brak emotek kanału, a globalne są wyłączone — włącz je w ustawieniach',
       emptyChannel: 'Ten kanał nie ma emotek',
@@ -1185,8 +1094,6 @@
       copyName: 'Kopiuj nazwę',
       copyUrl: 'Kopiuj URL obrazu',
       openOn: 'Otwórz w {provider}',
-      acHeader: 'Emotki',
-      acHint: '↑↓ nawigacja  ·  Tab wybór  ·  Esc zamknij',
       active: 'v{v} działa',
       duplicate: 'v{v} wyłącza się: na tej stronie działa już v{running}. Wyłącz lub odinstaluj zduplikowaną kopię.',
       autocomplete: 'Podpowiedzi podłączone',
@@ -1209,9 +1116,7 @@
       globals: 'Emotes globais',
       animated: 'Emotes animados',
       size: 'Tamanho dos emotes no chat',
-      options: 'Opções',
       recent: 'Usados recentemente',
-      statusProviders: 'Provedores: {n}',
       providersNote: 'Ocultar um provedor remove todos os emotes dele, do chat também.',
       globalsNote: 'Os emotes de cada provedor para todos os canais. Desative para manter só o conjunto do streamer.',
       reducedNote: 'A opção Reduzir movimento do sistema está ativa, então os emotes ficam parados seja qual for a escolha.',
@@ -1237,10 +1142,9 @@
       showLessLabel: 'Ver menos emotes',
       showing: '{shown} de {total}',
       loading: 'Carregando…',
-      chipTip: 'Mostrar ou ocultar emotes do {provider}',
       tabTip: 'Emotes do 7TV / BTTV / FFZ',
       emptySearch: 'Nenhum emote corresponde',
-      emptyHidden: 'Todos os provedores estão ocultos — ative um acima',
+      emptyHidden: 'Todos os provedores estão ocultos',
       emptyLoading: 'Carregando emotes…',
       emptyGlobalsOff: 'Sem emotes do canal aqui, e os globais estão desativados — ative-os nas configurações',
       emptyChannel: 'Nenhum emote neste canal',
@@ -1249,8 +1153,6 @@
       copyName: 'Copiar nome',
       copyUrl: 'Copiar URL da imagem',
       openOn: 'Abrir no {provider}',
-      acHeader: 'Emotes',
-      acHint: '↑↓ navegar  ·  Tab escolher  ·  Esc fechar',
       active: 'v{v} ativo',
       duplicate: 'v{v} vai parar: v{running} já está rodando nesta página. Desative ou desinstale a cópia duplicada.',
       autocomplete: 'Preenchimento automático conectado',
@@ -1273,9 +1175,7 @@
       globals: 'Emote-uri globale',
       animated: 'Emote-uri animate',
       size: 'Mărimea emote-urilor în chat',
-      options: 'Opțiuni',
       recent: 'Folosite recent',
-      statusProviders: 'Furnizori: {n}',
       providersNote: 'Ascunderea unui furnizor elimină toate emote-urile lui, și din chat.',
       globalsNote: 'Emote-urile fiecărui furnizor pentru toate canalele. Dezactivează-le ca să rămână doar setul streamerului.',
       reducedNote: 'Setarea Reducere mișcare a sistemului este activă, deci emote-urile rămân statice orice ai alege.',
@@ -1301,10 +1201,9 @@
       showLessLabel: 'Arată mai puține emote-uri',
       showing: '{shown} din {total}',
       loading: 'Se încarcă…',
-      chipTip: 'Arată sau ascunde emote-urile {provider}',
       tabTip: 'Emote-uri 7TV / BTTV / FFZ',
       emptySearch: 'Niciun emote potrivit',
-      emptyHidden: 'Toți furnizorii sunt ascunși — activează unul mai sus',
+      emptyHidden: 'Toți furnizorii sunt ascunși',
       emptyLoading: 'Se încarcă emote-urile…',
       emptyGlobalsOff: 'Niciun emote al canalului aici, iar cele globale sunt oprite — activează-le din setări',
       emptyChannel: 'Niciun emote pentru acest canal',
@@ -1313,8 +1212,6 @@
       copyName: 'Copiază numele',
       copyUrl: 'Copiază URL-ul imaginii',
       openOn: 'Deschide pe {provider}',
-      acHeader: 'Emote-uri',
-      acHint: '↑↓ navigare  ·  Tab alege  ·  Esc închide',
       active: 'v{v} activ',
       duplicate: 'v{v} se oprește: v{running} rulează deja pe această pagină. Dezactivează sau dezinstalează copia dublă.',
       autocomplete: 'Completarea automată conectată',
@@ -1337,9 +1234,7 @@
       globals: 'Глобальные эмоуты',
       animated: 'Анимированные эмоуты',
       size: 'Размер эмоутов в чате',
-      options: 'Настройки',
       recent: 'Недавние',
-      statusProviders: 'Источники: {n}',
       providersNote: 'Если скрыть источник, исчезнут все его эмоуты, и в чате тоже.',
       globalsNote: 'Эмоуты каждого источника для всех каналов. Выключите, чтобы остался только набор стримера.',
       reducedNote: 'В системе включено «Уменьшение движения», поэтому эмоуты не двигаются, что бы вы ни выбрали.',
@@ -1365,10 +1260,9 @@
       showLessLabel: 'Показать меньше эмоутов',
       showing: '{shown} из {total}',
       loading: 'Загрузка…',
-      chipTip: 'Показать или скрыть эмоуты {provider}',
       tabTip: 'Эмоуты 7TV / BTTV / FFZ',
       emptySearch: 'Нет подходящих эмоутов',
-      emptyHidden: 'Все источники скрыты — включите один выше',
+      emptyHidden: 'Все источники скрыты',
       emptyLoading: 'Эмоуты загружаются…',
       emptyGlobalsOff: 'Здесь нет эмоутов канала, а глобальные выключены — включите их в настройках',
       emptyChannel: 'У этого канала нет эмоутов',
@@ -1377,8 +1271,6 @@
       copyName: 'Копировать название',
       copyUrl: 'Копировать URL изображения',
       openOn: 'Открыть на {provider}',
-      acHeader: 'Эмоуты',
-      acHint: '↑↓ выбор  ·  Tab вставить  ·  Esc закрыть',
       active: 'v{v} работает',
       duplicate: 'v{v} отключается: на этой странице уже работает v{running}. Отключите или удалите дублирующую копию.',
       autocomplete: 'Подсказки подключены',
@@ -1401,9 +1293,7 @@
       globals: 'Globálne emoty',
       animated: 'Animované emoty',
       size: 'Veľkosť emotov v chate',
-      options: 'Možnosti',
       recent: 'Nedávno použité',
-      statusProviders: 'Poskytovatelia: {n}',
       providersNote: 'Skrytím poskytovateľa zmiznú všetky jeho emoty, aj z chatu.',
       globalsNote: 'Emoty každého poskytovateľa pre všetky kanály. Vypni ich a ostane len vlastná sada streamera.',
       reducedNote: 'V systéme je zapnuté Obmedziť pohyb, takže emoty ostanú v pokoji, nech vyberieš čokoľvek.',
@@ -1429,10 +1319,9 @@
       showLessLabel: 'Zobraziť menej emotov',
       showing: 'Zobrazené {shown} z {total}',
       loading: 'Načítava sa…',
-      chipTip: 'Zobraziť alebo skryť emoty {provider}',
       tabTip: 'Emoty 7TV / BTTV / FFZ',
       emptySearch: 'Žiadne zodpovedajúce emoty',
-      emptyHidden: 'Všetci poskytovatelia sú skrytí — zapni niektorého vyššie',
+      emptyHidden: 'Všetci poskytovatelia sú skrytí',
       emptyLoading: 'Emoty sa načítavajú…',
       emptyGlobalsOff: 'Kanál tu nemá žiadne emoty a globálne emoty sú vypnuté — zapni ich v nastaveniach',
       emptyChannel: 'Tento kanál nemá žiadne emoty',
@@ -1441,8 +1330,6 @@
       copyName: 'Kopírovať názov',
       copyUrl: 'Kopírovať URL obrázka',
       openOn: 'Otvoriť na {provider}',
-      acHeader: 'Emoty',
-      acHint: '↑↓ pohyb  ·  Tab výber  ·  Esc zavrieť',
       active: 'v{v} beží',
       duplicate: 'v{v} sa vypína: na tejto stránke už beží v{running}. Vypni alebo odinštaluj duplicitnú kópiu.',
       autocomplete: 'Návrhy pripojené',
@@ -1465,9 +1352,7 @@
       globals: 'Globala emotes',
       animated: 'Animerade emotes',
       size: 'Emote-storlek i chatten',
-      options: 'Alternativ',
       recent: 'Senast använda',
-      statusProviders: 'Leverantörer: {n}',
       providersNote: 'Döljer du en leverantör försvinner alla dess emotes, även från chatten.',
       globalsNote: 'Varje leverantörs emotes för alla kanaler. Stäng av dem för att bara behålla streamerns egen uppsättning.',
       reducedNote: 'Systemets Minska rörelse är på, så emotes står still vad du än väljer.',
@@ -1493,10 +1378,9 @@
       showLessLabel: 'Visa färre emotes',
       showing: 'Visar {shown} av {total}',
       loading: 'Läser in…',
-      chipTip: 'Visa eller dölj emotes från {provider}',
       tabTip: 'Emotes från 7TV / BTTV / FFZ',
       emptySearch: 'Inga matchande emotes',
-      emptyHidden: 'Alla leverantörer är dolda — slå på en ovan',
+      emptyHidden: 'Alla leverantörer är dolda',
       emptyLoading: 'Läser in emotes…',
       emptyGlobalsOff: 'Inga kanal-emotes här, och globala emotes är av — slå på dem igen i inställningarna',
       emptyChannel: 'Inga emotes för den här kanalen',
@@ -1505,8 +1389,6 @@
       copyName: 'Kopiera namn',
       copyUrl: 'Kopiera bild-URL',
       openOn: 'Öppna på {provider}',
-      acHeader: 'Emotes',
-      acHint: '↑↓ navigera  ·  Tab välj  ·  Esc stäng',
       active: 'v{v} aktiv',
       duplicate: 'v{v} kliver åt sidan: v{running} körs redan på sidan. Stäng av eller avinstallera den dubbla kopian.',
       autocomplete: 'Autoslutförande anslutet',
@@ -1529,9 +1411,7 @@
       globals: 'อีโมตทั่วไป',
       animated: 'อีโมตเคลื่อนไหว',
       size: 'ขนาดอีโมตในแชท',
-      options: 'ตัวเลือก',
       recent: 'ใช้ล่าสุด',
-      statusProviders: 'ผู้ให้บริการ: {n}',
       providersNote: 'การซ่อนผู้ให้บริการจะลบอีโมตทั้งหมดของผู้ให้บริการนั้น รวมถึงในแชทด้วย',
       globalsNote: 'อีโมตของผู้ให้บริการแต่ละรายสำหรับทุกช่อง ปิดไว้เพื่อเหลือเฉพาะชุดของสตรีมเมอร์',
       reducedNote: 'การตั้งค่าลดการเคลื่อนไหวของระบบเปิดอยู่ อีโมตจึงหยุดนิ่งไม่ว่าคุณจะเลือกอะไร',
@@ -1557,10 +1437,9 @@
       showLessLabel: 'แสดงอีโมตน้อยลง',
       showing: '{shown} จาก {total}',
       loading: 'กำลังโหลด…',
-      chipTip: 'แสดงหรือซ่อนอีโมตของ {provider}',
       tabTip: 'อีโมต 7TV / BTTV / FFZ',
       emptySearch: 'ไม่มีอีโมตที่ตรงกัน',
-      emptyHidden: 'ซ่อนผู้ให้บริการทั้งหมดอยู่ — เปิดสักรายด้านบน',
+      emptyHidden: 'ซ่อนผู้ให้บริการทั้งหมดอยู่',
       emptyLoading: 'กำลังโหลดอีโมต…',
       emptyGlobalsOff: 'ช่องนี้ไม่มีอีโมต และอีโมตทั่วไปปิดอยู่ — เปิดได้ในการตั้งค่า',
       emptyChannel: 'ไม่มีอีโมตสำหรับช่องนี้',
@@ -1569,8 +1448,6 @@
       copyName: 'คัดลอกชื่อ',
       copyUrl: 'คัดลอก URL รูปภาพ',
       openOn: 'เปิดใน {provider}',
-      acHeader: 'อีโมต',
-      acHint: '↑↓ เลื่อน  ·  Tab เลือก  ·  Esc ปิด',
       active: 'v{v} ทำงานอยู่',
       duplicate: 'v{v} หยุดทำงาน: หน้านี้มี v{running} ทำงานอยู่แล้ว ปิดหรือถอนการติดตั้งสำเนาที่ซ้ำ',
       autocomplete: 'เชื่อมต่อการเติมอัตโนมัติแล้ว',
@@ -1593,9 +1470,7 @@
       globals: 'Genel emote’lar',
       animated: 'Hareketli emote’lar',
       size: 'Sohbette emote boyutu',
-      options: 'Seçenekler',
       recent: 'Son kullanılanlar',
-      statusProviders: 'Sağlayıcılar: {n}',
       providersNote: 'Bir sağlayıcıyı gizlemek tüm emote’larını sohbetten de kaldırır.',
       globalsNote: 'Her sağlayıcının tüm kanallardaki emote’ları. Kapatırsan yalnızca yayıncının kendi seti kalır.',
       reducedNote: 'Sistemindeki Hareketi azalt ayarı açık; ne seçersen seç emote’lar sabit kalır.',
@@ -1621,10 +1496,9 @@
       showLessLabel: 'Daha az emote göster',
       showing: '{shown} / {total}',
       loading: 'Yükleniyor…',
-      chipTip: '{provider} emote’larını göster veya gizle',
       tabTip: '7TV / BTTV / FFZ emote’ları',
       emptySearch: 'Eşleşen emote yok',
-      emptyHidden: 'Tüm sağlayıcılar gizli — yukarıdan birini aç',
+      emptyHidden: 'Tüm sağlayıcılar gizli',
       emptyLoading: 'Emote’lar yükleniyor…',
       emptyGlobalsOff: 'Burada kanal emote’u yok ve genel emote’lar kapalı — ayarlardan aç',
       emptyChannel: 'Bu kanal için emote yok',
@@ -1633,8 +1507,6 @@
       copyName: 'Adı kopyala',
       copyUrl: 'Görsel URL’sini kopyala',
       openOn: '{provider} üzerinde aç',
-      acHeader: 'Emote’lar',
-      acHint: '↑↓ gezin  ·  Tab seç  ·  Esc kapat',
       active: 'v{v} etkin',
       duplicate: 'v{v} devre dışı kalıyor: bu sayfada zaten v{running} çalışıyor. Yinelenen kopyayı kapat veya kaldır.',
       autocomplete: 'Otomatik tamamlama bağlandı',
@@ -1657,9 +1529,7 @@
       globals: 'Глобальні емоути',
       animated: 'Анімовані емоути',
       size: 'Розмір емоутів у чаті',
-      options: 'Налаштування',
       recent: 'Нещодавні',
-      statusProviders: 'Джерела: {n}',
       providersNote: 'Якщо приховати джерело, зникнуть усі його емоути, і в чаті теж.',
       globalsNote: 'Емоути кожного джерела для всіх каналів. Вимкніть, щоб лишився тільки набір стримера.',
       reducedNote: 'У системі ввімкнено «Зменшення руху», тому емоути не рухаються, хоч би що ви вибрали.',
@@ -1685,10 +1555,9 @@
       showLessLabel: 'Показати менше емоутів',
       showing: '{shown} з {total}',
       loading: 'Завантаження…',
-      chipTip: 'Показати або приховати емоути {provider}',
       tabTip: 'Емоути 7TV / BTTV / FFZ',
       emptySearch: 'Немає відповідних емоутів',
-      emptyHidden: 'Усі джерела приховано — увімкніть одне вище',
+      emptyHidden: 'Усі джерела приховано',
       emptyLoading: 'Емоути завантажуються…',
       emptyGlobalsOff: 'Тут немає емоутів каналу, а глобальні вимкнено — увімкніть їх у налаштуваннях',
       emptyChannel: 'Цей канал не має емоутів',
@@ -1697,8 +1566,6 @@
       copyName: 'Копіювати назву',
       copyUrl: 'Копіювати URL зображення',
       openOn: 'Відкрити на {provider}',
-      acHeader: 'Емоути',
-      acHint: '↑↓ вибір  ·  Tab вставити  ·  Esc закрити',
       active: 'v{v} працює',
       duplicate: 'v{v} вимикається: на цій сторінці вже працює v{running}. Вимкніть або видаліть дублікат.',
       autocomplete: 'Підказки під’єднано',
@@ -1721,9 +1588,7 @@
       globals: 'Emote toàn cục',
       animated: 'Emote động',
       size: 'Cỡ emote trong chat',
-      options: 'Tùy chọn',
       recent: 'Dùng gần đây',
-      statusProviders: 'Nhà cung cấp: {n}',
       providersNote: 'Ẩn một nhà cung cấp sẽ gỡ mọi emote của họ, cả trong chat.',
       globalsNote: 'Emote của từng nhà cung cấp cho mọi kênh. Tắt đi để chỉ giữ bộ riêng của streamer.',
       reducedNote: 'Cài đặt Giảm chuyển động của hệ thống đang bật, nên emote đứng yên dù bạn chọn gì.',
@@ -1749,10 +1614,9 @@
       showLessLabel: 'Hiện ít emote hơn',
       showing: '{shown}/{total}',
       loading: 'Đang tải…',
-      chipTip: 'Hiện hoặc ẩn emote {provider}',
       tabTip: 'Emote 7TV / BTTV / FFZ',
       emptySearch: 'Không có emote phù hợp',
-      emptyHidden: 'Mọi nhà cung cấp đều đang ẩn — bật lại một cái ở trên',
+      emptyHidden: 'Mọi nhà cung cấp đều đang ẩn',
       emptyLoading: 'Đang tải emote…',
       emptyGlobalsOff: 'Kênh không có emote, còn emote toàn cục đang tắt — bật lại trong phần cài đặt',
       emptyChannel: 'Kênh này không có emote',
@@ -1761,8 +1625,6 @@
       copyName: 'Sao chép tên',
       copyUrl: 'Sao chép URL ảnh',
       openOn: 'Mở trên {provider}',
-      acHeader: 'Emote',
-      acHint: '↑↓ di chuyển  ·  Tab chọn  ·  Esc đóng',
       active: 'v{v} đang chạy',
       duplicate: 'v{v} dừng lại: v{running} đã chạy trên trang này. Tắt hoặc gỡ bản trùng lặp.',
       autocomplete: 'Đã gắn tự hoàn thành',
@@ -1785,9 +1647,7 @@
       globals: '全局表情',
       animated: '动态表情',
       size: '聊天中的表情大小',
-      options: '选项',
       recent: '最近使用',
-      statusProviders: '提供方：{n}',
       providersNote: '隐藏某个提供方会移除它的所有表情，聊天中也是。',
       globalsNote: '每个提供方在所有频道通用的表情。关闭后只保留主播自己的表情。',
       reducedNote: '系统已开启“减弱动态效果”，所以无论选什么，表情都保持静止。',
@@ -1813,10 +1673,9 @@
       showLessLabel: '显示更少表情',
       showing: '{shown} / {total}',
       loading: '加载中…',
-      chipTip: '显示或隐藏 {provider} 表情',
       tabTip: '7TV / BTTV / FFZ 表情',
       emptySearch: '没有匹配的表情',
-      emptyHidden: '所有提供方都已隐藏 — 在上方重新打开一个',
+      emptyHidden: '所有提供方都已隐藏',
       emptyLoading: '表情加载中…',
       emptyGlobalsOff: '此频道没有表情，全局表情也已关闭 — 在设置中重新打开',
       emptyChannel: '此频道没有表情',
@@ -1825,8 +1684,6 @@
       copyName: '复制名称',
       copyUrl: '复制图片链接',
       openOn: '在 {provider} 打开',
-      acHeader: '表情',
-      acHint: '↑↓ 移动  ·  Tab 选择  ·  Esc 关闭',
       active: 'v{v} 已启用',
       duplicate: 'v{v} 停止运行：此页面已在运行 v{running}。请停用或卸载重复的副本。',
       autocomplete: '自动补全已接入',
@@ -2319,6 +2176,7 @@
   // ── State ────────────────────────────────────────────────────────────────
 
   const emoteMap = new Map(); // code → { url, source, animated, zeroWidth }
+  const channelEmoteCodes = new Set(); // the codes in emoteMap that are this channel's own
   const memoryCache = new Map(); // provider key → { ts, data }, avoids sync localStorage parse on SPA nav
   const pendingLoads = new Map(); // provider key → Promise<{ entries, degraded }>, deduplicates in-flight API fetches
 
@@ -2368,6 +2226,680 @@
   // the picker panel from the DOM.
   let activePickerImageLoader = null;
 
+  // ── Family: part of Kick ───────────────────────────────────────────────────
+  // The two ways the kick-* scripts show anything: a button in the control bar
+  // of Kick's player, and a menu that opens from it, both in the family's own
+  // look (DESIGN.md). Everything
+  // from here to "End of family" is the same in every script that has it;
+  // test/family-style.js compares the copies. Change them all together.
+
+  const FAMILY_SVG_NS = 'http://www.w3.org/2000/svg';
+  // Line icons on a 24 grid, in the strokes of Kick's own.
+  const FAMILY_ICONS = {
+    back: ['M15 5l-7 7 7 7'],
+    next: ['M9 5l7 7-7 7'],
+    close: ['M6 6l12 12', 'M18 6L6 18'],
+    pin: ['M9 4h6l-1 6 4 3v2H6v-2l4-3z', 'M12 15v5'],
+  };
+
+  // The one word the menu adds to the scripts' own tables, in the same languages.
+  const FAMILY_BACK = {
+    en: 'Back', ar: 'رجوع', bg: 'Назад', cs: 'Zpět',
+    da: 'Tilbage', de: 'Zurück', el: 'Πίσω', es: 'Atrás',
+    fi: 'Takaisin', fr: 'Retour', hu: 'Vissza', id: 'Kembali',
+    it: 'Indietro', ja: '戻る', ko: '뒤로', nl: 'Terug',
+    no: 'Tilbake', pl: 'Wstecz', pt: 'Voltar', ro: 'Înapoi',
+    ru: 'Назад', sk: 'Späť', sv: 'Tillbaka', th: 'ย้อนกลับ',
+    tr: 'Geri', uk: 'Назад', vi: 'Quay lại', zh: '返回',
+  };
+
+  function familyIcon(paths, size = 24, stroke = 2) {
+    const svg = document.createElementNS(FAMILY_SVG_NS, 'svg');
+    const attrs = {
+      viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor',
+      'stroke-width': stroke, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+      'aria-hidden': 'true', focusable: 'false',
+    };
+    for (const [name, value] of Object.entries(attrs)) svg.setAttribute(name, String(value));
+    for (const d of paths) {
+      const path = document.createElementNS(FAMILY_SVG_NS, 'path');
+      path.setAttribute('d', d);
+      svg.append(path);
+    }
+    return svg;
+  }
+
+  function familyNode(tag, className, ...children) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (tag === 'button') node.type = 'button';
+    node.append(...children.filter((child) => child !== null && child !== undefined && child !== ''));
+    return node;
+  }
+
+  // ── Family: menu ───────────────────────────────────────────────────────────
+  // A card with a title, a ✕ and one column of rows. `page` functions return
+  // `{ title, rows }` and are called again on every refresh, so a row never has
+  // to be kept in step by hand. Rows:
+  //   { page, label, value, icon }                opens another page
+  //   { pick, label, checked, unpin, unpinLabel } neighbours share a track, the
+  //                                               chosen one lit in green
+  //   { tap, label, title }                       neighbours share a grid of buttons
+  //   { head }                                    the name of the track under it
+  //   { flip, label, on }                         a switch
+  //   { slide, label, value, min, max, step, now }
+  //   { run, label, danger, confirm, cancel }     confirm: asks once more
+  //   { label, value } text   { note }   { line } divider   { node }
+  //   { warn, text }                              "Kick changed something"
+  //   { remove, label, value, removeLabel }       an entry in a list
+
+  function createFamilyMenu({ id, words, host, anchor, dock = () => null, keepOpen = () => false, onToggle = () => {}, onRefresh = () => {} }) {
+    let card = null;
+    let body = null;
+    let stack = [];
+    let armed = null;
+    let opener = null;
+    let geometry = null;
+
+    const backWord = () => FAMILY_BACK[kickLang()] || FAMILY_BACK.en;
+    const label = (row) => familyNode('span', 'fm-label', row.label);
+    const value = (row) => (row.value === undefined ? null : familyNode('span', 'fm-value', String(row.value)));
+    const act = (fn) => () => {
+      armed = null;
+      fn();
+      refresh();
+    };
+    const button = (row, onClick, ...children) => {
+      const node = familyNode('button', 'fm-row', ...children);
+      node.addEventListener('click', onClick);
+      return node;
+    };
+
+    const renderRow = (row) => {
+      if (row.line) return familyNode('div', 'fm-line');
+      if (row.node) return row.node;
+      if (row.head) return familyNode('div', 'fm-group', row.head);
+      if (row.note) return familyNode('div', 'fm-note', row.note);
+      if (row.warn) {
+        const node = familyNode('div', 'fm-warn', familyNode('b', '', row.warn), familyNode('span', '', row.text));
+        node.setAttribute('role', 'status');
+        return node;
+      }
+      if (row.page) {
+        return button(row, () => { armed = null; stack.push(row.page); refresh(true); },
+          row.icon ? familyIcon(row.icon, 20) : null, label(row), familyNode('span', 'fm-value', String(row.value ?? '')), familyIcon(FAMILY_ICONS.next, 16));
+      }
+      if (row.flip) {
+        const node = button(row, act(row.flip), label(row), familyNode('span', 'fm-switch', familyNode('i')));
+        node.setAttribute('role', 'switch');
+        node.setAttribute('aria-checked', String(!!row.on));
+        return node;
+      }
+      if (row.pick) {
+        const node = button(row, act(row.pick), label(row));
+        node.setAttribute('aria-pressed', String(!!row.checked));
+        if (!row.unpin) return node;
+        const unpin = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.pin, 16));
+        unpin.title = row.unpinLabel;
+        unpin.setAttribute('aria-label', row.unpinLabel);
+        unpin.addEventListener('click', act(row.unpin));
+        return familyNode('div', 'fm-pair', node, unpin);
+      }
+      if (row.tap) {
+        const node = button(row, act(row.tap), label(row));
+        node.title = row.title;
+        node.setAttribute('aria-label', row.title);
+        return node;
+      }
+      if (row.slide) {
+        const shown = value(row);
+        const input = document.createElement('input');
+        Object.assign(input, { type: 'range', min: row.min, max: row.max, step: row.step || 1, value: row.now });
+        input.setAttribute('aria-label', row.label);
+        const fill = () => input.style.setProperty('--fm-at', `${((input.value - row.min) / (row.max - row.min)) * 100}%`);
+        fill();
+        input.addEventListener('input', () => {
+          shown.textContent = String(row.slide(Number(input.value)));
+          fill();
+        });
+        input.addEventListener('change', () => refresh());
+        return familyNode('div', 'fm-slide', familyNode('div', 'fm-head', label(row), shown), input);
+      }
+      if (row.remove) {
+        const x = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.close, 16));
+        x.title = row.removeLabel;
+        x.setAttribute('aria-label', row.removeLabel);
+        x.addEventListener('click', act(row.remove));
+        return familyNode('div', 'fm-row fm-static', label(row), value(row), x);
+      }
+      if (row.run) {
+        const isArmed = armed === row.label;
+        const node = button(row, () => {
+          if (!row.confirm || isArmed) { act(row.run)(); return; }
+          armed = row.label;
+          refresh();
+        }, familyNode('span', 'fm-label', isArmed ? row.confirm : row.label), value(row));
+        if (row.danger) node.classList.add('fm-danger');
+        if (!isArmed) return node;
+        node.classList.add('fm-armed');
+        const cancel = button(row, act(() => {}), familyNode('span', 'fm-label', row.cancel));
+        return familyNode('div', 'fm-two', node, cancel);
+      }
+      return familyNode('div', 'fm-row fm-static', label(row), value(row));
+    };
+
+    // Four go two by two, so none is left alone on a line.
+    const grid = (kind, name, cells) => {
+      const node = familyNode('div', kind, ...cells);
+      node.setAttribute('role', 'group');
+      if (name) node.setAttribute('aria-label', name);
+      const columns = cells.length === 4 ? 2 : Math.min(cells.length, 3);
+      node.style.gridTemplateColumns = `repeat(${columns}, minmax(min-content, 1fr))`;
+      return node;
+    };
+    const renderRows = (rows) => {
+      const nodes = [];
+      const kindOf = (row) => (row.pick ? 'fm-track' : row.tap ? 'fm-keys' : '');
+      let kind = '';
+      let cells = [];
+      let name = '';
+      const flush = () => {
+        if (cells.length) nodes.push(grid(kind, name, cells));
+        cells = [];
+        name = '';
+      };
+      for (const row of rows.filter(Boolean)) {
+        if (kindOf(row) !== kind) flush();
+        kind = kindOf(row);
+        if (row.head) name = row.head;
+        (kind ? cells : nodes).push(renderRow(row));
+      }
+      flush();
+      return nodes;
+    };
+
+    const place = () => {
+      if (!card) return;
+      const el = anchor();
+      const box = dock();
+      if (box && box.getClientRects().length) {
+        // Kick's own chat menus lie in the bottom corner of the chat, over the message box.
+        const r = box.getBoundingClientRect();
+        geometry = { right: Math.max(10, innerWidth - r.right + 10), y: Math.max(10, innerHeight - r.bottom + 10), below: false };
+      } else if (el && el.isConnected && el.getClientRects().length) {
+        const r = el.getBoundingClientRect();
+        const below = r.top < innerHeight / 2;
+        // Above the control bar the seek bar lies between.
+        // From a button on the bar's left the menu opens to the right, over the picture.
+        const right = el.closest(`[${FAMILY_SLOT_ATTR}="left"]`) ? innerWidth - r.left - card.offsetWidth : innerWidth - r.right;
+        geometry = {
+          right: Math.max(12, Math.min(right, innerWidth - card.offsetWidth - 12)),
+          y: below ? r.bottom + 8 : innerHeight - r.top + 28,
+          below,
+        };
+      }
+      const g = geometry;
+      card.classList.toggle('fm-centred', !g);
+      card.style.right = g ? `${g.right}px` : '';
+      card.style.top = g && g.below ? `${g.y}px` : '';
+      card.style.bottom = g && !g.below ? `${g.y}px` : '';
+      card.style.maxHeight = g ? `min(640px, ${innerHeight - g.y - 12}px)` : '';
+    };
+
+    const focusables = () => Array.from(card.querySelectorAll('button, input, a[href]'))
+      .filter((el) => !el.disabled && el.getClientRects().length > 0);
+
+    const goBack = () => {
+      armed = null;
+      stack.pop();
+      refresh(true);
+    };
+    // `fresh`: another page, so it starts at the top with its first control.
+    const refresh = (fresh = false) => {
+      if (!card) return;
+      const before = focusables().indexOf(document.activeElement);
+      const scroll = fresh ? 0 : body.scrollTop;
+      const page = stack[stack.length - 1]();
+      const title = familyNode('div', 'fm-title', page.title);
+      const head = familyNode('div', 'fm-bar');
+      const inner = stack.length > 1;
+      if (inner || page.back) {
+        const back = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.back, 18));
+        back.setAttribute('aria-label', backWord());
+        back.title = backWord();
+        back.addEventListener('click', () => {
+          if (inner) goBack();
+          else { close(); page.back(); }
+        });
+        head.append(back);
+      }
+      const x = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.close, 18));
+      x.setAttribute('aria-label', words().close);
+      x.title = words().close;
+      x.addEventListener('click', () => close());
+      head.append(title, x);
+      body = familyNode('div', 'fm-body', ...renderRows(page.rows));
+      card.setAttribute('aria-label', page.title);
+      card.replaceChildren(head, body);
+      body.scrollTop = scroll;
+      if (before >= 0) {
+        const list = focusables();
+        (fresh ? list[0] : list[Math.min(before, list.length - 1)])?.focus({ preventScroll: true });
+      }
+      place();
+      onRefresh();
+    };
+
+    const onKeydown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (armed !== null) { armed = null; refresh(); } else close();
+        return;
+      }
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const active = document.activeElement;
+      const inside = card.contains(active);
+      // Someone writing in the chat keeps their keys.
+      if (!inside && active?.closest?.('input, textarea, [contenteditable]:not([contenteditable="false"])')) return;
+      if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        if (inside && active.type === 'range') return;
+        // Kick's player would seek the stream behind the open menu.
+        e.preventDefault();
+        e.stopPropagation();
+        const backKey = getComputedStyle(card).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft';
+        if (e.key === backKey && stack.length > 1) goBack();
+        return;
+      }
+      if (!['Tab', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+      const list = focusables();
+      const at = list.indexOf(document.activeElement);
+      const back = e.shiftKey || e.key === 'ArrowUp';
+      e.preventDefault();
+      e.stopPropagation();
+      const next = at < 0 ? (back ? list.length - 1 : 0) : (at + (back ? -1 : 1) + list.length) % list.length;
+      list[next]?.focus();
+    };
+    // Only a real press: other scripts work Kick's controls with synthetic ones.
+    const onOutside = (e) => {
+      if (!e.isTrusted) return;
+      if (card.contains(e.target) || (opener && opener.contains(e.target)) || keepOpen(e.target)) return;
+      close();
+    };
+
+    function open(page, { from = null } = {}) {
+      if (!card) {
+        familyMenuStyles(id);
+        opener = from;
+        card = familyNode('div', '');
+        card.id = id;
+        card.setAttribute('role', 'dialog');
+        card.setAttribute('data-kick-family-menu', '');
+        // Kick's player and page take clicks and keys; none of ours are for them.
+        for (const type of ['click', 'dblclick', 'pointerdown', 'mousedown', 'pointerup', 'mouseup', 'wheel', 'keydown', 'keyup', 'keypress']) {
+          card.addEventListener(type, (e) => e.stopPropagation(), { passive: true });
+        }
+        // A control left focused by the mouse would take the player's Space.
+        card.addEventListener('click', (e) => { if (e.detail) document.activeElement?.blur?.(); }, true);
+        body = card;
+        geometry = null;
+        host().append(card);
+        document.addEventListener('keydown', onKeydown, true);
+        document.addEventListener('pointerdown', onOutside, true);
+        window.addEventListener('resize', place);
+        window.addEventListener('scroll', place, { capture: true, passive: true });
+      }
+      stack = [page];
+      armed = null;
+      refresh(true);
+      onToggle(true);
+    }
+    function close() {
+      if (!card) return;
+      const hadFocus = card.contains(document.activeElement);
+      card.remove();
+      card = null;
+      document.removeEventListener('keydown', onKeydown, true);
+      document.removeEventListener('pointerdown', onOutside, true);
+      window.removeEventListener('resize', place);
+      window.removeEventListener('scroll', place, { capture: true });
+      if (hadFocus) opener?.focus?.();
+      opener = null;
+      onToggle(false);
+    }
+    return {
+      open,
+      close,
+      refresh: () => refresh(),
+      toggle: (page, options) => { if (card) close(); else open(page, options); },
+      isOpen: () => !!card,
+      contains: (el) => !!card && card.contains(el),
+    };
+  }
+
+  function familyMenuStyles(id) {
+    const styleId = `${id}-style`;
+    if (document.getElementById(styleId)) return;
+    const style = document.createElement('style');
+    style.id = styleId;
+    style.textContent = familyMenuCss(`#${id}`);
+    (document.head || document.documentElement).append(style);
+  }
+
+  function familyMenuCss(root) {
+    return `
+      :where(${root}, ${root} *) {
+        word-break: normal;
+        overflow-wrap: break-word;
+        box-sizing: border-box;
+      }
+      ${root} {
+        position: fixed;
+        z-index: 2147483647;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        width: min(340px, calc(100vw - 24px));
+        max-height: 76vh;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 20px;
+        background: #121417;
+        box-shadow: 0 20px 60px rgba(0,0,0,.5);
+        color: #fff;
+        font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-align: start;
+        animation: fm-in .12s ease-out;
+      }
+      ${root}.fm-centred {
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+      ${root} button {
+        margin: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: inherit;
+        cursor: pointer;
+      }
+      ${root} button:focus-visible,
+      ${root} input:focus-visible {
+        outline: 2px solid #22c55e;
+        outline-offset: -2px;
+      }
+      ${root} .fm-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 56px;
+        padding: 4px 10px 0 20px;
+      }
+      ${root} .fm-title {
+        flex: 1;
+        min-width: 0;
+        font: 600 17px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        letter-spacing: -.2px;
+      }
+      ${root} .fm-bar > .fm-icon:first-child {
+        margin-inline-start: -12px;
+      }
+      ${root} .fm-icon {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border-radius: 10px;
+      }
+      ${root} .fm-body {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 4px 12px 12px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255,255,255,.14) transparent;
+      }
+      ${root} .fm-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 44px;
+        padding: 6px 8px;
+        border-radius: 12px;
+      }
+      ${root} .fm-row > svg:first-child {
+        color: #a9adb5;
+      }
+      ${root} .fm-label {
+        flex: 1;
+        min-width: 0;
+      }
+      ${root} .fm-value {
+        flex: none;
+        max-width: 50%;
+        color: #a9adb5;
+        font-variant-numeric: tabular-nums;
+      }
+      ${root} .fm-row > svg {
+        flex: none;
+      }
+      ${root} .fm-value + svg {
+        margin-inline-start: -8px;
+        color: #a9adb5;
+      }
+      ${root} .fm-head > .fm-value {
+        color: #fff;
+        font-weight: 600;
+      }
+      ${root} .fm-static {
+        cursor: default;
+      }
+      ${root} .fm-static > .fm-icon {
+        margin: -4px -4px -4px 0;
+        color: #a9adb5;
+      }
+      ${root} button.fm-row:hover,
+      ${root} button.fm-row:focus-visible,
+      ${root} .fm-icon:hover,
+      ${root} .fm-icon:focus-visible {
+        background-color: rgba(255,255,255,.05);
+      }
+      ${root} .fm-track,
+      ${root} .fm-keys {
+        display: grid;
+        gap: 4px;
+        margin: 4px 4px 10px;
+      }
+      ${root} .fm-track {
+        padding: 4px;
+        border-radius: 14px;
+        background: rgba(255,255,255,.05);
+      }
+      ${root} .fm-keys {
+        gap: 8px;
+      }
+      ${root} .fm-track .fm-row,
+      ${root} .fm-keys .fm-row {
+        justify-content: center;
+        min-height: 40px;
+        padding: 4px 6px;
+        border-radius: 10px;
+        text-align: center;
+      }
+      ${root} .fm-keys .fm-row,
+      ${root} .fm-two > .fm-row {
+        background-color: rgba(255,255,255,.08);
+        font-weight: 600;
+      }
+      ${root} .fm-keys .fm-row:hover,
+      ${root} .fm-keys .fm-row:focus-visible,
+      ${root} .fm-two > .fm-row:hover,
+      ${root} .fm-two > .fm-row:focus-visible {
+        background-color: rgba(255,255,255,.14);
+      }
+      ${root} .fm-track > [aria-pressed="true"],
+      ${root} .fm-track > .fm-pair {
+        border-radius: 10px;
+        background-color: rgba(34,197,94,.15);
+        color: #4ade80;
+        font-weight: 600;
+      }
+      ${root} .fm-pair {
+        display: flex;
+        align-items: center;
+      }
+      ${root} .fm-pair > .fm-row {
+        flex: 1;
+        width: auto;
+        padding-inline-end: 0;
+      }
+      ${root} .fm-pair > .fm-icon {
+        width: 26px;
+        height: 40px;
+      }
+      ${root} .fm-pair > .fm-row:hover {
+        background: none;
+      }
+      ${root} .fm-two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 4px 4px 0;
+      }
+      ${root} .fm-two > .fm-row {
+        text-align: center;
+      }
+      ${root} .fm-danger {
+        color: #fca5a5;
+      }
+      ${root} button.fm-danger:hover,
+      ${root} button.fm-danger:focus-visible,
+      ${root} .fm-two > .fm-armed {
+        background-color: rgba(248,113,113,.18);
+      }
+      ${root} .fm-switch {
+        position: relative;
+        flex: none;
+        width: 42px;
+        height: 24px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.18);
+        transition: background .18s ease;
+      }
+      ${root} .fm-switch > i {
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform .18s cubic-bezier(.2,.8,.2,1);
+      }
+      ${root} [aria-checked="true"] > .fm-switch {
+        background: #22c55e;
+      }
+      ${root} [aria-checked="true"] > .fm-switch > i {
+        transform: translateX(18px);
+      }
+      ${root} .fm-slide {
+        padding: 10px 8px 12px;
+      }
+      ${root} .fm-head {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+      ${root} input[type="range"] {
+        display: block;
+        width: 100%;
+        height: 20px;
+        margin: 0;
+        border-radius: 8px;
+        background: linear-gradient(#22c55e, #22c55e) left / var(--fm-at) 4px no-repeat,
+          linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18)) left / 100% 4px no-repeat;
+        appearance: none;
+        -webkit-appearance: none;
+        cursor: pointer;
+      }
+      ${root} input[type="range"]:dir(rtl) {
+        background-position: right;
+      }
+      ${root} input[type="range"]::-webkit-slider-thumb {
+        width: 18px;
+        height: 18px;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0,0,0,.5);
+        -webkit-appearance: none;
+      }
+      ${root} input[type="range"]::-moz-range-thumb {
+        width: 18px;
+        height: 18px;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 4px rgba(0,0,0,.5);
+      }
+      ${root} .fm-line {
+        height: 1px;
+        margin: 6px 8px;
+        background: rgba(255,255,255,.08);
+      }
+      ${root} .fm-group {
+        padding: 10px 8px 2px;
+        color: #a9adb5;
+        font: 600 13px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      ${root} .fm-note {
+        padding: 4px 8px 8px;
+        color: #a9adb5;
+        font-size: 12px;
+      }
+      ${root} .fm-warn {
+        display: grid;
+        gap: 4px;
+        margin: 4px 4px 8px;
+        padding: 10px 12px;
+        border: 1px solid rgba(251,146,60,.35);
+        border-radius: 12px;
+        background: rgba(251,146,60,.12);
+      }
+      ${root} .fm-warn > b {
+        font-weight: 600;
+      }
+      ${root} .fm-warn > b::before {
+        content: '!';
+        content: '!' / '';
+        display: inline-block;
+        width: 16px;
+        margin-inline-end: 8px;
+        border-radius: 999px;
+        background: #fb923c;
+        color: #121417;
+        font: 600 12px/16px Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        text-align: center;
+      }
+      ${root} .fm-warn > span {
+        color: #a9adb5;
+        font-size: 12px;
+      }
+      @keyframes fm-in {
+        from { opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        ${root},
+        ${root} .fm-switch,
+        ${root} .fm-switch > i { animation: none; transition: none; }
+      }
+    `;
+  }
+  // ── End of family ──────────────────────────────────────────────────────────
+
   // ── Styles ───────────────────────────────────────────────────────────────
 
   const _style = document.createElement('style');
@@ -2379,7 +2911,7 @@
        on its own still wraps (overflow-wrap) instead of spilling out. :where()
        keeps it at zero specificity, so a rule below that wraps on purpose
        wins, and unlayered it still beats Kick's layered utilities. */
-    :where(#kte-ac, #kte-ac *, #kte-menu, #kte-menu *, #kte-panel, #kte-panel *, .kte-panel-backdrop, .kte-panel-backdrop *, #kte-picker-content, #kte-picker-content *, #kte-picker-tab, #kte-picker-tab *, #kte-tip, #kte-tip *, #kte-chat-settings-row, #kte-chat-settings-row *, .kte-picker-footer, .kte-picker-footer *) {
+    :where(#kte-ac, #kte-ac *, #kte-menu, #kte-menu *, #kte-picker-content, #kte-picker-content *, #kte-picker-tab, #kte-picker-tab *, #kte-tip, #kte-tip *, #kte-chat-settings-row, #kte-chat-settings-row *) {
       word-break: normal;
       overflow-wrap: break-word;
     }
@@ -2415,23 +2947,17 @@
       transform: translateX(-50%);
       background: #181b1f;
       color: #fff;
-      font-size: 12px;
-      font-weight: 500;
-      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      line-height: 1;
-      padding: 7px 12px;
-      border-radius: 8px;
+      font: 600 14px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      padding: 8px 12px;
+      border-radius: 12px;
       white-space: nowrap;
       pointer-events: none;
-      /* Above the settings panel's backdrop, for its Recently used emotes. */
+      /* Above the settings menu, for its Recently used emotes. */
       z-index: 2147483647;
-      border: 1px solid rgba(255,255,255,.05);
       box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
       flex-direction: column;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
     }
     .kte-tip-preview {
       height: 64px;
@@ -2443,172 +2969,162 @@
     }
     .kte-tip-label {
       display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .kte-src {
+      flex: none;
+      color: #a9adb5;
+      font-weight: 400;
     }
 
-    /* Autocomplete popup — a panel, so it takes the family panel radius and
-       shadow (kick-fullscreen-chat's and kick-quality-saver's settings cards). */
+    /* Autocomplete: one strip of emotes above the message box, with the name of
+       the one Tab would insert under it. */
     #kte-ac {
       position: fixed;
-      background: #181b1f;
-      border: 1px solid rgba(255,255,255,.05);
-      border-radius: 16px;
-      box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-      overflow-x: hidden;
-      overflow-y: auto;
-      overscroll-behavior: contain;
       z-index: 99999;
-      min-width: min(230px, calc(100vw - 16px));
-      max-width: min(320px, calc(100vw - 16px));
-      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      box-sizing: border-box;
+      padding: 8px;
+      border-radius: 12px;
+      background: #181b1f;
+      box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
+      color: #fff;
+      font: 400 14px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
-    #kte-ac-header {
-      font-size: 12px;
-      font-weight: 600;
-      color: #a9adb5;
-      padding: 8px 12px 4px;
-    }
-    .kte-ac-row {
+    .kte-ac-strip {
       display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+    .kte-ac-strip::-webkit-scrollbar {
+      display: none;
+    }
+    .kte-ac-cell {
+      display: flex;
+      flex: 1 0 44px;
       align-items: center;
-      gap: 10px;
-      padding: 6px 12px;
+      justify-content: center;
+      box-sizing: border-box;
+      max-width: 72px;
+      height: 52px;
+      padding: 0 4px;
+      border-radius: 8px;
       cursor: pointer;
       user-select: none;
-      transition: background .08s;
     }
-    .kte-ac-row:hover,
-    .kte-ac-row.kte-focused { background: #23272b; }
-    /* The row Enter would insert: the lift alone is too faint to find. */
-    .kte-ac-row.kte-focused { box-shadow: inset 2px 0 0 #22c55e; }
-    .kte-ac-row img {
-      height: 26px;
-      width: 40px;
+    .kte-ac-cell:hover {
+      background: rgba(255,255,255,.05);
+    }
+    .kte-ac-cell.kte-focused {
+      background: #23272b;
+    }
+    .kte-ac-cell img {
+      width: 100%;
+      max-width: 56px;
+      height: 32px;
       object-fit: contain;
-      flex-shrink: 0;
+    }
+    .kte-ac-kick img {
+      opacity: .5;
+    }
+    .kte-ac-name {
+      display: flex;
+      gap: 8px;
+      padding: 6px 4px 0;
     }
     .kte-ac-code {
-      color: #fff;
-      font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      flex: 1;
+      min-width: 0;
       overflow: hidden;
+      font-weight: 600;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .kte-ac-src {
-      font-size: 12px;
-      font-weight: 600;
-      flex-shrink: 0;
-      opacity: .85;
-    }
-    .kte-ac-fav {
-      font-size: 12px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-    .kte-ac-kick-note {
-      font-size: 12px;
-      font-weight: 600;
-      flex-shrink: 0;
+    .kte-ac-key {
+      flex: none;
+      margin-inline-start: auto;
       color: #a9adb5;
-    }
-    .kte-ac-kick img,
-    .kte-ac-kick .kte-ac-code {
-      opacity: .5;
-    }
-    .kte-src-7tv  { color: #4da6ff; }
-    .kte-src-bttv { color: #ff6b6b; }
-    .kte-src-ffz  { color: #c084fc; }
-    .kte-src-other { color: #22c55e; }
-
-    .kte-tip-star,
-    .kte-picker-btn[data-kte-fav="1"]::after,
-    .kte-panel-recent-emote[data-kte-fav="1"]::after,
-    .kte-ac-fav {
-      color: #facc15;
-    }
-    .kte-tip-code {
-      color: #fff;
-    }
-    .kte-tip-sep {
-      color: #a9adb5;
-      font-weight: 600;
-    }
-    .kte-tip-source {
-      font-size: 12px;
-      font-weight: 600;
-      opacity: .85;
-    }
-    #kte-ac-footer {
-      font-size: 12px;
-      font-weight: 500;
-      color: #a9adb5;
-      padding: 4px 12px 7px;
-      border-top: 1px solid rgba(255,255,255,.05);
     }
 
-    /* Emote context menu */
+    /* Right-click on an emote: its picture, its name, and what to do with it. */
     #kte-menu {
       position: fixed;
-      z-index: 99999;
-      min-width: 160px;
+      z-index: 2147483647;
+      box-sizing: border-box;
+      width: min(260px, calc(100vw - 16px));
+      padding: 8px;
+      border-radius: 18px;
       background: #181b1f;
-      border: 1px solid rgba(255,255,255,.05);
-      border-radius: 12px;
       box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-      overflow: hidden;
-      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      /* 4px in, so the rows' 8px corners sit concentric with the menu's 12px. */
-      padding: 4px;
+      color: #fff;
+      font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      text-align: start;
     }
     .kte-menu-header {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px;
-      margin-bottom: 4px;
-      border-bottom: 1px solid rgba(255,255,255,.05);
-      font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #fff;
+      gap: 12px;
+      padding: 4px 12px 10px;
+    }
+    .kte-menu-header img {
+      flex: none;
+      max-width: 88px;
+      height: 44px;
+      object-fit: contain;
+    }
+    .kte-menu-name {
+      min-width: 0;
+      font: 600 16px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      overflow-wrap: anywhere;
+    }
+    .kte-menu-name > .kte-src {
+      display: block;
+      font-size: 14px;
     }
     .kte-menu-item {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-sizing: border-box;
       width: 100%;
-      text-align: left;
-      background: transparent;
+      min-height: 44px;
+      margin: 0;
+      padding: 6px 12px;
       border: 0;
-      color: #fff;
-      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 1.3;
-      padding: 8px;
-      border-radius: 8px;
+      border-radius: 12px;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: inherit;
       cursor: pointer;
-      transition: background .08s;
+    }
+    .kte-menu-item > span {
+      flex: 1;
+      min-width: 0;
+    }
+    .kte-menu-item > svg {
+      flex: none;
+      color: #a9adb5;
     }
     .kte-menu-item:hover,
     .kte-menu-item:focus-visible {
       background: rgba(255,255,255,.05);
-      outline: none;
     }
-    /* Inset: #kte-menu's overflow: hidden would clip a ring outside the row. */
-    .kte-menu-item:focus-visible {
+    .kte-menu-item:focus-visible,
+    .kte-picker-btn:focus-visible,
+    .kte-picker-more:focus-visible,
+    .kte-picker-less:focus-visible {
       outline: 2px solid #22c55e;
       outline-offset: -2px;
     }
 
-    /* Native emote picker tab content */
+    /* Our tab in Kick's emote picker */
     #kte-picker-content {
       height: 15rem;
       padding: 8px 10px 8px 20px;
       margin-right: 10px;
-      color: #efeff1;
+      color: #fff;
       font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       box-sizing: border-box;
       min-height: 0;
@@ -2651,7 +3167,6 @@
     .kte-picker-btn:hover,
     .kte-picker-btn:focus-visible {
       background: rgba(255,255,255,.1);
-      outline: none;
     }
     .kte-picker-btn img {
       max-width: 32px;
@@ -2671,8 +3186,9 @@
       visibility: visible;
     }
     .kte-picker-btn[data-kte-fav="1"]::after,
-    .kte-panel-recent-emote[data-kte-fav="1"]::after {
+    .kte-recent-emote[data-kte-fav="1"]::after {
       content: '★';
+      color: #22c55e;
       position: absolute;
       top: 1px;
       right: 2px;
@@ -2734,103 +3250,24 @@
       gap: 4px;
     }
     /* Line our emotes up with Kick's, and round the cells like its own. */
+    /* Kick's own tab in the new design, so the panel keeps its size. */
     html[data-theme="next"] #kte-picker-content {
-      padding-left: 0;
+      height: 16.25rem;
+      margin-right: -8px;
+      padding: 0 8px 0 0;
+    }
+    html[data-theme="next"] .kte-picker-provider {
+      padding: 0 2px;
+      color: #a9adb5 !important;
+      font-weight: 700;
     }
     html[data-theme="next"] .kte-picker-btn {
       border-radius: 12px;
     }
-    /* Zero-height marker at the very top of the tab. While it is in view the
-       tab is scrolled to the top; once it scrolls out, the settings row hides. */
-    .kte-settings-sentinel {
-      height: 1px;
-      margin-bottom: -1px;
+    #kte-tip .kte-tip-star {
+      color: #22c55e;
     }
-    /* Settings row at the top of the picker tab */
-    .kte-picker-settings {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      /* The provider chips share the row's width evenly, like the settings
-         panel's chip grid, rather than bunching at the left of a wide card. */
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      /* Just the chips, on Kick's own panel. The row auto-hides once the grid
-         scrolls, so it no longer needs the negative margin that made it cover
-         #kte-picker-content's top padding. The bottom margin keeps the first
-         section header clear of it. */
-      margin: 0 0 12px;
-      transition: opacity .12s ease, transform .12s ease;
-    }
-    /* Out of the way while the grid is scrolled, so it never sits on emotes. */
-    .kte-picker-settings[data-kte-hidden="1"] {
-      opacity: 0;
-      transform: translateY(-100%);
-      pointer-events: none;
-    }
-    .kte-picker-settings .kte-chip {
-      box-sizing: border-box;
-      min-width: 0;
-      min-height: 32px;
-      padding: 0 .4rem;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    /* The family chip (kick-fullscreen-chat's .kfc-settings-chip,
-       kick-quality-saver's .kqs-chip): raised grey at rest, tinted when on. */
-    .kte-chip {
-      border: 0;
-      border-radius: 8px;
-      background: #23272b;
-      color: #a9adb5;
-      font: 600 14px/1 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      padding: 6px 10px;
-      cursor: pointer;
-      transition: background .15s ease, color .15s ease;
-    }
-    /* The family hover: Kick's light wash and white text. */
-    .kte-chip:hover,
-    .kte-chip:focus-visible {
-      background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #23272b;
-      color: #fff;
-      outline: none;
-    }
-    .kte-chip[data-on="1"] {
-      background: rgba(34,197,94,.14);
-      color: #4ade80;
-    }
-    .kte-chip[data-on="1"]:hover,
-    .kte-chip[data-on="1"]:focus-visible {
-      background: rgba(34,197,94,.18);
-    }
-    /* An enabled provider chip wears its own brand colour, for the same reason
-       the source badges do — telling providers apart at a glance is the point. */
-    .kte-chip[data-on="1"][data-provider="7TV"] {
-      background: rgba(77,166,255,.14); color: #4da6ff;
-    }
-    .kte-chip[data-on="1"][data-provider="7TV"]:hover,
-    .kte-chip[data-on="1"][data-provider="7TV"]:focus-visible {
-      background: rgba(77,166,255,.18);
-    }
-    .kte-chip[data-on="1"][data-provider="BTTV"] {
-      background: rgba(255,107,107,.14); color: #ff6b6b;
-    }
-    .kte-chip[data-on="1"][data-provider="BTTV"]:hover,
-    .kte-chip[data-on="1"][data-provider="BTTV"]:focus-visible {
-      background: rgba(255,107,107,.18);
-    }
-    .kte-chip[data-on="1"][data-provider="FFZ"] {
-      background: rgba(192,132,252,.14); color: #c084fc;
-    }
-    .kte-chip[data-on="1"][data-provider="FFZ"]:hover,
-    .kte-chip[data-on="1"][data-provider="FFZ"]:focus-visible {
-      background: rgba(192,132,252,.18);
-    }
-    /* The family empty state (kick-chat-utils' .kcu-h-empty) in Kick's muted
-       grey, as it sits inside Kick's picker. */
+    /* Nothing to show: a grey line in the middle of the tab. */
     .kte-picker-empty {
       color: #a9adb5;
       font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -2846,562 +3283,66 @@
     .kte-picker-footer {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 4px 8px;
       flex-wrap: wrap;
-      margin: 4px 0 2px;
+      margin: 0 0 4px;
     }
     .kte-picker-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
     }
-    .kte-picker-more {
-      width: fit-content;
-      /* One line, never squeezed: in a narrow picker the button moves to
-         the next row instead of folding its label. */
+    /* One line, never squeezed: in a narrow picker the button moves to the next
+       row instead of folding its label. */
+    .kte-picker-more,
+    .kte-picker-less {
       flex: none;
-      white-space: nowrap;
+      min-height: 32px;
+      margin: 0;
+      padding: 0 8px;
       border: 0;
       border-radius: 8px;
-      background: #23272b;
+      background: none;
       color: #a9adb5;
+      font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      white-space: nowrap;
       cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1;
-      min-height: 32px;
-      padding: 0 12px;
-      margin: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: background .15s ease, color .15s ease;
-    }
-    .kte-picker-more::before {
-      content: '';
-      width: 16px;
-      height: 16px;
-      border-radius: 999px;
-      background:
-        linear-gradient(#23272b, #23272b) center / 9px 2px no-repeat,
-        linear-gradient(#23272b, #23272b) center / 2px 9px no-repeat,
-        #22c55e;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
     }
     .kte-picker-more:hover,
-    .kte-picker-more:focus-visible {
-      background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #23272b;
-      color: #fff;
-      outline: none;
-    }
-    .kte-picker-more:disabled {
-      cursor: progress;
-      opacity: .68;
-    }
-    /* Both are the family chip at rest; only Load more's disc is green.
-       Its minus disc matches Load more's plus disc, which is what sets both
-       buttons' height — keep the two in step. */
-    .kte-picker-less {
-      width: fit-content;
-      /* One line, never squeezed: in a narrow picker the button moves to
-         the next row instead of folding its label. */
-      flex: none;
-      white-space: nowrap;
-      border: 0;
-      border-radius: 8px;
-      background: #23272b;
-      color: #a9adb5;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1;
-      min-height: 32px;
-      padding: 0 12px;
-      margin: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: background .15s ease, color .15s ease;
-    }
-    .kte-picker-less::before {
-      content: '';
-      width: 16px;
-      height: 16px;
-      border-radius: 999px;
-      background:
-        linear-gradient(#23272b, #23272b) center / 9px 2px no-repeat,
-        #a9adb5;
-      flex: none;
-    }
+    .kte-picker-more:focus-visible,
     .kte-picker-less:hover,
     .kte-picker-less:focus-visible {
-      background: linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)), #23272b;
       color: #fff;
-      outline: none;
     }
+    .kte-picker-more:disabled,
     .kte-picker-less:disabled {
       cursor: progress;
-      opacity: .68;
-    }
-    .kte-chip:focus-visible,
-    .kte-picker-more:focus-visible,
-    .kte-picker-less:focus-visible {
-      outline: 2px solid #22c55e;
-      outline-offset: 2px;
-    }
-    /* The tab scrolls, which would clip a ring outside its first chip. */
-    .kte-picker-settings .kte-chip:focus-visible {
-      outline-offset: -2px;
-    }
-    /* Inside the cell: it paints with contain, which would clip an outer ring. */
-    .kte-picker-btn:focus-visible {
-      outline: 2px solid #22c55e;
-      outline-offset: -2px;
+      opacity: .5;
     }
     .kte-picker-more[hidden],
     .kte-picker-less[hidden] {
       display: none;
     }
 
-    /* Settings panel — the family settings card. Values follow
-       kick-quality-saver's .kqs-card and kick-fullscreen-chat's
-       #kfc-settings-panel; keep them in step with both. */
-    .kte-panel-backdrop {
-      /* Kick's narrow-screen drawer is a modal that sets pointer-events: none
-         on <body>; the backdrop must not inherit it while that closes. */
-      pointer-events: auto;
-      position: fixed;
-      inset: 0;
-      z-index: 2147483646;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(9,11,15,.6);
-      -webkit-backdrop-filter: blur(3px);
-      backdrop-filter: blur(3px);
-      animation: kte-panel-fade .16s ease-out;
-    }
-    /* In fullscreen the stream is right behind the card: keep it sharp, as
-       kick-quality-saver does. The backdrop still closes the card on a click. */
-    :fullscreen .kte-panel-backdrop {
-      background: none;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-    #kte-panel {
-      box-sizing: border-box;
-      width: min(380px, calc(100vw - 32px));
-      max-height: 76vh;
-      overflow-y: auto;
+    /* The emotes under Recently used in the settings menu: six to a row. */
+    .kte-recent {
       display: grid;
-      align-content: start;
-      gap: 1.25rem;
-      padding: 1rem;
-      border-radius: 18px;
-      background: #181b1f;
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
-      box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
-      color: #fff;
-      font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      animation: kte-panel-rise .2s cubic-bezier(.16,1,.3,1);
-    }
-    @keyframes kte-panel-fade {
-      from { opacity: 0; }
-    }
-    /* A centred card, so it rises with kick-quality-saver's scale too. */
-    @keyframes kte-panel-rise {
-      from { opacity: 0; transform: translateY(8px) scale(.97); }
-    }
-    #kte-panel :focus-visible {
-      outline: 2px solid #22c55e;
-      outline-offset: 2px;
-    }
-    #kte-panel button {
-      font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-    /* The family scrollbar: thin, translucent, inset by a transparent border
-       so the thumb clears the card's rounded edge. */
-    #kte-panel::-webkit-scrollbar {
-      width: 8px;
-    }
-    /* The track stops where the 18px corners begin, or the thumb runs into
-       the curve at the top and bottom. */
-    #kte-panel::-webkit-scrollbar-track {
-      margin: 18px 0;
-      background: transparent;
-    }
-    #kte-panel::-webkit-scrollbar-thumb {
-      background: rgba(255,255,255,.14);
-      border: 2px solid transparent;
-      background-clip: padding-box;
-      border-radius: 999px;
-    }
-    /* That 8px track comes out of the content box, on the right only, so a
-       card tall enough to scroll sat 8px off-centre (17px of inset on the
-       left, 25px on the right). Always reserving the track and taking its
-       width back out of the right padding keeps both insets equal, and keeps
-       the content the same width whether the card scrolls or not. The track
-       is transparent and has no thumb until there is something to scroll, so
-       a card that fits shows nothing. Only where ::-webkit-scrollbar sets the
-       width: elsewhere the scrollbar is the platform's, of unknown size. */
-    @supports selector(::-webkit-scrollbar) {
-      #kte-panel {
-        overflow-y: scroll;
-        padding-right: calc(1rem - 8px);
-      }
-    }
-    /* Header: icon mark, title, close — kick-fullscreen-chat's header. */
-    .kte-panel-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .kte-panel-mark {
-      flex: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 30px;
-      height: 30px;
-      border: 1px solid rgba(34,197,94,.22);
-      border-radius: 9px;
-      background: rgba(34,197,94,.1);
-    }
-    .kte-panel-mark svg {
-      width: 16px;
-      height: 16px;
-      color: #22c55e;
-    }
-    .kte-panel-titles {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-    .kte-panel-title {
-      font: 700 18px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      letter-spacing: -.01em;
-      color: #fff;
-    }
-    /* The status line, kick-quality-saver's .kqs-sub: one line, the first
-       value in green. */
-    .kte-panel-sub {
-      font: 400 12px/1.35 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #a9adb5;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .kte-panel-sub b {
-      font-weight: 600;
-      color: #a9adb5;
-    }
-    /* The siblings' close button: no surface until it is hovered. */
-    .kte-panel-close {
-      margin-left: auto;
-      flex: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      padding: 0;
-      border: 0;
-      border-radius: 8px;
-      background: transparent;
-      color: #fff;
-      font: 600 13px/1 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      cursor: pointer;
-      -webkit-appearance: none;
-      appearance: none;
-      transition: background .15s ease, transform .1s ease;
-    }
-    .kte-panel-close:hover,
-    .kte-panel-close:focus-visible {
-      background: rgba(255,255,255,.05);
-    }
-    .kte-panel-close:active {
-      transform: scale(.97);
-    }
-    /* One group per topic. The card and its groups are grid rows, not
-       flex columns: in Safari a group came out a note line short of its
-       content, with the Clear recently used button poking out through its
-       bottom edge, and grid rows always size to what they hold. */
-    .kte-kick-note {
-      padding: 10px 12px;
-      border: 1px solid rgba(251,146,60,.35);
-      border-radius: 12px;
-      background: rgba(251,146,60,.12);
-      color: #a9adb5;
-      font: 400 12px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-    .kte-kick-note-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-      color: #fff;
-      font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-    }
-    .kte-kick-note-title::before {
-      content: '!';
-      content: '!' / '';
-      flex: none;
-      width: 16px;
-      border-radius: 999px;
-      background: #fb923c;
-      color: #181b1f;
-      font: 600 12px/16px Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      text-align: center;
-    }
-    .kte-panel-group {
-      display: grid;
-      gap: 8px;
-    }
-    .kte-panel-label {
-      padding-top: 1rem;
-      border-top: 1px solid rgba(255,255,255,.05);
-      font: 600 16px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #fff;
-    }
-    .kte-panel-chips {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-    }
-    /* The panel chip is the family's grid chip (kqs .kqs-chip, kfc
-       .kfc-settings-chip): taller, centred, and pressed-in on click, with a
-       faint ring when selected. The picker row keeps the compact .kte-chip. */
-    #kte-panel .kte-chip {
-      box-sizing: border-box;
-      min-width: 0;
-      min-height: 36px;
-      padding: 0 .4rem;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      -webkit-appearance: none;
-      appearance: none;
-      transition: background .15s ease, border-color .15s ease, color .15s ease, transform .1s ease;
-    }
-    #kte-panel .kte-chip:active {
-      transform: scale(.97);
-    }
-    /* Pick one of three: Kick's own segmented control, from its Chat
-       appearance settings. A dark track, the choice lifted in it. */
-    #kte-panel .kte-panel-seg {
-      gap: 0;
-      padding: 4px;
-      border-radius: 12px;
-      background: #090b0f;
-    }
-    #kte-panel .kte-panel-seg .kte-chip {
-      min-height: 34px;
-      background: transparent;
-      padding: 0 2px;
-    }
-    #kte-panel .kte-panel-seg .kte-chip:hover {
-      background: transparent;
-      color: #fff;
-    }
-    #kte-panel .kte-panel-seg .kte-chip[data-on="1"] {
-      background: #23272b;
-      color: #fff;
-    }
-    /* Destructive action: red text at rest, red tint on hover, a stronger one
-       once armed — kick-quality-saver's .kqs-chip--danger. */
-    #kte-panel .kte-chip-danger {
-      color: #fca5a5;
-    }
-    #kte-panel .kte-chip-danger:hover,
-    #kte-panel .kte-chip-danger:focus-visible {
-      background: rgba(239,68,68,.14);
-      color: #fca5a5;
-    }
-    #kte-panel .kte-chip-danger[data-on="1"],
-    #kte-panel .kte-chip-danger[data-on="1"]:hover {
-      background: rgba(248,113,113,.18);
-      color: #fca5a5;
-    }
-    #kte-panel .kte-chip:disabled,
-    #kte-panel .kte-chip:disabled:hover {
-      background: transparent;
-      color: rgba(255,255,255,.28);
-      cursor: not-allowed;
-      transform: none;
-    }
-    /* Eight to a row, as square tiles on the raised grey. */
-    .kte-panel-recent {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 4px;
+      padding: 0 12px 8px;
     }
-    .kte-panel-recent-emote {
+    .kte-recent-emote {
       position: relative;
-      box-sizing: border-box;
       display: flex;
       align-items: center;
       justify-content: center;
       aspect-ratio: 1;
-      border-radius: 8px;
-      background: #23272b;
     }
-    .kte-panel-recent-emote img {
-      max-width: 70%;
-      max-height: 70%;
+    .kte-recent-emote img {
+      max-width: 80%;
+      max-height: 80%;
       object-fit: contain;
       pointer-events: none;
-    }
-    .kte-panel-note {
-      font: 400 12px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #a9adb5;
-    }
-    /* In place of an empty list, inside its group: kick-chat-utils'
-       .kcu-h-empty. */
-    .kte-panel-empty {
-      padding: 14px 10px;
-      font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #a9adb5;
-      text-align: center;
-    }
-    /* Switch rows sit in a gap-less container, so each row's own 7px padding
-       is the only spacing. When the
-       block ends a group, the last row's bottom padding is pulled back so the
-       group is as tight at the bottom as under its label. */
-    .kte-switches {
-      display: flex;
-      flex-direction: column;
-    }
-    .kte-panel-group > .kte-switches:last-child {
-      margin-bottom: -7px;
-    }
-    .kte-switch-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 7px 0;
-      cursor: pointer;
-      font: 400 14px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      color: #fff;
-    }
-    .kte-switch {
-      position: relative;
-      flex: none;
-      width: 40px;
-      height: 24px;
-      padding: 0;
-      border: 1px solid rgba(255,255,255,.4);
-      border-radius: 999px;
-      background: transparent;
-      cursor: pointer;
-      transition: background .18s ease, border-color .18s ease;
-    }
-    .kte-switch[aria-checked="true"] {
-      background: #22c55e;
-      border-color: #22c55e;
-    }
-    .kte-switch::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 3px;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #fff;
-      box-shadow: 0 1px 3px rgba(0,0,0,.5);
-      transform: translateY(-50%);
-      transition: transform .18s cubic-bezier(.2,.8,.2,1);
-    }
-    .kte-switch[aria-checked="true"]::after {
-      transform: translate(16px, -50%);
-    }
-    /* Family rows in Kick's chat settings menu. A plain row like Kick's own:
-       its metrics (cloned), its rounded corners and its light hover. Only the
-       green icon tile says a script added it. The same block ships in
-       kick-chat-utils ("Moderation history") and kick-third-party-emotes
-       ("Third-party emotes"); keep the two equal. The rows are li in the old
-       #chat-settings-panel and <button> in the redesigned [role="dialog"]
-       menu (2026-12), so the selectors name neither; :is() keeps the id's
-       weight over Kick's utilities. */
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row] {
-      cursor: pointer;
-      box-sizing: border-box;
-      border-radius: 12px;
-      transition: background-color .12s ease;
-    }
-    /* Kick's own hover can sit on the row, on any element inside it or on a
-       pseudo-element, so all of those are cleared and the row paints it. */
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:hover,
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:focus-visible {
-      background: rgba(255,255,255,.05) !important;
-    }
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row] *:not([data-kick-family-tile]):not([data-kick-family-tile] *),
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]::before,
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]::after,
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row] *::before,
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row] *::after {
-      background: transparent !important;
-    }
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row]:focus-visible {
-      outline: 2px solid #22c55e;
-      outline-offset: -2px;
-    }
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-tile] {
-      flex: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-sizing: border-box;
-      width: 26px;
-      height: 26px;
-      border: 1px solid rgba(34,197,94,.22);
-      border-radius: 8px;
-      background: rgba(34,197,94,.1);
-      color: #22c55e;
-    }
-    /* In the redesigned menu the tile stands where Kick has a 16px icon, so
-       its extra 10px hang out evenly and the labels line up. */
-    :is(#chat-settings-panel, [role="dialog"]) button[data-kick-family-row] [data-kick-family-tile] {
-      margin: 0 -5px;
-    }
-    :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-tile] svg {
-      display: block;
-      width: 15px;
-      height: 15px;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      :is(#chat-settings-panel, [role="dialog"]) [data-kick-family-row] {
-        transition: none;
-      }
-    }
-
-    /* End of family rows (test/family-style.js compares the block above with the sibling's copy) */
-    @media (prefers-reduced-motion: reduce) {
-      .kte-panel-backdrop,
-      #kte-panel {
-        animation: none;
-      }
-      /* The picker's settings row fades in place instead of sliding up (2.21.2),
-         as kick-fullscreen-chat's toast does. */
-      .kte-picker-settings {
-        transition: opacity .12s ease;
-      }
-      .kte-picker-settings[data-kte-hidden="1"] {
-        transform: none;
-      }
-      #kte-panel .kte-chip,
-      .kte-panel-close,
-      .kte-switch,
-      .kte-switch::after {
-        transition: none;
-      }
     }
   `;
   (document.head ?? document.documentElement).appendChild(_style);
@@ -3455,11 +3396,6 @@
 
   function sourceName(source) {
     return (source ?? '').split(' ')[0] || 'Other';
-  }
-
-  function sourceClass(source) {
-    const name = sourceName(source);
-    return { '7TV': 'kte-src-7tv', BTTV: 'kte-src-bttv', FFZ: 'kte-src-ffz' }[name] ?? 'kte-src-other';
   }
 
   function setEmoteTooltip(el, code, source, url) {
@@ -3704,7 +3640,7 @@
 
   // Provider layers for the current channel, kept at module scope so a settings
   // change can rebuild emoteMap without re-running init() — which would tear the
-  // picker down under the user while they click a chip inside it.
+  // picker down under the user while they click inside it.
   let loadedProviders = new Map(); // loader key → validated entries
   let activeLoaders = [];          // loader descriptors for the current channel
   // Set by init(): runs again this channel's loaders that gave up, found only a
@@ -3730,6 +3666,7 @@
   // whenever a provider updates or is toggled in settings.
   function rebuildEmoteMap() {
     emoteMap.clear();
+    channelEmoteCodes.clear();
     const ranked = [...activeLoaders].sort((a, b) => loaderRank(a) - loaderRank(b));
     for (const loader of ranked) {
       if (!providerEnabled(loader.provider)) continue;
@@ -3737,7 +3674,9 @@
       const entries = loadedProviders.get(loader.key);
       if (!Array.isArray(entries)) continue;
       for (const [code, e] of entries) {
-        if (!emoteMap.has(code)) emoteMap.set(code, e);
+        if (emoteMap.has(code)) continue;
+        emoteMap.set(code, e);
+        if (loader.isChannel) channelEmoteCodes.add(code);
       }
     }
   }
@@ -4101,7 +4040,8 @@
       tipEl = document.createElement('span');
       tipEl.id = 'kte-tip';
     }
-    reparentOverlay(tipEl);
+    // Last in its parent, so it lies over an open menu at the same z-index.
+    overlayParent().appendChild(tipEl);
 
     tipEl.textContent = '';
 
@@ -4137,26 +4077,8 @@
     const code = wrap.dataset.kteTipCode;
     const source = wrap.dataset.kteTipSource;
     if (code && source) {
-      if (favHas(wrap.dataset.kteTipBase ?? code)) {
-        const starEl = document.createElement('span');
-        starEl.className = 'kte-tip-star';
-        starEl.textContent = '★';
-        label.appendChild(starEl);
-      }
-
-      const codeEl = document.createElement('span');
-      codeEl.className = 'kte-tip-code';
-      codeEl.textContent = code;
-
-      const sepEl = document.createElement('span');
-      sepEl.className = 'kte-tip-sep';
-      sepEl.textContent = '·';
-
-      const sourceEl = document.createElement('span');
-      sourceEl.className = `kte-tip-source ${sourceClass(source)}`;
-      sourceEl.textContent = source;
-
-      label.append(codeEl, sepEl, sourceEl);
+      const starred = favHas(wrap.dataset.kteTipBase ?? code);
+      label.append(familyNode('span', '', ...(starred ? [familyNode('span', 'kte-tip-star', '★ ')] : []), code), familyNode('span', 'kte-src', sourceName(source)));
     } else {
       label.textContent = text;
     }
@@ -4214,7 +4136,7 @@
     if (!menuEl?.contains(e.target)) hideEmoteMenu();
   }
 
-  // Escape closes the menu, swallowed like the panel's so the same press can't
+  // Escape closes the menu, swallowed like the settings menu's so the same press can't
   // also reach Kick, which would take the player out of theatre mode.
   function emoteMenuKeydown(e) {
     if (e.key !== 'Escape') return;
@@ -4265,41 +4187,46 @@
     }
   }
 
+  // An arrow leaving a box: this row opens another site.
+  const EMOTE_MENU_ICONS = {
+    star: ['M12 4l2.5 5.2l5.7 .8l-4.1 4l1 5.6L12 17l-5.1 2.6l1-5.6l-4.1-4l5.7-.8z'],
+    copy: ['M9 8h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z', 'M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3'],
+    link: ['M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1', 'M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'],
+    open: ['M14 4h6v6', 'M20 4l-9 9', 'M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'],
+    settings: ['M4 8h8', 'M18 8h2', 'M15 5.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z', 'M4 16h2', 'M12 16h8', 'M9 13.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 0 0 0-5z'],
+  };
+
   function showEmoteMenu(x, y, code, emote) {
     hideEmoteMenu();
 
     const menu = document.createElement('div');
     menu.id = 'kte-menu';
 
-    const header = document.createElement('div');
-    header.className = 'kte-menu-header';
-    const nameEl = document.createElement('span');
-    nameEl.textContent = code;
-    const srcEl = document.createElement('span');
-    srcEl.className = `kte-ac-src ${sourceClass(emote.source)}`;
-    srcEl.textContent = sourceName(emote.source);
-    header.append(nameEl, srcEl);
-    menu.appendChild(header);
+    const picture = emoteDisplayUrl(emote);
+    const img = picture ? familyNode('img', '') : null;
+    if (img) {
+      img.src = picture;
+      img.alt = '';
+    }
+    const name = familyNode('div', 'kte-menu-name', code, familyNode('span', 'kte-src', sourceName(emote.source)));
+    menu.append(familyNode('div', 'kte-menu-header', img, name));
 
-    const addItem = (label, action) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'kte-menu-item';
-      btn.textContent = label;
+    const addItem = (icon, label, action) => {
+      const btn = familyNode('button', 'kte-menu-item', familyIcon(EMOTE_MENU_ICONS[icon], 20), familyNode('span', '', label));
       btn._kteAction = action; // run by emoteMenuGuard
-      menu.appendChild(btn);
+      menu.append(btn);
     };
 
     const t = uiText();
-    addItem(favHas(code) ? t.favRemove : t.favAdd, () => favToggleAndRefresh(code));
-    addItem(t.copyName, () => copyText(code));
+    addItem('star', favHas(code) ? t.favRemove : t.favAdd, () => favToggleAndRefresh(code));
+    addItem('copy', t.copyName, () => copyText(code));
     const imgUrl = safeUrl(emote.url);
-    if (imgUrl) addItem(t.copyUrl, () => copyText(imgUrl));
+    if (imgUrl) addItem('link', t.copyUrl, () => copyText(imgUrl));
     const pageUrl = emotePageUrl(emote);
-    if (pageUrl) addItem(t.openOn.replace('{provider}', sourceName(emote.source)), () => window.open(pageUrl, '_blank', 'noopener'));
+    if (pageUrl) addItem('open', t.openOn.replace('{provider}', sourceName(emote.source)), () => window.open(pageUrl, '_blank', 'noopener'));
     // The second way into the settings, for managers without a menu of their
     // own when Kick rebuilds the chat settings menu the row lives in.
-    addItem(t.menuSettings, settingsPanelOpen);
+    addItem('settings', t.menuSettings, settingsOpen);
 
     overlayParent().appendChild(menu);
     const rect = menu.getBoundingClientRect();
@@ -4570,8 +4497,8 @@
       || node.id === 'kte-menu'
       || node.id === CHAT_SETTINGS_ROW_ID
       || node.classList.contains('kte-wrap')
-      || node.classList.contains('kte-panel-backdrop')
-      || Boolean(node.closest?.(`#kte-picker-content, #kte-ac, #kte-menu, .kte-wrap, .kte-panel-backdrop, #${CHAT_SETTINGS_ROW_ID}`));
+      || node.id === 'kte-settings'
+      || Boolean(node.closest?.(`#kte-picker-content, #kte-ac, #kte-menu, .kte-wrap, #kte-settings, #${CHAT_SETTINGS_ROW_ID}`));
   }
 
   // ── Autocomplete ─────────────────────────────────────────────────────────
@@ -4676,6 +4603,7 @@
     '#quick-emotes-holder',
   ];
   const AC_ABOVE_INPUT_GAP = 48;
+  const AC_MIN_WIDTH = 240;
 
   // The top edge the popup opens above: the input's, or that of a visible
   // strip right above it. Rects are plain { top, bottom, width, height }.
@@ -4689,21 +4617,19 @@
     return top;
   }
 
-  // (Re)position the open popup from the input's current rect: anchor to the
-  // input's left edge, open upward above the input (and any strip of Kick's
-  // right above it), cap height to the space above, and shift left if it
-  // would overflow the right viewport edge.
+  // (Re)position the open popup from the input's current rect: as wide as the
+  // input, above it (and any strip of Kick's right above it), and inside the
+  // window.
   function acPosition() {
     if (!acDropdown || !acInput?.isConnected) return;
     const rect = acInput.getBoundingClientRect();
     const strips = AC_ABOVE_INPUT_SELECTORS
       .map(selector => document.querySelector(selector)?.getBoundingClientRect());
     const top = acAnchorTop(rect, strips);
-    acDropdown.style.left = `${rect.left}px`;
-    acDropdown.style.bottom = `${window.innerHeight - top + 6}px`;
-    acDropdown.style.maxHeight = `${Math.max(120, top - 14)}px`;
-    const overflow = acDropdown.getBoundingClientRect().right - (window.innerWidth - 8);
-    if (overflow > 0) acDropdown.style.left = `${Math.max(8, rect.left - overflow)}px`;
+    const width = Math.min(Math.max(rect.width, AC_MIN_WIDTH), window.innerWidth - 16);
+    acDropdown.style.width = `${width}px`;
+    acDropdown.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 8 - width))}px`;
+    acDropdown.style.bottom = `${window.innerHeight - top + 8}px`;
   }
 
   // The chat pane can be resized without a window resize (dragging Kick's
@@ -4724,10 +4650,12 @@
 
   function acSetFocus(idx) {
     acFocusIdx = idx;
-    acDropdown?.querySelectorAll('.kte-ac-row').forEach((r, i) => {
-      r.classList.toggle('kte-focused', i === acFocusIdx);
-      if (i === acFocusIdx) r.scrollIntoView({ block: 'nearest' });
+    acDropdown?.querySelectorAll('.kte-ac-cell').forEach((cell, i) => {
+      cell.classList.toggle('kte-focused', i === acFocusIdx);
+      cell.setAttribute('aria-selected', String(i === acFocusIdx));
+      if (i === acFocusIdx) cell.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
+    acShowName(acFocusIdx);
   }
 
   function acCommit(code) {
@@ -4807,80 +4735,64 @@
 
   function acRender(matches, inputEl) {
     acHide();
-    // Filter before storing: acMatches indexes into the rendered rows, so a row
+    // Filter before storing: acMatches indexes into the rendered cells, so one
     // skipped further down would make arrow-key focus commit the wrong emote.
     matches = matches.filter(m => safeUrl(m.emote.url));
     if (!matches.length) return;
     acMatches = matches;
     acInput = inputEl;
 
-    const popup = document.createElement('div');
+    const popup = familyNode('div', '');
     popup.id = 'kte-ac';
-    // Keep the chat input focused when interacting with the popup — a scrollbar
-    // drag would otherwise blur the input and close the popup mid-scroll.
+    // Keep the chat input focused when interacting with the popup: a press on it
+    // would otherwise blur the input and close the popup.
     popup.addEventListener('mousedown', e => e.preventDefault());
 
-    const header = document.createElement('div');
-    header.id = 'kte-ac-header';
-    const t = uiText();
-    header.textContent = t.acHeader;
-    popup.appendChild(header);
-
-    for (let i = 0; i < matches.length; i++) {
-      const { code, emote } = matches[i];
-      const row = document.createElement('div');
-      row.className = 'kte-ac-row';
-
+    const strip = familyNode('div', 'kte-ac-strip');
+    strip.setAttribute('role', 'listbox');
+    strip.setAttribute('aria-label', uiText().suggest);
+    matches.forEach(({ code, emote }, i) => {
       const acUrl = emoteDisplayUrl(emote);
       const img = document.createElement('img');
       img.src = acUrl;
       img.alt = code;
+      img.draggable = false;
       img.addEventListener('error', () => {
         if (img._kteRetry) return;
         img._kteRetry = true;
         setTimeout(() => { img.src = acUrl; }, 2000);
       });
-
-      const nameEl = document.createElement('span');
-      nameEl.className = 'kte-ac-code';
-      nameEl.textContent = code;
-
-      const srcEl = document.createElement('span');
-      const srcName = sourceName(emote.source);
-      srcEl.className = `kte-ac-src ${sourceClass(emote.source)}`;
-      srcEl.textContent = srcName;
-
-      row.append(img, nameEl);
-      // Kick swaps a typed name of its own emotes for its emote, so this row
-      // would send Kick's, not the one pictured. Marked, not hidden: the
-      // pictured emote still shows in chat when others post its name.
-      if (kickEmoteNames.has(code)) {
-        row.classList.add('kte-ac-kick');
-        const kickEl = document.createElement('span');
-        kickEl.className = 'kte-ac-kick-note';
-        kickEl.textContent = '→ Kick';
-        row.appendChild(kickEl);
-      }
-      if (favHas(code)) {
-        const favEl = document.createElement('span');
-        favEl.className = 'kte-ac-fav';
-        favEl.textContent = '★';
-        row.appendChild(favEl);
-      }
-      row.appendChild(srcEl);
-      row.addEventListener('mousedown', e => { e.preventDefault(); acCommit(code); });
-      popup.appendChild(row);
-    }
-
-    const footer = document.createElement('div');
-    footer.id = 'kte-ac-footer';
-    footer.textContent = t.acHint;
-    popup.appendChild(footer);
+      const cell = familyNode('div', 'kte-ac-cell', img);
+      cell.setAttribute('role', 'option');
+      if (kickEmoteNames.has(code)) cell.classList.add('kte-ac-kick');
+      cell.addEventListener('mousedown', e => { e.preventDefault(); acCommit(code); });
+      cell.addEventListener('mouseenter', () => acShowName(i));
+      cell.addEventListener('mouseleave', () => acShowName(Math.max(acFocusIdx, 0)));
+      strip.append(cell);
+    });
+    popup.append(strip, familyNode('div', 'kte-ac-name'));
 
     overlayParent().appendChild(popup);
     acDropdown = popup;
+    acShowName(0);
     acPosition();
     acWatchReposition();
+  }
+
+  // The line under the strip: the emote pointed at, else the one Tab inserts.
+  function acShowName(i) {
+    const match = acMatches[i];
+    const line = acDropdown?.querySelector('.kte-ac-name');
+    if (!match || !line) return;
+    // Kick swaps a typed name of its own emotes for its emote, so this one
+    // would send Kick's, not the one pictured. Marked, not hidden: the
+    // pictured emote still shows in chat when others post its name.
+    const clash = kickEmoteNames.has(match.code);
+    line.replaceChildren(
+      familyNode('span', 'kte-ac-code', match.code),
+      familyNode('span', 'kte-src', clash ? '→ Kick' : sourceName(match.emote.source)),
+      i === Math.max(acFocusIdx, 0) ? familyNode('span', 'kte-ac-key', 'Tab') : '',
+    );
   }
 
   // Switching autocomplete off leaves the listeners attached and lets them
@@ -4911,8 +4823,13 @@
     // set). They are the IME's, not the popup's.
     if (e.isComposing || e.keyCode === 229) return;
     const take = () => { e.preventDefault(); e.stopPropagation(); };
-    if (e.key === 'ArrowDown') { take(); acSetFocus(Math.min(acFocusIdx + 1, acMatches.length - 1)); }
-    else if (e.key === 'ArrowUp') { take(); acSetFocus(Math.max(acFocusIdx - 1, 0)); }
+    // Left and right move the text cursor until an emote is highlighted.
+    const inStrip = acFocusIdx >= 0 && !e.shiftKey && !e.altKey && !e.metaKey && !e.ctrlKey;
+    if (e.key === 'ArrowDown' || (e.key === 'ArrowRight' && inStrip)) {
+      take();
+      acSetFocus(Math.min(acFocusIdx + 1, acMatches.length - 1));
+    }
+    else if (e.key === 'ArrowUp' || (e.key === 'ArrowLeft' && inStrip)) { take(); acSetFocus(Math.max(acFocusIdx - 1, 0)); }
     else if (e.key === 'Tab') {
       // No explicit focus → complete the top match (matches Twitch/7TV behaviour)
       const pick = acMatches[acFocusIdx >= 0 ? acFocusIdx : 0];
@@ -4953,300 +4870,204 @@
     acInputs().forEach(attachAutocomplete);
   }
 
-  // ── Settings panel ───────────────────────────────────────────────────────
-  // Everything in kte_v2_settings in one modal card. Opened from the row in
-  // Kick's chat settings menu and the userscript manager's menu; every change
-  // applies at once, and the card re-renders from the store after each one.
+  // ── Settings menu ────────────────────────────────────────────────────────
+  // Everything in kte_v2_settings, as a menu like Kick's own. Opened from the
+  // row in Kick's chat settings, the emote menu and the userscript manager's
+  // menu. Every change applies at once.
 
-  let panelBackdrop = null;
-  // Clearing recents takes two clicks; this is the armed state in between.
-  // Never survives a close, so the panel can't reopen one click from wiping.
-  let panelConfirmClear = false;
+  const MENU_ICONS = {
+    providers: ['M12 3l9 5-9 5-9-5z', 'M3 13l9 5 9-5'],
+    globals: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M3 12h18', 'M12 3c3 2.5 4 5.5 4 9s-1 6.5-4 9c-3-2.5-4-5.5-4-9s1-6.5 4-9z'],
+    size: ['M4 14v6h6', 'M20 10V4h-6', 'M4 20l7-7', 'M20 4l-7 7'],
+    motion: ['M7 4l13 8-13 8z'],
+    recent: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M12 7v5l3.5 2'],
+  };
 
-  // The project icon's face as a line glyph in currentColor, for the header
-  // mark and the chat settings row's tile: the family puts a flat green line
-  // icon on that tinted tile. The path data and the 6px stroke are icon.svg's
-  // (108 grid, round caps and joins), without its dark square; keep the two in
-  // step. Only the viewBox differs: it crops to just outside the face.
-  function panelMarkIcon() {
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '22.7 22.7 62.6 62.6');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('aria-hidden', 'true');
-    const add = (name, attrs) => {
-      const node = document.createElementNS(ns, name);
-      for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-      svg.appendChild(node);
+  const settingsMenu = createFamilyMenu({
+    id: 'kte-settings',
+    words: uiText,
+    host: overlayParent,
+    anchor: chatGear,
+    dock: () => chatGear()?.closest('#chatroom-footer') || null,
+    onToggle: hideTooltip, // may be anchored to a Recently used emote
+    onRefresh: () => { if (tipAnchor && !tipAnchor.isConnected) hideTooltip(); },
+  });
+
+  function settingsRefresh() {
+    settingsMenu.refresh();
+  }
+
+  function settingsClose() {
+    settingsMenu.close();
+  }
+
+  // Kick's gear beside the chat, which the menu opens at.
+  function chatGear() {
+    for (const icon of document.querySelectorAll(CHAT_GEAR_SELECTOR)) {
+      const button = icon.closest('button');
+      if (button?.closest(CHAT_GEAR_AREA_SELECTOR) && !button.closest('[role="dialog"]') && isOnScreen(button)) return button;
+    }
+    return null;
+  }
+
+  // `back` returns to Kick's chat settings, when it was opened from there.
+  function settingsOpen(back) {
+    hideTooltip();
+    hideEmoteMenu();
+    settingsMenu.open(() => settingsPage(typeof back === 'function' ? back : null));
+  }
+
+  function settingsPage(back) {
+    const t = uiText();
+    const store = settingsLoad();
+    const shown = isOn => PROVIDERS.filter(isOn).join(', ') || '–';
+    const used = usageLoad().size;
+    return {
+      title: chatSettingsRowLabel(),
+      back,
+      rows: [
+        settingsKickNote(t),
+        { page: settingsProvidersPage, icon: MENU_ICONS.providers, label: t.providers, value: shown(providerEnabled) },
+        { page: settingsGlobalsPage, icon: MENU_ICONS.globals, label: t.globals, value: shown(globalsEnabled) },
+        { page: settingsSizePage, icon: MENU_ICONS.size, label: t.size, value: t[store.size] },
+        { page: settingsMotionPage, icon: MENU_ICONS.motion, label: t.animated, value: t[prefersReducedMotion() ? 'never' : store.motion] },
+        { page: settingsRecentPage, icon: MENU_ICONS.recent, label: t.recent, value: used || '' },
+        { line: true },
+        {
+          flip: () => settingsUpdate(next => {
+            next.autocomplete = !next.autocomplete;
+            if (!next.autocomplete) acHide();
+          }),
+          label: t.suggest,
+          on: store.autocomplete,
+        },
+        { flip: () => settingsUpdate(next => { next.preview = !next.preview; }), label: t.preview, on: store.preview },
+      ],
     };
-    const line = {
-      fill: 'none', stroke: 'currentColor', 'stroke-width': '6',
-      'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-    };
-    add('circle', { cx: '54', cy: '54', r: '26', ...line });
-    add('path', { d: 'M58.7 48.7Q62.9 44.5 67 48.7', ...line });
-    add('path', { d: 'M42.2 61.1Q54 72.9 65.8 61.1', ...line });
-    add('circle', { cx: '45.1', cy: '48.7', r: '4.1', fill: 'currentColor' });
-    return svg;
   }
 
-  function panelDisarmClear() {
-    panelConfirmClear = false;
-    settingsPanelRender();
-  }
-
-  // The status line under the title, kick-quality-saver's .kqs-sub: the
-  // providers shown, in green, then how emotes animate right now (Reduce
-  // motion forces Never, as motionMode() does). Returns [lead, rest] so the
-  // test can read it without a DOM.
-  function panelStatusText(store, t) {
-    const n = PROVIDERS.filter(provider => store.providers[provider] ?? true).length;
-    const lead = n === 1 && t.statusOne ? t.statusOne : t.statusProviders.replace('{n}', String(n));
-    const mode = prefersReducedMotion() ? 'never' : store.motion;
-    return [lead, ` · ${t[mode]}`];
-  }
-
-  function panelStatusLine(store, t) {
-    const [lead, rest] = panelStatusText(store, t);
-    const sub = panelEl('div', 'kte-panel-sub');
-    sub.append(panelEl('b', null, lead), document.createTextNode(rest));
-    return sub;
-  }
-
-  // The family "Kick changed something" note (DESIGN.md): first in the card, and
-  // only while the self-check finds a part of the script that stopped working.
-  function panelKickNote(t) {
+  // The "Kick changed something" note (DESIGN.md): first in the menu, and only
+  // while the self-check finds a part of the script that stopped working.
+  function settingsKickNote(t) {
     const names = kickHealth.broken().map(name => t[KICK_CHECK_WORDS[name]]);
-    if (!names.length) return null;
-    const note = panelEl('div', 'kte-kick-note');
-    note.setAttribute('role', 'status');
-    note.append(
-      panelEl('div', 'kte-kick-note-title', t.kickChanged),
-      panelEl('div', null, t.kickBroken.replace('{list}', names.join(', '))),
-    );
-    return note;
+    return names.length ? { warn: t.kickChanged, text: t.kickBroken.replace('{list}', names.join(', ')) } : null;
   }
 
-  function panelSwitch(key, label, on, flip) {
-    const row = panelEl('div', 'kte-switch-row');
-    const toggle = panelEl('button', 'kte-switch');
-    toggle.type = 'button';
-    toggle.dataset.kteKey = key;
-    toggle.setAttribute('role', 'switch');
-    toggle.setAttribute('aria-label', label);
-    toggle.setAttribute('aria-checked', String(on));
-    // On the row, so its words flip the switch as well as the switch itself.
-    row.addEventListener('click', () => {
-      settingsUpdate(flip);
-      settingsPanelRender();
-    });
-    row.append(panelEl('span', null, label), toggle);
-    return row;
-  }
-
-  function panelEl(tag, className, text) {
-    const el = document.createElement(tag);
-    if (className) el.className = className;
-    if (text) el.textContent = text;
-    return el;
-  }
-
-  function panelChip(label, on, onClick) {
-    const chip = panelEl('button', 'kte-chip', label);
-    chip.type = 'button';
-    pickerChipState(chip, on);
-    chip.addEventListener('click', onClick);
-    return chip;
-  }
-
-  function panelGroup(label, ...children) {
-    const group = panelEl('div', 'kte-panel-group');
-    group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', label);
-    group.append(panelEl('div', 'kte-panel-label', label), ...children);
-    return group;
-  }
-
-  function panelProviderChips(group, isOn, flip) {
-    const row = panelEl('div', 'kte-panel-chips');
-    for (const provider of PROVIDERS) {
-      const chip = panelChip(provider, isOn(provider), () => {
+  function settingsProviderRows(isOn, flip) {
+    return PROVIDERS.map(provider => ({
+      flip: () => {
         settingsUpdate(store => flip(store, provider));
         applyProviderSettings(); // hides the tooltip and re-renders chat
         pickerRefreshIfBuilt();
-        settingsPanelRender();
-      });
-      chip.dataset.provider = provider;
-      chip.dataset.kteKey = `${group}:${provider}`;
-      row.appendChild(chip);
-    }
-    return row;
+      },
+      label: provider,
+      on: isOn(provider),
+    }));
   }
 
-  // Every change rebuilds the card, which removes the control that had focus
-  // (sending focus to <body>, behind the modal) and any Recently used emote
-  // the tooltip is anchored to. Each control carries a data-kte-key naming
-  // it, so the rebuilt one takes focus back; the scroll position is kept too.
-  function settingsPanelRender() {
-    const card = panelBackdrop?.querySelector('#kte-panel');
-    if (!card) return;
-    const active = document.activeElement;
-    const focusKey = active && card.contains(active) ? active.dataset?.kteKey : null;
-    const scrollTop = card.scrollTop;
-    if (tipAnchor && card.contains(tipAnchor)) hideTooltip();
-    const store = settingsLoad();
+  function settingsProvidersPage() {
     const t = uiText();
-    card.textContent = '';
-
-    const head = panelEl('div', 'kte-panel-head');
-    const mark = panelEl('div', 'kte-panel-mark');
-    mark.appendChild(panelMarkIcon());
-    const titles = panelEl('div', 'kte-panel-titles');
-    titles.append(panelEl('div', 'kte-panel-title', chatSettingsRowLabel()), panelStatusLine(store, t));
-    const close = panelEl('button', 'kte-panel-close', '✕');
-    close.type = 'button';
-    close.dataset.kteKey = 'close';
-    close.setAttribute('aria-label', t.close);
-    // The script's own tooltip, not a native title (2.21.2), as on every other
-    // control it adds.
-    close.dataset.kteTip = t.close;
-    close.addEventListener('mouseenter', () => showTooltip(close));
-    close.addEventListener('mouseleave', hideTooltip);
-    close.addEventListener('click', settingsPanelClose);
-    head.append(mark, titles, close);
-    card.appendChild(head);
-    const kickNote = panelKickNote(t);
-    if (kickNote) card.appendChild(kickNote);
-
-    card.setAttribute('aria-label', chatSettingsRowLabel());
-    // Group order (DESIGN.md, the same in every card): what applies right now,
-    // the main choice, secondary choices, saved data with its destructive
-    // action, then Options.
-    card.appendChild(panelGroup(t.providers,
-      panelProviderChips('providers', providerEnabled, (store, provider) => {
-        store.providers[provider] = !store.providers[provider];
-      }),
-      panelEl('div', 'kte-panel-note', t.providersNote),
-    ));
-
-    const sizeRow = panelEl('div', 'kte-panel-chips kte-panel-seg');
-    for (const size of Object.keys(EMOTE_SIZES)) {
-      const chip = panelChip(t[size], store.size === size, () => {
-        settingsUpdate(store => { store.size = size; });
-        applyEmoteSize();
-        hideTooltip(); // anchored to an emote that just changed size
-        settingsPanelRender();
-      });
-      chip.dataset.kteKey = `size:${size}`;
-      sizeRow.appendChild(chip);
-    }
-    card.appendChild(panelGroup(t.size, sizeRow));
-
-    const motionRow = panelEl('div', 'kte-panel-chips kte-panel-seg');
-    for (const mode of MOTION_MODES) {
-      const chip = panelChip(t[mode], store.motion === mode, () => {
-        settingsUpdate(store => { store.motion = mode; });
-        rerenderEmotes();
-        pickerRefreshIfBuilt();
-        settingsPanelRender();
-      });
-      chip.dataset.kteKey = `motion:${mode}`;
-      motionRow.appendChild(chip);
-    }
-    const motionNote = prefersReducedMotion() ? t.reducedNote : t.bttvNote;
-    card.appendChild(panelGroup(t.animated, motionRow, panelEl('div', 'kte-panel-note', motionNote)));
-
-    card.appendChild(panelGroup(t.globals,
-      panelProviderChips('globals', globalsEnabled, (store, provider) => {
-        store.globals[provider] = !store.globals[provider];
-      }),
-      panelEl('div', 'kte-panel-note', t.globalsNote),
-    ));
-
-    // The family's destructive action: last in its group, full width, and
-    // only while there is something to clear. The first click arms it into
-    // two columns, the armed chip and a neutral Cancel.
-    const used = usageLoad().size;
-    if (!used) panelConfirmClear = false;
-    const recentGroup = [];
-    if (used) {
-      const recent = pickerRecentEmotes('');
-      if (recent.length) recentGroup.push(panelRecentStrip(recent));
-      const usedNote = used === 1 && t.usedOne ? t.usedOne : t.usedNote.replace('{n}', String(used));
-      recentGroup.push(panelEl('div', 'kte-panel-note', usedNote));
-      const clearRow = panelEl('div', 'kte-panel-chips');
-      clearRow.style.gridTemplateColumns = panelConfirmClear ? 'repeat(2, minmax(0, 1fr))' : '1fr';
-      const clear = panelChip(panelConfirmClear ? t.confirmClear : t.clear, panelConfirmClear, () => {
-        if (!panelConfirmClear) {
-          panelConfirmClear = true;
-          settingsPanelRender();
-          return;
-        }
-        panelConfirmClear = false;
-        usageClear();
-        pickerRefreshIfBuilt();
-        acRefreshOpen();
-        settingsPanelRender();
-      });
-      clear.classList.add('kte-chip-danger');
-      clear.dataset.kteKey = 'clear';
-      clearRow.appendChild(clear);
-      if (panelConfirmClear) {
-        const cancel = panelChip(t.cancel, false, panelDisarmClear);
-        cancel.dataset.kteKey = 'cancel';
-        clearRow.appendChild(cancel);
-      }
-      recentGroup.push(clearRow);
-    } else {
-      // The empty state stands in for the list, as kick-chat-utils'
-      // .kcu-h-empty does.
-      recentGroup.push(panelEl('div', 'kte-panel-empty', t.usedNone));
-    }
-    card.appendChild(panelGroup(t.recent, ...recentGroup));
-
-    const switches = panelEl('div', 'kte-switches');
-    switches.append(
-      panelSwitch('autocomplete', t.suggest, store.autocomplete, next => {
-        next.autocomplete = !next.autocomplete;
-        if (!next.autocomplete) acHide();
-      }),
-      panelSwitch('preview', t.preview, store.preview, next => {
-        next.preview = !next.preview;
-      }),
-    );
-    card.appendChild(panelGroup(t.options, switches));
-
-    card.scrollTop = scrollTop;
-    if (focusKey) panelFocusTarget(card, focusKey)?.focus({ preventScroll: true });
+    return {
+      title: t.providers,
+      rows: [
+        ...settingsProviderRows(providerEnabled, (store, provider) => {
+          store.providers[provider] = !store.providers[provider];
+        }),
+        { note: t.providersNote },
+      ],
+    };
   }
 
-  // The rebuilt control to focus after a render. Cancel is gone once used, so
-  // its focus goes to the Clear button beside it; a control that is now gone
-  // or disabled (Clear, once there is nothing left to clear) hands it to
-  // Close, which keeps focus inside the dialog.
-  function panelFocusTarget(card, key) {
-    const find = name => card.querySelector(`[data-kte-key="${name}"]:not(:disabled)`);
-    return find(key) ?? (key === 'cancel' ? find('clear') : null) ?? find('close');
+  function settingsGlobalsPage() {
+    const t = uiText();
+    return {
+      title: t.globals,
+      rows: [
+        ...settingsProviderRows(globalsEnabled, (store, provider) => {
+          store.globals[provider] = !store.globals[provider];
+        }),
+        { note: t.globalsNote },
+      ],
+    };
+  }
+
+  function settingsSizePage() {
+    const t = uiText();
+    return {
+      title: t.size,
+      rows: Object.keys(EMOTE_SIZES).map(size => ({
+        pick: () => {
+          settingsUpdate(store => { store.size = size; });
+          applyEmoteSize();
+          hideTooltip(); // anchored to an emote that just changed size
+        },
+        label: t[size],
+        checked: settingsLoad().size === size,
+      })),
+    };
+  }
+
+  function settingsMotionPage() {
+    const t = uiText();
+    return {
+      title: t.animated,
+      rows: [
+        ...MOTION_MODES.map(mode => ({
+          pick: () => {
+            settingsUpdate(store => { store.motion = mode; });
+            rerenderEmotes();
+            pickerRefreshIfBuilt();
+          },
+          label: t[mode],
+          checked: settingsLoad().motion === mode,
+        })),
+        { note: prefersReducedMotion() ? t.reducedNote : t.bttvNote },
+      ],
+    };
+  }
+
+  function settingsRecentPage() {
+    const t = uiText();
+    const used = usageLoad().size;
+    if (!used) return { title: t.recent, rows: [{ note: t.usedNone }] };
+    const recent = pickerRecentEmotes('');
+    return {
+      title: t.recent,
+      rows: [
+        recent.length ? { node: settingsRecentStrip(recent) } : null,
+        { note: used === 1 && t.usedOne ? t.usedOne : t.usedNote.replace('{n}', String(used)) },
+        {
+          run: () => {
+            usageClear();
+            pickerRefreshIfBuilt();
+            acRefreshOpen();
+          },
+          label: t.clear,
+          danger: true,
+          confirm: t.confirmClear,
+          cancel: t.cancel,
+        },
+      ],
+    };
   }
 
   // The picker's Recently used emotes, to look at before clearing them: the
-  // hover tooltip and animate-on-hover as in chat, but no click — the chat
-  // input sits behind the modal.
-  function panelRecentStrip(recent) {
-    const strip = panelEl('div', 'kte-panel-recent');
+  // hover card and animate-on-hover as in chat, but no click.
+  function settingsRecentStrip(recent) {
+    const strip = familyNode('div', 'kte-recent');
     for (const { code, emote } of recent) {
       const url = emoteDisplayUrl(emote);
       if (!url) continue;
-      const cell = panelEl('span', 'kte-panel-recent-emote');
+      const cell = familyNode('span', 'kte-recent-emote');
       setEmoteTooltip(cell, code, emote.source, emoteHoverUrl(emote));
       if (favHas(code)) cell.dataset.kteFav = '1';
-      const img = panelEl('img');
+      const img = familyNode('img', '');
       img.src = url;
       img.alt = code;
       img.draggable = false;
       img.decoding = 'async';
       setEmoteHoverSrc(img, emote, url);
-      cell.appendChild(img);
+      cell.append(img);
       cell.addEventListener('mouseenter', () => {
         showTooltip(cell);
         emoteWrapAnimate(cell, true);
@@ -5255,74 +5076,14 @@
         hideTooltip();
         emoteWrapAnimate(cell, false);
       });
-      strip.appendChild(cell);
+      strip.append(cell);
     }
     return strip;
   }
 
-  // Keeps Tab inside an open card (DESIGN.md, 2.21.3): Tab from the last control
-  // wraps to the first, Shift+Tab from the first wraps to the last, and a Tab
-  // pressed while focus is outside the card brings it to the card's first (or,
-  // with Shift, last) control. Hidden and disabled controls are skipped.
-  function familyTrapTab(e, card) {
-    if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || !card || !card.isConnected) return;
-    const items = Array.from(card.querySelectorAll('button, [href], input, select, textarea, [tabindex]'))
-      .filter((el) => !el.disabled && el.tabIndex >= 0 && el.getClientRects().length > 0);
-    if (!items.length) return;
-    const first = items[0];
-    const last = items[items.length - 1];
-    const active = document.activeElement;
-    let target = null;
-    if (!card.contains(active)) target = e.shiftKey ? last : first;
-    else if (!e.shiftKey && active === last) target = first;
-    else if (e.shiftKey && active === first) target = last;
-    if (!target) return;
-    e.preventDefault();
-    e.stopPropagation();
-    target.focus();
-  }
-
-  // Escape closes the panel, swallowed so the same press can't also close
-  // something of Kick's; Tab stays inside it. Only listening while the panel
-  // is open.
-  function settingsPanelKeydown(e) {
-    if (e.key === 'Tab') { familyTrapTab(e, panelBackdrop?.querySelector('#kte-panel')); return; }
-    if (e.key !== 'Escape') return;
-    e.preventDefault();
-    e.stopPropagation();
-    settingsPanelClose();
-  }
-
-  function settingsPanelOpen() {
-    if (panelBackdrop) return;
-    hideTooltip();
-    hideEmoteMenu();
-    panelBackdrop = panelEl('div', 'kte-panel-backdrop');
-    const card = panelEl('div');
-    card.id = 'kte-panel';
-    card.setAttribute('role', 'dialog');
-    card.setAttribute('aria-modal', 'true');
-    panelBackdrop.addEventListener('click', e => {
-      if (e.target === panelBackdrop) settingsPanelClose();
-    });
-    panelBackdrop.appendChild(card);
-    overlayParent().appendChild(panelBackdrop);
-    document.addEventListener('keydown', settingsPanelKeydown, true);
-    settingsPanelRender();
-    card.querySelector('.kte-panel-close')?.focus();
-  }
-
-  function settingsPanelClose() {
-    panelConfirmClear = false;
-    hideTooltip(); // may be anchored to a Recently used emote
-    panelBackdrop?.remove();
-    panelBackdrop = null;
-    document.removeEventListener('keydown', settingsPanelKeydown, true);
-  }
-
   // ── Chat settings row ────────────────────────────────────────────────────
   // A row in Kick's own chat settings menu (the gear beside Chat, signed-in
-  // viewers only) that opens the settings panel. Its top level is the one
+  // viewers only) that opens the settings. Its top level is the one
   // list whose rows carry a ChevronRight icon — sub-pages have a back button
   // and toggle rows instead. Kick re-renders the list on every open and on
   // coming back from a sub-page, so the chat observer re-injects whenever the
@@ -5375,32 +5136,21 @@
     const panel = chatSettingsPanel();
     if (panel) chatSettingsMenuClose(panel);
     // A tick later, so the narrow-screen drawer has let go of focus and
-    // pointer events before the panel opens over it.
-    setTimeout(settingsPanelOpen, 0);
-  }
-
-  // Kick's hover and focus classes come off the copy (2.21.1): some are
-  // `!important` utilities in Tailwind's cascade layer
-  // (`betterhover:hover:bg-[…]!`, a solid grey), and a layered !important outranks the
-  // family stylesheet's unlayered one, so Kick's grey sat on
-  // top of the row's own hover and read lighter than the rows around it. The
-  // family rows paint their own hover and focus.
-  function familyRowStripKickStates(row) {
-    for (const node of [row, ...row.querySelectorAll('*')]) {
-      const cls = node.getAttribute('class');
-      if (!cls) continue;
-      const kept = cls.split(/\s+/)
-        .filter((c) => c && !/hover:|focus(?:-within|-visible)?:|active:|highlighted/.test(c));
-      node.setAttribute('class', kept.join(' '));
-    }
+    // pointer events before the settings open over it.
+    setTimeout(() => settingsOpen(() => chatGear()?.click()), 0);
   }
 
   // Cloned from Kick's own row for the same reason as the picker tab: its
   // padding, hover and height are Tailwind classes a hand-written copy would
   // drift from.
+  // icon.svg's winking face, without its square.
+  const EMOTE_ICON = [
+    'M80 54a26 26 0 1 1-52 0a26 26 0 1 1 52 0z', 'M42.2 61.1Q54 72.9 65.8 61.1', 'M45.1 48.7v.01',
+    'M58.7 48.7Q62.9 44.5 67 48.7',
+  ];
+
   function chatSettingsBuildRow(template) {
     const row = template.cloneNode(true);
-    familyRowStripKickStates(row);
     for (const node of [row, ...row.querySelectorAll('[id], [data-testid]')]) {
       node.removeAttribute('id');
       node.removeAttribute('data-testid');
@@ -5426,21 +5176,17 @@
       if (mark !== label && !mark.textContent.trim() && !mark.querySelector('svg')) mark.remove();
     }
 
-    // Family look (2.15.10): tagged for the shared stylesheet (card, hover),
-    // and Kick's first icon becomes the panel header's green icon tile. In the
-    // old markup that was the chevron; the new rows lead with their own icon
-    // and end with the chevron, which goes, since this row opens the panel
-    // rather than a sub-page.
-    row.setAttribute('data-kick-family-row', '');
-    const [nativeIcon, ...otherIcons] = row.querySelectorAll('svg');
-    if (nativeIcon) {
-      const tile = document.createElement('span');
-      tile.setAttribute('data-kick-family-tile', '');
-      tile.setAttribute('aria-hidden', 'true');
-      tile.appendChild(panelMarkIcon());
-      nativeIcon.replaceWith(tile);
+    row.setAttribute('data-kick-family-row', ''); // so no script clones another's row
+    // The row keeps everything of Kick's but its icon.
+    const lead = [...row.querySelectorAll('svg')].find(icon => icon.getAttribute('data-ds-icon') !== 'ChevronRight');
+    if (lead) {
+      const icon = familyIcon(EMOTE_ICON, lead.getAttribute('width') || 20, 6);
+      icon.setAttribute('viewBox', '20 20 68 68');
+      icon.style.color = '#22c55e'; // says a script added the row
+      const kickClass = lead.getAttribute('class');
+      if (kickClass) icon.setAttribute('class', kickClass);
+      lead.replaceWith(icon);
     }
-    for (const icon of otherIcons) icon.remove();
 
     row.addEventListener('click', chatSettingsRowOpen);
     // A <button> turns Enter and Space into a click by itself.
@@ -5546,7 +5292,7 @@
   // The dialog on screen now, preferring one in the chat.
   function chatSettingsOpenDialog(before = []) {
     const open = [...document.querySelectorAll('[role="dialog"]')].filter(dialog =>
-      !before.includes(dialog) && !dialog.closest('.kte-panel-backdrop') && dialog.getClientRects().length > 0);
+      !before.includes(dialog) && !dialog.closest('[data-kick-family-menu]') && dialog.getClientRects().length > 0);
     return open.find(dialog => dialog.closest(CHAT_GEAR_AREA_SELECTOR)) ?? open[0] ?? null;
   }
 
@@ -5891,7 +5637,6 @@
   function pickerMarkContentStale(content) {
     if (content) {
       pickerDetachImageLoader(content);
-      pickerDetachSettingsAutoHide(content);
       content.querySelectorAll('img[data-kte-loaded="1"]').forEach(img => {
         img.removeAttribute('src');
         delete img.dataset.kteLoaded;
@@ -6097,7 +5842,7 @@
 
     const hdr = document.createElement('span');
     hdr.className = 'kte-picker-provider text-xs font-medium text-neutral-400';
-    hdr.textContent = `${label} (${emotes.length})`;
+    hdr.textContent = label;
     section.appendChild(hdr);
 
     const grid = pickerBuildGrid();
@@ -6137,100 +5882,20 @@
     return recent;
   }
 
-  function pickerChipState(chip, on) {
-    chip.dataset.on = on ? '1' : '0';
-    chip.setAttribute('aria-pressed', on ? 'true' : 'false');
-  }
-
-  function pickerBuildChip(label, tip) {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'kte-chip';
-    chip.textContent = label;
-    chip.dataset.kteTip = tip;
-    chip.addEventListener('mouseenter', () => showTooltip(chip));
-    chip.addEventListener('mouseleave', hideTooltip);
-    // Keep the chat input focused, same as the grid buttons and Load more.
-    chip.addEventListener('mousedown', e => e.preventDefault());
-    return chip;
-  }
-
-  // Settings row pinned to the top of the tab: which providers render. Toggles
-  // apply immediately — no reload, no channel change.
-  function pickerBuildSettings() {
-    const row = document.createElement('div');
-    row.className = 'kte-picker-settings';
-
-    for (const provider of PROVIDERS) {
-      const chip = pickerBuildChip(provider, uiText().chipTip.replace('{provider}', provider));
-      chip.dataset.provider = provider;
-      pickerChipState(chip, providerEnabled(provider));
-      chip.addEventListener('click', () => {
-        settingsUpdate(store => { store.providers[provider] = !store.providers[provider]; });
-        applyProviderSettings(); // hides the tooltip and re-renders chat
-        // The section list changes, so the tab content has to be rebuilt.
-        const panel = pickerPanel();
-        if (panel) {
-          pickerRefreshContent(panel);
-          pickerApplyActiveState(panel);
-        }
-      });
-      row.appendChild(chip);
-    }
-
-    return row;
-  }
-
-  // The settings row is sticky, so once the grid scrolls it would cover the top
-  // row of emotes. Hide it while the tab is scrolled away from the top and bring
-  // it back on return. Observing a sentinel instead of listening for scroll keeps
-  // this working for either scroller — the tab's own overflow, and Kick's panel
-  // scroller when the tab itself isn't the one scrolling.
-  function pickerAttachSettingsAutoHide(content) {
-    if (!content || content._kteSettingsObserver) return;
-    const sentinel = content.querySelector('.kte-settings-sentinel');
-    const row = content.querySelector('.kte-picker-settings');
-    if (!sentinel || !row) return;
-    const observer = new IntersectionObserver(entries => {
-      const atTop = entries[entries.length - 1].isIntersecting;
-      row.dataset.kteHidden = atTop ? '0' : '1';
-      if (!atTop) hideTooltip(); // a chip tooltip would outlive the row otherwise
-    });
-    observer.observe(sentinel);
-    content._kteSettingsObserver = observer;
-  }
-
-  function pickerDetachSettingsAutoHide(content) {
-    content?._kteSettingsObserver?.disconnect();
-    if (content) content._kteSettingsObserver = null;
-  }
-
   function pickerBuildContent(query, savedShown = new Map()) {
     const wrap = document.createElement('div');
     wrap.id = 'kte-picker-content';
-    const sentinel = document.createElement('div');
-    sentinel.className = 'kte-settings-sentinel';
-    sentinel.setAttribute('aria-hidden', 'true');
-    wrap.appendChild(sentinel);
-    wrap.appendChild(pickerBuildSettings());
     const sectionsContainer = document.createElement('div');
     sectionsContainer.className = 'grid gap-2';
 
     const t = uiText();
     const lower = (query ?? '').trim().toLowerCase();
-    const groups = new Map();
+    const own = [];
+    const everywhere = [];
     for (const [code, emote] of emoteMap) {
       if (lower && !code.toLowerCase().includes(lower)) continue;
-      const source = sourceName(emote.source);
-      if (!groups.has(source)) groups.set(source, []);
-      groups.get(source).push({ code, emote });
+      (channelEmoteCodes.has(code) ? own : everywhere).push({ code, emote });
     }
-
-    const orderedGroups = [...groups.entries()].sort(([a], [b]) => {
-      const ai = PROVIDERS.includes(a) ? PROVIDERS.indexOf(a) : PROVIDERS.length;
-      const bi = PROVIDERS.includes(b) ? PROVIDERS.indexOf(b) : PROVIDERS.length;
-      return ai - bi || (a < b ? -1 : a > b ? 1 : 0);
-    });
 
     let any = false;
 
@@ -6246,11 +5911,13 @@
       sectionsContainer.appendChild(pickerBuildSection(t.recent, recent, savedShown.get('Recently used'), 'Recently used'));
     }
 
-    for (const [source, emotes] of orderedGroups) {
+    // As Kick heads its own: the channel's emotes, then the ones that work in
+    // every channel.
+    for (const [key, label, emotes] of [['channel', channelSlug, own], ['everywhere', t.globals, everywhere]]) {
       if (!emotes.length) continue;
       any = true;
       emotes.sort(pickerCompareEmotes(lower));
-      sectionsContainer.appendChild(pickerBuildSection(source, emotes, savedShown.get(source)));
+      sectionsContainer.appendChild(pickerBuildSection(`${label} (${pickerSources(emotes)})`, emotes, savedShown.get(key), key));
     }
 
     if (!any) {
@@ -6259,6 +5926,12 @@
       wrap.appendChild(sectionsContainer);
     }
     return wrap;
+  }
+
+  // The providers a section's emotes come from, in the family's order.
+  function pickerSources(emotes) {
+    const names = new Set(emotes.map(({ emote }) => sourceName(emote.source)));
+    return [...PROVIDERS.filter(name => names.has(name)), ...[...names].filter(name => !PROVIDERS.includes(name))].join(', ');
   }
 
   // The 7TV+ tab's message when it has no emotes to show. Loading is
@@ -6429,7 +6102,6 @@
       oldContent.replaceWith(content);
     }
     else parts.mainGrid.appendChild(content);
-    pickerAttachSettingsAutoHide(content);
 
     if (!content.hidden) {
       content.scrollTop = scrollTop;
@@ -6551,7 +6223,7 @@
   // icon.svg's dark rounded plate, since the tab icons sit on the panel
   // background and the buttons round them anyway (`[&_svg]:rounded-full`, which
   // would shave a plate's corners off). icon.svg draws the same face as a line
-  // on its 108 grid (panelMarkIcon() copies that); this is it filled on a 64
+  // on its 108 grid; this is it filled on a 64
   // grid, every point icon.svg's scaled by 22/26 about the centre, so a change
   // to the face changes both. The viewBox crops to just outside the face
   // (which spans 10-54) so the circle fills ~83% of the icon box. Kick's own emote icons are images with
@@ -7082,7 +6754,7 @@
     if (!kickHealth.run(Date.now(), channelSlug)) return;
     const broken = kickHealth.broken();
     if (broken.length) log('self-check: Kick changed something, not working:', broken.join(', '));
-    settingsPanelRender();
+    settingsRefresh();
   }
   setInterval(runKickChecks, KICK_CHECK_MS);
 
@@ -7101,7 +6773,7 @@
     if (e.storageArea !== localStorage) return;
     const all = e.key === null; // another tab cleared localStorage
     // Other tabs also write the emote caches and Kick's own keys; none of
-    // those show here, and rebuilding the open panel for them would cost it
+    // those show here, and rebuilding the open menu for them would cost it
     // its hover state.
     if (!all && e.key !== SETTINGS_KEY && e.key !== USAGE_KEY && e.key !== FAVS_KEY) return;
     if (all || e.key === SETTINGS_KEY) {
@@ -7120,7 +6792,7 @@
       pickerRefreshIfBuilt();
       acRefreshOpen();
     }
-    settingsPanelRender();
+    settingsRefresh();
   }
 
   window.addEventListener('storage', onStorageSync);
@@ -7222,22 +6894,22 @@
   reducedMotionQuery?.addEventListener?.('change', () => {
     rerenderEmotes();
     pickerRefreshIfBuilt();
-    settingsPanelRender();
+    settingsRefresh();
   });
 
   document.addEventListener('fullscreenchange', () => {
     if (tipEl) reparentOverlay(tipEl);
     if (acDropdown) reparentOverlay(acDropdown);
     hideEmoteMenu();
-    settingsPanelClose();
+    settingsClose();
   });
 
   applyEmoteSize();
 
   // Not every manager has a menu (Safari's Userscripts extension doesn't); the
-  // row in Kick's chat settings menu opens the same panel there.
+  // row in Kick's chat settings menu opens the same settings there.
   if (typeof GM_registerMenuCommand === 'function') {
-    GM_registerMenuCommand(uiText().menuSettings, settingsPanelOpen);
+    GM_registerMenuCommand(uiText().menuSettings, settingsOpen);
   }
 
   document.readyState === 'loading'

@@ -87,7 +87,6 @@ var pickerBuildContent = () => ({ dataset: {} });
 var pickerShownCounts = () => new Map();
 var hidesAtStale = null;
 var pickerMarkContentStale = () => { hidesAtStale = hides; };
-var pickerAttachSettingsAutoHide = () => {};
 var pickerAttachImageLoader = () => {};
 
 pickerRefreshContent(rebuildPanel(true));

@@ -4,11 +4,13 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
-**2.23.3** — Clearer settings
+**2.24.0** — The new look
 
-- **Changed:** section titles in the settings are bigger and bold, with a line above each section.
-- **Changed:** a click on a switch's words flips it too, not only a click on the switch.
-- **Fixed:** screen readers hear which group a provider button belongs to.
+- **Changed:** suggestions while typing are one strip of emotes above the message box, with the highlighted emote's name and provider under it. Left and Right move along it once an emote is highlighted.
+- **Changed:** the picker's tab has plain sections: Favourites, Recently used, the channel's emotes and the global ones.
+- **Changed:** an emote's right-click menu shows the emote, large, above the actions.
+- **Changed:** settings are a menu that opens where Kick's chat settings were, with a way back to them.
+- **Removed:** the provider buttons at the top of the picker's tab. Turn providers on and off in the settings.
 
 Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes/blob/main/CHANGELOG.md)
 
@@ -18,26 +20,26 @@ Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes
 - **Animated emotes** (GIF and animated WebP) — play always, only on hover, or never; with your system's *Reduce motion* setting on, 7TV and FFZ animated emotes show a still frame
 - **Zero-width emotes** layered over the previous emote (7TV overlays and BTTV's `cvMask`, `SoSnowy`, `SantaHat` and similar)
 - **Hover previews** — a large preview with the emote's name and provider (can be switched off)
-- **Autocomplete** while typing — favourites first, then your most-used emotes, with keyboard navigation
+- **Suggestions** while typing — one strip of emotes above the message box, favourites first, then your most-used emotes, with keyboard navigation
 - **Favourites** — star emotes from the right-click menu; up to 100 are kept
-- **Right-click menu** — favourite an emote, copy its name or image URL, open its 7TV/BTTV/FFZ page, or open the emote settings
-- **7TV+ picker tab** inside Kick's emote picker, with Favourites and Recently used sections, search (closest names first), and **Load more** / **Show less** per provider (40 at a time)
-- **Settings** — turn 7TV, BTTV or FFZ off from chips in the picker; the settings panel switches off each provider's global emotes, sets how animated emotes play, resizes emotes in chat (24, 28 or 36 px), turns autocomplete or the large preview off, and shows your recently used emotes with a button to clear them. Changes apply instantly and carry over to your other open Kick tabs. Everything the script shows follows the language Kick is shown in (28 languages, English otherwise)
+- **Right-click menu** — the emote large, with favourite, copy name or image URL, its 7TV/BTTV/FFZ page, and the emote settings
+- **7TV+ picker tab** inside Kick's emote picker, looking like Kick's own: Favourites, Recently used, the channel's emotes and the global ones, with search (closest names first) and **Load more** / **Show less** (40 at a time)
+- **Settings** — a menu opened from Kick's chat settings: turn 7TV, BTTV or FFZ off, or only their global emotes, set how animated emotes play, resize emotes in chat (24, 28 or 36 px), turn suggestions or the large preview off, and clear your recently used emotes. Changes apply instantly and carry over to your other open Kick tabs. Everything the script shows follows the language Kick is shown in (28 languages, English otherwise)
 - **Fast repeat visits** — emote sets are cached locally and refreshed in the background
-- A dark popup style with a green accent that matches the other kick-* userscripts
+- Emotes look like Kick's own; the settings match the other kick-* userscripts
 
 ## How to use
 
-Open any Kick channel. Emotes load automatically and replace matching words in chat. Start typing an emote name to open autocomplete:
+Open any Kick channel. Emotes load automatically and replace matching words in chat. Start typing an emote name to see suggestions:
 
 | Key | Action |
 |--------|--------|
-| ↑ / ↓ | Move through suggestions |
+| ↑ / ↓ | Move through suggestions (← / → too, once one is highlighted) |
 | Tab | Insert the selected emote (the top match if none is selected) |
 | Enter | Insert the highlighted emote, or send the message if nothing is highlighted |
 | Esc | Close autocomplete |
 
-Open Kick's emote picker and choose the **7TV+** tab to browse, search and toggle providers; the settings panel is under **Third-party emotes** in Kick's chat settings menu (the gear beside **Chat**) and **Emote settings** (in Kick's language) in your userscript manager's menu. Right-click any third-party emote for the context menu.
+Open Kick's emote picker and choose the **7TV+** tab to browse and search; the settings are under **Third-party emotes** in Kick's chat settings menu (the gear beside **Chat**) and **Emote settings** (in Kick's language) in your userscript manager's menu. Right-click any third-party emote for the context menu.
 
 ## Privacy & permissions
 

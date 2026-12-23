@@ -6,8 +6,8 @@
 // 1. Palette: every colour in the script is one of the family's (FAMILY
 //    below), or listed in EXCEPTIONS with the reason it may differ. This is
 //    what would have caught Kick's neon green on kick-chat-utils' Clear all.
-// 2. Shared CSS: the "Family rows" block that kick-chat-utils and
-//    kick-third-party-emotes both ship must match the sibling's copy.
+// 2. Shared code: every "── Family: …" section of the script must match the
+//    copy in each sibling repo's script that has it.
 // 3. DESIGN.md: the family design spec is in this repo, word for word the
 //    same as in every sibling repo checked out next to it, and its palette
 //    names every colour in FAMILY.
@@ -15,53 +15,41 @@
 //    documents for that colour, or its exact rgba string is in EXCEPTIONS.
 // 5. Shape and type: every corner radius is one DESIGN.md lists, no text is
 //    smaller than 12px, the system font never comes without Inter in front,
-//    and the focus ring is the solid green one. EXCEPTIONS takes 'radius 4px'
+//    and the focus ring is the green one. EXCEPTIONS takes 'radius 4px'
 //    and 'font 9px'.
 //
 // Only the config block differs between repos.
 
 // ── Config for this repo ────────────────────────────────────────────────────
 var SCRIPT = 'kick-third-party-emotes.user.js';
-var SIBLINGS = ['../kick-chat-utils/kick-chat-utils.user.js'];
 var EXCEPTIONS = {
-  '#4da6ff':          "7TV's brand blue on its provider chip",
-  'rgb(77,166,255)':  "7TV's chip tints",
-  '#ff6b6b':          "BTTV's brand red on its provider chip",
-  'rgb(255,107,107)': "BTTV's chip tints",
-  '#c084fc':          "FFZ's brand purple on its provider chip",
-  'rgb(192,132,252)': "FFZ's chip tints",
-  '#facc15':          "the gold favourite star",
-  '#efeff1':          "text in the 7TV+ tab, matching Kick's own emote picker around it",
-  'radius 4px':       "the emote cells in Kick's old picker design",
-  'font 9px':         "the favourite star over an emote cell",
-  '#475054':          "inside a Kick class name copied for the picker tab's underline",
+  'radius 4px': "the emote cells in Kick's old picker design",
+  'font 9px':   "the favourite star over an emote cell",
+  '#475054':    "inside a Kick class name copied for the picker tab's underline",
 };
 
 // ── Shared code: keep everything below identical in every kick-* repo ──────
 var FAMILY = [
-  '#181b1f',          // surface
-  '#23272b',          // raised: chips, the lifted choice, an on button
-  '#090b0f',          // sunken: a segmented control's track
+  '#121417',          // surface: menus, notices, the control bar's group
+  '#181b1f',          // Kick's surface: what shows emotes
+  '#23272b',          // Kick's raised grey: a highlighted emote, the own-ban notice
   '#101013',          // icon.svg's square and the cut-outs in its mark
   '#ffffff',          // text
   '#a9adb5',          // quiet text
-  '#22c55e',          // accent green
-  '#4ade80',          // green text on a green tint
-  '#f87171',          // red: bans
-  '#fca5a5',          // red text (danger chips, the banned badge)
-  'rgb(252,165,165)', // the same red, quieter: a count on a pressed red chip
-  '#fb923c',          // amber: timeouts
-  'rgb(255,255,255)', // white alphas: the hover wash, hairlines, tracks
-  'rgb(0,0,0)',       // shadows of thumbs and text
-  'rgb(9,11,15)',     // surface shadows, modal backdrop
-  'rgb(34,197,94)',   // green tints
-  'rgb(74,222,128)',
-  'rgb(248,113,113)',
-  'rgb(239,68,68)',   // red hover tint
-  'rgb(251,146,60)',
+  '#22c55e',          // the accent: what is on, focused or ours
+  '#4ade80',          // the accent as text, on its own tint: what is chosen
+  '#fca5a5',          // red text: bans, destructive actions
+  '#fb923c',          // amber: timeouts, the Kick-changed warning
+  'rgb(255,255,255)', // white alphas: the hover wash, lines, tracks
+  'rgb(0,0,0)',       // text shadows, gradients over the video
+  'rgb(34,197,94)',   // the tint behind what is chosen
+  'rgb(18,20,23)',    // the surface over the video, let through a little
+  'rgb(9,11,15)',     // Kick's dialog shadow, the dimming of a watched VOD
+  'rgb(248,113,113)', // an armed destructive row
+  'rgb(251,146,60)',  // the warning's tint
 ];
-var START = "/* Family rows in Kick's chat settings menu";
-var END = '/* End of family rows';
+var REPOS = ['kick-chat-utils', 'kick-fullscreen-chat', 'kick-quality-saver', 'kick-third-party-emotes', 'kick-vod-resume'];
+var SELF = SCRIPT.replace(/\.user\.js$/, '');
 
 var failures = 0;
 function ok(msg) { print('ok   ' + msg); }
@@ -88,41 +76,36 @@ var stale = Object.keys(EXCEPTIONS).filter(function (c) { return !/^(radius|font
 if (stale.length) fail('EXCEPTIONS lists colours the script no longer uses: ' + stale.join(', '));
 else ok('every listed exception is still used');
 
-// 2. Blocks of CSS shipped by two scripts must stay equal (comments and
-// whitespace aside). A sibling that isn't checked out next to this repo is
-// skipped, not failed.
-function block(text) {
-  var a = text.indexOf(START);
-  if (a < 0) return null;
-  var b = text.indexOf(END, a);
-  if (b < 0) return null;
-  return text.slice(a, b).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').trim();
+// 2. The code every script pastes in ("── Family: …" up to the next section or
+// "── End of family") must stay equal. A sibling that isn't checked out next to
+// this repo is skipped, not failed.
+function familySections(text) {
+  var found = {};
+  var end = text.indexOf('  // ── End of family');
+  if (end < 0) return found;
+  var parts = text.slice(0, end).split('  // ── Family: ').slice(1);
+  parts.forEach(function (part) { found[part.slice(0, part.indexOf(' ─'))] = part; });
+  return found;
 }
-if (SIBLINGS.length) {
-  var own = block(source);
-  if (!own) fail('no family rows block between "' + START + '" and "' + END + '"');
-  SIBLINGS.forEach(function (path) {
-    var text;
-    try { text = readFile(path); } catch (e) { print('skip ' + path + ' is not checked out next to this repo'); return; }
-    var other = block(text);
-    if (!other) { fail(path + ' has no family rows block'); return; }
-    if (!own) return;
-    if (other === own) { ok('family rows block matches ' + path); return; }
-    var i = 0;
-    while (i < own.length && own[i] === other[i]) i++;
-    fail('family rows block differs from ' + path + ' at:\n       here:  ...' + own.slice(Math.max(0, i - 40), i + 60) +
-      '\n       there: ...' + other.slice(Math.max(0, i - 40), i + 60));
-  });
-}
+var own = familySections(source);
+if (!Object.keys(own).length) fail('no family sections between "── Family: …" and "── End of family"');
+REPOS.forEach(function (repo) {
+  if (repo === SELF) return;
+  var path = '../' + repo + '/' + repo + '.user.js';
+  var text;
+  try { text = readFile(path); } catch (e) { print('skip ' + path + ' is not checked out next to this repo'); return; }
+  var theirs = familySections(text);
+  var bad = Object.keys(own).filter(function (name) { return theirs[name] !== undefined && theirs[name] !== own[name]; });
+  if (bad.length) fail('shared code differs from ' + path + ' (change it in every script): ' + bad.join(', '));
+  else ok('shared code matches ' + path);
+});
 
 // 3. DESIGN.md, the same file in every kick-* repo.
-var REPOS = ['kick-chat-utils', 'kick-fullscreen-chat', 'kick-quality-saver', 'kick-third-party-emotes', 'kick-vod-resume'];
 var design = null;
 try { design = readFile('DESIGN.md'); } catch (e) { fail('no DESIGN.md here: copy it from a sibling kick-* repo'); }
 if (design !== null) {
-  var self = SCRIPT.replace(/\.user\.js$/, '');
   REPOS.forEach(function (repo) {
-    if (repo === self) return;
+    if (repo === SELF) return;
     var path = '../' + repo + '/DESIGN.md';
     var other;
     try { other = readFile(path); } catch (e) { print('skip ' + path + ' is not checked out next to this repo'); return; }
@@ -198,7 +181,7 @@ if (design !== null) {
 }
 
 // 5. Shape and type.
-var RADII = [6, 8, 9, 12, 14, 16, 18, 999];
+var RADII = [6, 8, 10, 12, 14, 18, 20, 999];
 var oddShape = {}, usedShape = {};
 function shape(key, bad) {
   if (!bad) return;
