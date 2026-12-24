@@ -3,7 +3,7 @@
 // @namespace    https://kick.com
 // @version      2.24.3
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
-// @author       jakubnl94@gmail.com
+// @author       jakubn11
 // @license      GPL-3.0-only
 // @icon         https://raw.githubusercontent.com/jakubn11/kick-third-party-emotes/main/icon.svg
 // @match        https://kick.com/*
