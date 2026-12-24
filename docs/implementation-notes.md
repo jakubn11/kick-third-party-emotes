@@ -9,16 +9,12 @@ When something new is learned (a verification, a root cause, an upstream change)
 What the sections below say about the settings panel (`#kte-panel`, `panel…()`, `settingsPanel…()`), the picker's provider chips (`pickerBuildSettings()`, the auto-hiding row), the autocomplete rows and the provider colours (`sourceClass()`) describes the code before this change. What replaced it:
 
 - **Suggestions.** `acSearch()` and the key handling are the same; `#kte-ac` is a strip of cells with one line under it (`acShowName()`), so eight emotes take one row. Left and Right count as Up and Down once a cell is focused (`inStrip`).
-- **Picker tab.** `pickerBuildContent()` splits `emoteMap` by `channelEmoteCodes` into the channel's emotes and the ones that work everywhere, instead of one group per provider.
+- **Picker tab.** `pickerBuildContent()` splits `emoteMap` by `channelEmoteCodes` into the channel's emotes and the ones that work everywhere, instead of one group per provider; the heading names the providers (`pickerSources()`), since 2026-12-24 in an element of their own (`.kte-picker-sources`) across from the name. Counts for **Load more** are kept per section key, so a redraw keeps them.
+- **Picker tab, family style (2026-12-24).** Jakub didn't like the plain sections; a side bar layout was built and turned down ("how it looked originally was good", restyle it to the design system). So only the CSS and the heading's markup changed: sections are tracks. The cells keep their `38px` height; the column minimum went from 38 to 36px, which makes up for the track's `4px` padding, so a row still holds as many emotes.
 - **Settings.** `settingsMenu` is the shared `createFamilyMenu()`; pages are functions returning rows, redrawn by `settingsRefresh()` (also on a sync from another tab).
 - **The chat-settings row** is a plain clone of Kick's row, chevron included, with our icon in green. The *Family rows* CSS is gone.
 - **Loading, caching, rendering in chat and syncing are unchanged.**
-- **The picker tab again (2026-12-24).** Jakub didn't like the plain sections and picked the *Side bar* look. `pickerBuildContent()` draws three parts: the bar (`pickerBuildRail()`), a box that scrolls with one group in it (`.kte-picker-scroll`, `pickerScroller()`), and the line about one emote (`.kte-picker-dock`, `pickerDockShow()`).
-  - *The scroller is always ours.* Before, the tab or Kick's panel scrolled, whichever overflowed, so the image loader had to work out which and lend Kick's box an `overscroll-behavior`. That code is gone; the loader's root is `pickerScroller()`.
-  - *Height.* `pickerFit()` makes the tab up to `21.25rem` tall and takes it back to Kick's `16.25rem` when that makes the box Kick puts it in scroll. Checked on a stand-in page only: Kick's picker needs a signed-in account.
-  - *The line waits for the pointer* (`pickerDockSoon()`): 60 ms, and 250 ms while it moves down (`pickerMovesDown()`), because the way to the star crosses other emotes. It compares its own coordinates, since `movementY` is 0 in synthetic events.
-  - *A search* sorts the channel's and the global emotes into one list; `pickerFilter` narrows it to a group and is forgotten when the search changes. Load more counts and the scroll place are kept per view (`data-kte-view`: group and search).
-- **Checked live 2026-12-22** in Chrome: chat, the strip with Tab, the right-click menu, the picker tab as it was then, the row and the menu. Not checked: Safari.
+- **Checked live 2026-12-22** in Chrome: chat, the strip with Tab, the right-click menu, the picker tab, the row and the menu. Not checked: Safari.
 
 ## Implementation Map
 

@@ -6,7 +6,7 @@
 
 <p>
   BetterTTV, 7TV, and FrankerFaceZ emotes directly in Kick.com chat.<br>
-  Animated GIFs · Zero-width overlays · Autocomplete · Favourites · Emote picker tab.
+  Animated GIFs · Zero-width overlays · Autocomplete · Favourites · Native emote picker tab.
 </p>
 
 <p>
@@ -33,11 +33,11 @@
 - Animated emotes can play always, only on hover, or never — and your system's **Reduce motion** setting keeps 7TV and FFZ emotes on their still frame everywhere
 - Zero-width emote overlays (7TV overlay emotes and BTTV's `cvMask`, `SoSnowy`, `SantaHat` & co.)
 - Hover an emote to see it large, with its name and provider (can be switched off)
-- Favourite emotes — star them in the picker or from the right-click menu for a group of their own in the picker and top billing in autocomplete
+- Favourite emotes — star them from the right-click menu for a pinned picker section and top billing in autocomplete
 - Settings, applied instantly, in a menu opened from Kick's own chat settings — which providers and global sets are on, emote size, animation, suggestions, the preview, and clearing recently used emotes. Changes carry over to your other open Kick tabs
 - Emote suggestions while you type, as one strip of emotes above the message box (prefix match with substring fallback, favourites then your most-used emotes first, keyboard navigation)
 - Right-click menu on chat and picker emotes, with the emote shown large — favourite it, copy the name or image URL, open the emote's 7TV/BTTV/FFZ page, or open **Emote settings**
-- Third-party emote tab inside Kick's native emote picker: a bar on the side for **Favourites**, **Recently used**, the channel's emotes and the global ones, big emotes, the one you point at shown at the bottom with a star, search, and **Load more** / **Show less**
+- Third-party emote tab inside Kick's native emote picker: **Favourites**, **Recently used**, the channel's emotes and the global ones, with search, animated emotes, and **Load more** / **Show less**
 - Stale-while-revalidate local cache per provider to show repeat-visit emotes immediately while refreshing in the background
 - Works with Kick's SPA routing — no page reload needed when switching channels
 - Emotes in chat, suggestions and the right-click menu look like Kick's own; the picker's tab and the settings menu have the look of the sibling [kick-fullscreen-chat](https://github.com/jakubn11/kick-fullscreen-chat), kick-quality-saver, kick-chat-utils, and kick-vod-resume userscripts
@@ -99,7 +99,7 @@ Open any Kick channel. Emotes load automatically and replace matching words in c
 
 **Context menu:** right-click any third-party emote — in chat or in the picker — to favourite it, copy its name or image URL, open its page on the source provider, or open **Emote settings**.
 
-**Favourites:** starred emotes get a ★ marker wherever they appear, a **Favourites** group in the picker (most recently starred first), and first place in the autocomplete ranking, ahead of your most-used emotes. Up to 100 are kept locally; starring a 101st drops the oldest.
+**Favourites:** starred emotes get a ★ marker wherever they appear, a **Favourites** section at the top of the picker (most recently starred first), and first place in the autocomplete ranking, ahead of your most-used emotes. Up to 100 are kept locally; starring a 101st drops the oldest.
 
 **Settings:** open **Third-party emotes** in Kick's chat settings menu (the gear beside **Chat**). The script's menu opens in the same place, with an arrow back to Kick's. **Emote settings** in an emote's right-click menu, and in your userscript manager's menu where it has one, opens it too. Changes apply straight away — already-rendered messages update in place. Everything the script shows follows Kick's language (English otherwise). Each of the first five has a page of its own, and the first page shows what applies:
 
@@ -107,13 +107,13 @@ Open any Kick channel. Emotes load automatically and replace matching words in c
 - **Global emotes** — each provider's global set on or off. Turn them off to keep only the streamer's own emotes.
 - **Emote size in chat** — Small, Medium or Large.
 - **Animated emotes** — *Always*, *On hover* (7TV and FFZ emotes stay on their still frame until you point at them) or *Never*. BTTV has no still frames, so its animated emotes always move.
-- **Recently used** — the emotes in the picker's *Recently used* group, and **Clear recently used** to empty it and the usage ranking, after a confirm click (Cancel or Esc backs out). The button shows only when there is something to clear. Favourites stay.
+- **Recently used** — the emotes in the picker's *Recently used* section, and **Clear recently used** to empty it and the usage ranking, after a confirm click (Cancel or Esc backs out). The button shows only when there is something to clear. Favourites stay.
 - **Suggest emotes while typing** — on or off.
 - **Large preview on hover** — off leaves just the name and provider.
 
 Your choices are stored locally in `kte_v2_settings`.
 
-**Emote picker:** open Kick's native emote picker and choose the **7TV+** tab to browse animated third-party emotes. The bar on its side switches between **Favourites**, **Recently used**, the channel's emotes and the global ones (a group with nothing in it isn't there), and opens the settings. The emote you point at is shown at the bottom with its name, its provider and a star: click the star to make it a favourite. A group starts with 40 emotes for performance, then offers **Load more**; once expanded, **Show less** folds it back to 40. Search lists every match in one list, names that start with your search first; Enter adds the first one, and the bar on the side narrows the list to one group. Clicking an emote inserts its code into the chat input. Animated 7TV and FFZ emotes show their frozen first frame in the picker and start animating when you hover them — this keeps the page responsive when browsing large emote sets. With your system's **Reduce motion** setting on, they stay on the still frame.
+**Emote picker:** open Kick's native emote picker and choose the **7TV+** tab to browse animated third-party emotes. It has **Favourites**, **Recently used**, the channel's emotes and the global ones, each under its name with the providers its emotes come from. A section starts with 40 emotes for performance, then offers **Load more**; once expanded, **Show less** folds it back to 40. Search narrows across all loaded emotes, listing names that start with your search first. Clicking an emote inserts its code into the chat input. Animated 7TV and FFZ emotes show their frozen first frame in the picker and start animating when you hover them — this keeps the page responsive when browsing large emote sets. With your system's **Reduce motion** setting on, they stay on the still frame.
 
 ## Troubleshooting
 
