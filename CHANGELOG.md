@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [2.24.2] - 2026-12-24
+
 ### Fixed
 - **The settings stay where their place in the chat is** when the page moves under them. The menu code all five scripts share now follows what it opened from.
 
