@@ -75,8 +75,8 @@ var oldContent, replaced;
 function rebuildPanel(holdsAnchor) {
   replaced = null;
   oldContent = {
-    dataset: { kteChannel: 'chan', kteQuery: '' },
-    scrollTop: 0,
+    dataset: { kteChannel: 'chan', kteView: 'channel ' },
+    querySelector: () => null,
     contains: node => holdsAnchor && node === hovered,
     replaceWith: next => { replaced = next; },
   };
@@ -84,6 +84,9 @@ function rebuildPanel(holdsAnchor) {
 }
 var pickerFindParts = () => ({ searchInput: { value: '' }, mainGrid: {}, scrollViewport: {} });
 var pickerBuildContent = () => ({ dataset: {} });
+var pickerScroller = () => ({ scrollTop: 0 });
+var pickerFit = () => {};
+var pickerForgetView = () => {};
 var pickerShownCounts = () => new Map();
 var hidesAtStale = null;
 var pickerMarkContentStale = () => { hidesAtStale = hides; };

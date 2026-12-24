@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- **The emote picker's tab has a new look.** A bar on the side switches between Favourites, Recently used, the channel's emotes and the global ones, and opens the settings. One group shows at a time, with bigger emotes, and the tab is a little taller where there is room.
+- **The emote you point at is shown at the bottom of the tab**, large, with its name, provider and a star that makes it a favourite with one click. The floating preview no longer covers the emotes around it.
+- **A search in the tab lists every match together**, best match first, instead of group by group. The bar on the side narrows it to one group.
+
+### Added
+- **Enter in the picker's search box adds the first result** to your message.
+
 ## [2.24.3] - 2026-12-24
 
 ### Changed

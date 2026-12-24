@@ -14,7 +14,7 @@ Each repo's `AGENTS.md` (*UI Design System*) keeps only what is specific to that
 
 1. **Use Kick's places.** A control for the player goes in the player's control bar. A setting goes in a menu. Something that happened in chat is a line in chat. A mark on a VOD goes on its card. Nothing of ours floats over the video in a box, except a menu the viewer opened and a notice that goes by itself.
 2. **Our own look.** Menus, notices, the group in the control bar, marks on cards and lines in chat follow this file, not Kick. Flat surfaces, hairlines instead of boxes, icons without a tile behind them.
-3. **Emotes and Kick's settings are native.** The suggestions, the preview, the right-click menu and the picker tab use Kick's greys, corners and hover. A row in Kick's chat settings is a clone of Kick's own; only its icon is ours. Someone who doesn't know the script should not see where Kick ends.
+3. **Emotes in chat and Kick's settings are native.** The suggestions, the preview and the right-click menu use Kick's greys, corners and hover. Our tab in Kick's emote picker is the exception: it is ours below Kick's search box and tabs. A row in Kick's chat settings is a clone of Kick's own; only its icon is ours. Someone who doesn't know the script should not see where Kick ends.
 4. **Green, in small amounts.** `#22c55e` marks what is on; a soft tint of it, with `#4ade80` text, marks what is chosen: see *Green*. Never a solid green button, panel, border or shadow. Kick's own neon `#53fc18` is never used.
 5. **Say it in words.** Notices are plain text with at most one button. No icons to decode, no cards to close.
 6. **Family colours only.** Every colour comes from the palette below, at an alpha this file documents for it. A script that needs another lists it in its `test/family-style.js` `EXCEPTIONS` with the reason.
@@ -135,7 +135,7 @@ Numbers that line up or tick (times, counts) use `font-variant-numeric: tabular-
 
 ## Shape and depth
 
-**Radii.** The rounder the bigger: `20px` for menus; `14px` for a track, a notice and the group in the control bar; `12px` for rows; `10px` for what sits inside a track, a notice or the bar, and for a line in chat; `8px` for a chip; `6px` for a tag; `999px` and `50%` for switches and thumbs. Emote UI has Kick's: `18px` panels, `12px` cells and rows. The one other reason to depart is an element inside Kick's own component: the emote picker's cells in Kick's old design are `4px`.
+**Radii.** The rounder the bigger: `20px` for menus; `14px` for a track, a notice and the group in the control bar; `12px` for rows; `10px` for what sits inside a track, a notice or the bar, and for a line in chat; `8px` for a chip; `6px` for a tag; `999px` and `50%` for switches and thumbs. Emote UI has Kick's: `18px` panels, `12px` cells and rows.
 
 **Edge and shadow.** A surface of ours has a `1px` white `.08` edge. A menu's shadow is `0 20px 60px rgba(0,0,0,.5)`, a notice's `0 8px 28px rgba(0,0,0,.4)`. Emote panels have no edge and Kick's dialog shadow: `0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3)`. Nothing in chat or on a card has a shadow.
 
@@ -208,7 +208,11 @@ A clone of Kick's own row, chevron included, with our icon in green. An optional
 
 - **Suggestions:** one strip of emotes above the message box, `#181b1f`, `12px` corners. Under it the highlighted emote's name, its provider and the key that inserts it. The highlighted one is on `#23272b`, as in Kick's own grid.
 - **Preview and menu:** the emote large, its name in white, its provider in grey. A right click adds the actions under it, as rows with a `20px` grey line icon, like Kick's own menus.
-- **In Kick's picker:** sections with Kick's plain headings, Kick's cell size and hover. Providers are words, never brand colours.
+- **In Kick's picker,** under Kick's search box and tabs, one group shows at a time:
+  - *Side bar:* `48px` wide on `#121417`, `14px` corners. A `40px` by `36px` button for each group that has something in it (Favourites, Recently used, the channel's picture, Global emotes), and the settings at the bottom. The group shown has the green tint.
+  - *Emotes:* `48px` cells with `36px` emotes, five to a row, `12px` corners, white `.1` on the one pointed at. Above them the group's name and how many it has.
+  - *Bottom line:* the emote pointed at, `40px` tall, its name in white, its provider in grey and a star, green when it is a favourite. It takes the place of the floating preview, so nothing covers the other emotes.
+  - A search shows every match in one list, best first.
 
 ### VOD cards
 

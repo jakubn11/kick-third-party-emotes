@@ -3211,47 +3211,165 @@
     }
     .kte-menu-item:focus-visible,
     .kte-picker-btn:focus-visible,
+    .kte-picker-group:focus-visible,
+    .kte-picker-star:focus-visible,
     .kte-picker-more:focus-visible,
     .kte-picker-less:focus-visible {
       outline: 2px solid #22c55e;
       outline-offset: -2px;
     }
 
-    /* Our tab in Kick's emote picker */
+    /* Our tab in Kick's emote picker: the groups on the side, the emotes, and a
+       line about the one pointed at. */
     #kte-picker-content {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 10px;
       height: 15rem;
-      padding: 8px 10px 8px 20px;
-      margin-right: 10px;
+      padding: 8px 10px;
       color: #fff;
       font-family: Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       box-sizing: border-box;
       min-height: 0;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-gutter: stable;
+    }
+    #kte-picker-content[data-kte-tall="1"] {
+      height: max(16.25rem, min(21.25rem, 100vh - 26rem));
     }
     #kte-picker-content[hidden] { display: none !important; }
-    .kte-picker-provider {
-      display: block;
-      /* Kick's text-xs leaves no room above the caps, so the row's bottom edge
-         crops the header when it sits right under it. */
-      line-height: 1.5;
-      padding-top: 2px;
+    .kte-picker-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 0;
+      padding: 4px;
+      border-radius: 14px;
+      background: #121417;
+      box-sizing: border-box;
+      overflow-y: auto;
+      scrollbar-width: none;
     }
-    /* As many 38px columns as fit, stretched to share the row's width the way
-       Kick's own picker grid does. Fixed-width wrapping items left the row's
-       remainder (up to a whole slot) as a gap on the right. */
+    .kte-picker-rail::-webkit-scrollbar { display: none; }
+    .kte-picker-group,
+    .kte-picker-star {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 40px;
+      height: 36px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: none;
+      color: #a9adb5;
+      cursor: pointer;
+    }
+    .kte-picker-settings { margin-top: auto; }
+    .kte-picker-group:hover,
+    .kte-picker-star:hover {
+      background: rgba(255,255,255,.05);
+      color: #fff;
+    }
+    .kte-picker-group[aria-pressed="true"] {
+      background: rgba(34,197,94,.15);
+      color: #4ade80;
+    }
+    .kte-picker-star[aria-pressed="true"] { color: #22c55e; }
+    .kte-picker-star[aria-pressed="true"] svg { fill: currentColor; }
+    .kte-picker-avatar {
+      display: block;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    span.kte-picker-avatar {
+      background: #23272b;
+      color: #fff;
+      font: 600 12px/24px Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      text-align: center;
+    }
+    .kte-picker-scroll {
+      min-height: 0;
+      padding-right: 4px; /* a scrollbar drawn over the page would cover the last emotes */
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,.14) transparent;
+      scrollbar-gutter: stable;
+    }
+    .kte-picker-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 2px 2px 6px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .kte-picker-heading > :first-child {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .kte-picker-heading .kte-src,
+    .kte-picker-dock .kte-src {
+      color: #a9adb5;
+      font-size: 12px;
+      font-weight: 400;
+    }
+    .kte-picker-dock {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 52px;
+      padding: 0 6px 0 8px;
+      border-radius: 14px;
+      background: #121417;
+      box-sizing: border-box;
+    }
+    .kte-picker-dock-img {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 48px;
+      height: 40px;
+    }
+    .kte-picker-dock-img img {
+      max-width: 48px;
+      max-height: 40px;
+      object-fit: contain;
+    }
+    .kte-picker-dock-name {
+      display: grid;
+      flex: 1;
+      min-width: 0;
+      line-height: 1.3;
+    }
+    .kte-picker-dock-name b {
+      overflow: hidden;
+      font-size: 14px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    /* As many columns as fit, stretched to share the row's width. */
     .kte-picker-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
       gap: 2px;
     }
     .kte-picker-btn {
       position: relative;
       min-width: 0;
-      height: 38px;
+      height: 48px;
       border: 0;
-      border-radius: 4px;
+      border-radius: 12px;
       padding: 3px;
       display: flex;
       align-items: center;
@@ -3260,23 +3378,24 @@
       background: transparent;
       contain: layout style paint;
       content-visibility: auto;
-      contain-intrinsic-size: 38px 38px;
+      contain-intrinsic-size: 48px 48px;
     }
     .kte-picker-btn:hover,
-    .kte-picker-btn:focus-visible {
+    .kte-picker-btn:focus-visible,
+    .kte-picker-btn[data-kte-docked="1"] {
       background: rgba(255,255,255,.1);
     }
     .kte-picker-btn img {
-      max-width: 32px;
-      max-height: 32px;
+      max-width: 100%;
+      max-height: 36px;
       width: auto;
       height: auto;
       object-fit: contain;
       pointer-events: none;
     }
     .kte-picker-btn img[data-kte-src] {
-      width: 32px;
-      height: 32px;
+      width: 100%;
+      height: 36px;
       object-fit: contain;
       visibility: hidden;
     }
@@ -3347,20 +3466,11 @@
     html[data-theme="next"] div:has(> #kte-picker-tab) {
       gap: 4px;
     }
-    /* Line our emotes up with Kick's, and round the cells like its own. */
-    /* Kick's own tab in the new design, so the panel keeps its size. */
     html[data-theme="next"] #kte-picker-content {
-      height: 16.25rem;
-      margin-right: -8px;
-      padding: 0 8px 0 0;
+      padding: 0;
     }
-    html[data-theme="next"] .kte-picker-provider {
-      padding: 0 2px;
-      color: #a9adb5 !important;
-      font-weight: 700;
-    }
-    html[data-theme="next"] .kte-picker-btn {
-      border-radius: 12px;
+    html[data-theme="next"] #kte-picker-content:not([data-kte-tall]) {
+      height: 16.25rem; /* Kick's own tab */
     }
     #kte-tip .kte-tip-star {
       color: #22c55e;
@@ -5446,7 +5556,6 @@
     // in an emote's name.
     btn.setAttribute('aria-label', uiText().insert.replace('{code}', () => code));
     btn.dataset.code = code;
-    setEmoteTooltip(btn, code, emote.source, emoteHoverUrl(emote));
     if (favHas(code)) btn.dataset.kteFav = '1';
 
     const animUrl = safeUrl(emote.url);
@@ -5536,25 +5645,10 @@
     requestAnimationFrame(step);
   }
 
-  function pickerFindImageViewport(content) {
-    const panel = pickerPanelOf(content);
-    let el = content?.parentElement;
-    while (el && el !== panel) {
-      const className = typeof el.className === 'string' ? el.className : '';
-      const overflowY = getComputedStyle(el).overflowY;
-      if (className.includes('overflow-y-auto') || className.includes('overflow-y-scroll') || /auto|scroll/.test(overflowY)) {
-        return el;
-      }
-      el = el.parentElement;
-    }
-    return panel ?? content;
-  }
-
-  function pickerActiveImageViewport(content, fallback) {
-    if (!content) return fallback;
-    return content.scrollHeight > content.clientHeight + 1
-      ? content
-      : (fallback ?? pickerFindImageViewport(content));
+  // The box of the tab that scrolls: the emotes, between the side bar and the
+  // line about the one pointed at.
+  function pickerScroller(content) {
+    return content?.querySelector('.kte-picker-scroll') ?? null;
   }
 
   function pickerUnloadImg(img) {
@@ -5605,23 +5699,16 @@
     content._kteLoadObserver = null;
     if (content._kteImageUnloadTimer) clearTimeout(content._kteImageUnloadTimer);
     if (content._kteImagePumpTimer) clearTimeout(content._kteImagePumpTimer);
-    if (content._kteImageScrollTarget && content._kteScrollContainValue !== undefined) {
-      content._kteImageScrollTarget.style.overscrollBehavior = content._kteScrollContainValue;
-    }
     content._kteImageScrollTarget = null;
     content._kteImageScrollHandler = null;
     content._kteImageUnloadTimer = null;
     content._kteImagePumpTimer = null;
-    content._kteImageViewportFallback = null;
-    content._kteScrollContainValue = undefined;
     content._kteImageLoading = false;
     if (activePickerImageLoader === content) activePickerImageLoader = null;
   }
 
-  function pickerAttachImageLoader(content, viewport = pickerFindImageViewport(content)) {
-    if (!content) return;
-    content._kteImageViewportFallback = viewport;
-    viewport = pickerActiveImageViewport(content, viewport);
+  function pickerAttachImageLoader(content) {
+    const viewport = pickerScroller(content);
     if (!viewport) return;
 
     if (content._kteImageScrollTarget === viewport && content._kteImageScrollHandler) {
@@ -5638,9 +5725,6 @@
     }
 
     pickerDetachImageLoader(content);
-    content._kteImageViewportFallback = viewport === content ? pickerFindImageViewport(content) : viewport;
-    content._kteScrollContainValue = viewport.style.overscrollBehavior;
-    viewport.style.overscrollBehavior = 'contain';
 
     // IntersectionObserver tracks visible buttons natively — no per-scroll DOM
     // walk. The browser only fires our callback for buttons whose visibility
@@ -5820,7 +5904,7 @@
       pickerAppendButtonsChunked(grid, emotes, shown, next, current => {
         shown = current;
         sync();
-        pickerAttachImageLoader(content, content?._kteImageViewportFallback ?? content?._kteImageScrollTarget);
+        pickerAttachImageLoader(content);
       }, () => {
         if (content) {
           content._kteAppendingMore = false;
@@ -5903,16 +5987,20 @@
     grid.addEventListener('mouseover', e => {
       const b = e.target.closest('.kte-picker-btn');
       if (b && grid.contains(b)) {
-        showTooltip(b);
+        pickerDockSoon(b, e);
         pickerHoverAnimate(b, true);
       }
     });
     grid.addEventListener('mouseout', e => {
       const b = e.target.closest('.kte-picker-btn');
       if (b && !b.contains(e.relatedTarget)) {
-        hideTooltip();
+        clearTimeout(pickerDockTimer);
         pickerHoverAnimate(b, false);
       }
+    });
+    grid.addEventListener('focusin', e => {
+      const b = e.target.closest('.kte-picker-btn');
+      if (b) pickerDockShow(b.closest('#kte-picker-content'), b.dataset.code);
     });
     grid.addEventListener('click', e => {
       const b = e.target.closest('.kte-picker-btn');
@@ -5934,14 +6022,9 @@
   // `key` names the section for the shown-count restore (pickerShownCounts),
   // so it stays the same whatever language `label` is in.
   function pickerBuildSection(label, emotes, savedShown, key = label) {
-    const section = document.createElement('div');
-    section.className = 'kte-picker-section grid gap-2';
+    const section = familyNode('div', 'kte-picker-section');
     section.dataset.kteLabel = key;
-
-    const hdr = document.createElement('span');
-    hdr.className = 'kte-picker-provider text-xs font-medium text-neutral-400';
-    hdr.textContent = label;
-    section.appendChild(hdr);
+    section.appendChild(familyNode('div', 'kte-picker-heading', familyNode('span', '', label), familyNode('span', 'kte-src', String(emotes.length))));
 
     const grid = pickerBuildGrid();
     const shown = Math.min(PICKER_PROVIDER_LIMIT, emotes.length);
@@ -5980,56 +6063,184 @@
     return recent;
   }
 
-  function pickerBuildContent(query, savedShown = new Map()) {
-    const wrap = document.createElement('div');
-    wrap.id = 'kte-picker-content';
-    const sectionsContainer = document.createElement('div');
-    sectionsContainer.className = 'grid gap-2';
+  // ── Emote Picker: groups ─────────────────────────────────────────────────
+  // The tab shows one group at a time, picked in the bar on its side, or the
+  // results of a search in one list.
 
-    const t = uiText();
-    const lower = (query ?? '').trim().toLowerCase();
-    const own = [];
-    const everywhere = [];
+  const PICKER_GROUPS = ['favourites', 'recent', 'channel', 'everywhere'];
+  const PICKER_GROUP_FALLBACK = ['channel', 'everywhere', 'recent', 'favourites'];
+
+  let pickerGroup = 'channel';     // the group last picked
+  let pickerFilter = null;         // the group a search is narrowed to
+  let pickerQuery = '';            // the search `pickerFilter` belongs to
+  let pickerDockCode = null;       // the emote in the line at the bottom
+  let pickerDockTimer = null;
+  let pickerPointer = null;        // where the pointer came onto the last emote
+
+  // Another channel: its own emotes first again.
+  function pickerForgetView() {
+    pickerGroup = 'channel';
+    pickerFilter = null;
+    pickerDockCode = null;
+  }
+
+  function pickerGroupEmotes(lowerQuery) {
+    const groups = { favourites: pickerFavouriteEmotes(lowerQuery), recent: pickerRecentEmotes(lowerQuery), channel: [], everywhere: [] };
     for (const [code, emote] of emoteMap) {
-      if (lower && !code.toLowerCase().includes(lower)) continue;
-      (channelEmoteCodes.has(code) ? own : everywhere).push({ code, emote });
+      if (lowerQuery && !code.toLowerCase().includes(lowerQuery)) continue;
+      groups[channelEmoteCodes.has(code) ? 'channel' : 'everywhere'].push({ code, emote });
     }
+    groups.channel.sort(pickerCompareEmotes(lowerQuery));
+    groups.everywhere.sort(pickerCompareEmotes(lowerQuery));
+    return groups;
+  }
 
-    let any = false;
+  // The group to show: the one wanted, or the first that has something.
+  function pickerGroupToShow(groups, wanted) {
+    return groups[wanted]?.length ? wanted : PICKER_GROUP_FALLBACK.find(key => groups[key].length) ?? null;
+  }
 
-    const favourites = pickerFavouriteEmotes(lower);
-    if (favourites.length) {
-      any = true;
-      sectionsContainer.appendChild(pickerBuildSection(t.favourites, favourites, savedShown.get('Favourites'), 'Favourites'));
+  function pickerGroupLabel(key) {
+    const t = uiText();
+    return { favourites: t.favourites, recent: t.recent, channel: channelSlug ?? '', everywhere: t.globals }[key];
+  }
+
+  function pickerBuildContent(query, savedShown = new Map()) {
+    const lower = (query ?? '').trim().toLowerCase();
+    if (lower !== pickerQuery) {
+      pickerQuery = lower;
+      pickerFilter = null;
+      pickerDockCode = null;
     }
+    const groups = pickerGroupEmotes(lower);
+    if (pickerFilter && !groups[pickerFilter].length) pickerFilter = null;
+    const key = lower ? pickerFilter : pickerGroupToShow(groups, pickerGroup);
+    const emotes = key ? groups[key] : [...groups.channel, ...groups.everywhere].sort(pickerCompareEmotes(lower));
 
-    const recent = pickerRecentEmotes(lower);
-    if (recent.length) {
-      any = true;
-      sectionsContainer.appendChild(pickerBuildSection(t.recent, recent, savedShown.get('Recently used'), 'Recently used'));
+    const wrap = familyNode('div', '');
+    wrap.id = 'kte-picker-content';
+    wrap.dataset.kteView = `${key ?? 'found'} ${lower}`;
+    const scroll = familyNode('div', 'kte-picker-scroll');
+    familyAppend(wrap, pickerBuildRail(groups, key), scroll);
+    if (!emotes.length) {
+      scroll.appendChild(pickerEmptyNode(pickerEmptyMessage(query)));
+      return wrap;
     }
-
-    // As Kick heads its own: the channel's emotes, then the ones that work in
-    // every channel.
-    for (const [key, label, emotes] of [['channel', channelSlug, own], ['everywhere', t.globals, everywhere]]) {
-      if (!emotes.length) continue;
-      any = true;
-      emotes.sort(pickerCompareEmotes(lower));
-      sectionsContainer.appendChild(pickerBuildSection(`${label} (${pickerSources(emotes)})`, emotes, savedShown.get(key), key));
-    }
-
-    if (!any) {
-      wrap.appendChild(pickerEmptyNode(pickerEmptyMessage(query)));
-    } else {
-      wrap.appendChild(sectionsContainer);
-    }
+    const label = key ? pickerGroupLabel(key) : `“${(query ?? '').trim()}”`;
+    scroll.appendChild(pickerBuildSection(label, emotes, savedShown.get(wrap.dataset.kteView), wrap.dataset.kteView));
+    wrap.appendChild(familyNode('div', 'kte-picker-dock'));
+    const kept = emotes.some(({ code }) => code === pickerDockCode);
+    pickerDockShow(wrap, kept ? pickerDockCode : emotes[0].code);
     return wrap;
   }
 
-  // The providers a section's emotes come from, in the family's order.
-  function pickerSources(emotes) {
-    const names = new Set(emotes.map(({ emote }) => sourceName(emote.source)));
-    return [...PROVIDERS.filter(name => names.has(name)), ...[...names].filter(name => !PROVIDERS.includes(name))].join(', ');
+  // The bar on the side: a button for each group with something in it, and the
+  // settings at the end. In a search a button narrows it, and undoes that.
+  function pickerBuildRail(groups, shownKey) {
+    const rail = familyNode('div', 'kte-picker-rail');
+    const add = (label, icon, action) => {
+      const button = familyNode('button', 'kte-picker-group', icon);
+      button.setAttribute('aria-label', label);
+      button.dataset.kteTip = label;
+      button.addEventListener('mousedown', e => e.preventDefault());
+      button.addEventListener('mouseenter', () => showTooltip(button));
+      button.addEventListener('mouseleave', hideTooltip);
+      button.addEventListener('click', action);
+      rail.appendChild(button);
+      return button;
+    };
+    const icons = {
+      favourites: () => familyIcon(EMOTE_MENU_ICONS.star, 20),
+      recent: () => familyIcon(MENU_ICONS.recent, 20),
+      channel: pickerChannelIcon,
+      everywhere: () => familyIcon(MENU_ICONS.globals, 20),
+    };
+    for (const key of PICKER_GROUPS) {
+      if (!groups[key].length) continue;
+      const button = add(pickerGroupLabel(key), icons[key](), () => {
+        if (pickerQuery) pickerFilter = pickerFilter === key ? null : key;
+        else pickerGroup = key;
+        pickerDockCode = null;
+        pickerRedraw(button, `[data-kte-group="${key}"]`);
+      });
+      button.dataset.kteGroup = key;
+      button.setAttribute('aria-pressed', String(key === shownKey));
+    }
+    add(uiText().menuSettings, familyIcon(EMOTE_MENU_ICONS.settings, 20), () => settingsOpen()).classList.add('kte-picker-settings');
+    return rail;
+  }
+
+  // The streamer's picture as Kick shows it on the page, or the channel's first
+  // letter where there is none (popout chat).
+  function pickerChannelIcon() {
+    const src = document.querySelector('[data-testid="channel-avatar"] img')?.src ?? '';
+    if (!/^https:\/\/([a-z0-9-]+\.)*kick\.com\//i.test(src)) {
+      return familyNode('span', 'kte-picker-avatar', (channelSlug ?? '?').charAt(0).toUpperCase());
+    }
+    const img = familyNode('img', 'kte-picker-avatar');
+    img.src = src;
+    img.alt = '';
+    return img;
+  }
+
+  // Draw the tab again after a press on `button`, and give the focus back to
+  // the button that took its place if the press came from the keyboard.
+  function pickerRedraw(button, selector) {
+    const focused = document.activeElement === button;
+    pickerRefreshIfBuilt();
+    if (focused) pickerPanel()?.querySelector(`#kte-picker-content ${selector}`)?.focus({ preventScroll: true });
+  }
+
+  // The line at the bottom waits for the pointer to rest on an emote, longer
+  // while it moves down: that is the way to the star, across other emotes.
+  const PICKER_DOCK_DELAY = 60;
+  const PICKER_DOCK_DELAY_DOWN = 250;
+  function pickerMovesDown(from, to) {
+    return Boolean(from) && to.clientY - from.clientY > Math.abs(to.clientX - from.clientX) / 3;
+  }
+
+  function pickerDockSoon(button, e) {
+    clearTimeout(pickerDockTimer);
+    const down = pickerMovesDown(pickerPointer, e);
+    pickerPointer = { clientX: e.clientX, clientY: e.clientY };
+    pickerDockTimer = setTimeout(() => {
+      if (button.isConnected) pickerDockShow(button.closest('#kte-picker-content'), button.dataset.code);
+    }, down ? PICKER_DOCK_DELAY_DOWN : PICKER_DOCK_DELAY);
+  }
+
+  function pickerDockShow(content, code) {
+    const dock = content?.querySelector('.kte-picker-dock');
+    const emote = emoteMap.get(code);
+    if (!dock || !emote) return;
+    pickerDockCode = code;
+    for (const button of content.querySelectorAll('.kte-picker-btn')) {
+      if (button.dataset.code === code) button.dataset.kteDocked = '1';
+      else delete button.dataset.kteDocked;
+    }
+    const img = familyNode('img', '');
+    img.alt = '';
+    img.src = emoteHoverUrl(emote);
+    const t = uiText();
+    const starred = favHas(code);
+    const star = familyNode('button', 'kte-picker-star', familyIcon(EMOTE_MENU_ICONS.star, 20));
+    star.setAttribute('aria-label', starred ? t.favRemove : t.favAdd);
+    star.setAttribute('aria-pressed', String(starred));
+    star.addEventListener('mousedown', e => e.preventDefault());
+    star.addEventListener('click', () => {
+      favToggle(code);
+      acRefreshOpen();
+      pickerRedraw(star, '.kte-picker-star');
+    });
+    dock.textContent = '';
+    familyAppend(dock, familyNode('span', 'kte-picker-dock-img', img),
+      familyNode('span', 'kte-picker-dock-name', familyNode('b', '', code), familyNode('span', 'kte-src', sourceName(emote.source))), star);
+  }
+
+  // Enter in the search box puts the first result in the message.
+  function pickerInsertFirst(panel) {
+    const first = panel.querySelector('#kte-picker-content .kte-picker-btn');
+    if (first) pickerInsert(first.dataset.code);
+    return Boolean(first);
   }
 
   // The 7TV+ tab's message when it has no emotes to show. Loading is
@@ -6049,7 +6260,7 @@
     return msg;
   }
 
-  // Provider groups are alphabetical. Under a search, an exact match comes
+  // Groups are alphabetical. Under a search, an exact match comes
   // first, then names that start with the query, then the rest — the same
   // prefix-first order autocomplete uses, so `pog` puts POGGERS ahead of
   // AYAYApog.
@@ -6177,19 +6388,19 @@
     if (!parts) return null;
 
     const oldContent = panel.querySelector('#kte-picker-content');
-    const keepScroll = oldContent?.dataset.kteChannel === (channelSlug ?? '');
-    const scrollTop = keepScroll ? oldContent.scrollTop : 0;
 
     const tab = panel.querySelector('#kte-picker-tab');
     const active = tab?.getAttribute('data-active') === 'true';
 
     const query = parts.searchInput?.value ?? '';
-    // Expanded groups survive a rebuild of the same view; a new channel or
-    // search starts every group at its first page again.
-    const sameView = keepScroll && oldContent.dataset.kteQuery === query.trim().toLowerCase();
-    const content = pickerBuildContent(query, sameView ? pickerShownCounts(oldContent) : undefined);
+    if (oldContent && oldContent.dataset.kteChannel !== (channelSlug ?? '')) pickerForgetView();
+    const content = pickerBuildContent(query, pickerShownCounts(oldContent));
     content.dataset.kteChannel = channelSlug ?? '';
-    content.dataset.kteQuery = query.trim().toLowerCase();
+    // The place and an expanded group survive a rebuild of the same view; a new
+    // channel, group or search starts at the top, at the first page.
+    const sameView = oldContent?.dataset.kteChannel === content.dataset.kteChannel
+      && oldContent.dataset.kteView === content.dataset.kteView;
+    const scrollTop = sameView ? pickerScroller(oldContent)?.scrollTop ?? 0 : 0;
     content.dataset.kteEmoteVersion = String(emoteVersion);
     content.hidden = !active;
 
@@ -6202,10 +6413,18 @@
     else parts.mainGrid.appendChild(content);
 
     if (!content.hidden) {
-      content.scrollTop = scrollTop;
-      pickerAttachImageLoader(content, parts.scrollViewport);
+      pickerFit(content, parts.scrollViewport);
+      pickerScroller(content).scrollTop = scrollTop;
+      pickerAttachImageLoader(content);
     }
     return content;
+  }
+
+  // The tab is taller than Kick's own, where there is room: if that makes the
+  // box Kick puts it in scroll, it goes back to Kick's height.
+  function pickerFit(content, viewport) {
+    content.dataset.kteTall = '1';
+    if (viewport && viewport.scrollHeight > viewport.clientHeight + 1) delete content.dataset.kteTall;
   }
 
   function pickerIsActive(panel) {
@@ -6223,7 +6442,6 @@
     if (content) {
       content.hidden = !active;
       if (!active) {
-        content.style.height = '';
         if (content._kteDeferredProviderRefresh) {
           pickerMarkContentStale(content);
           content.remove();
@@ -6231,7 +6449,8 @@
           pickerDetachImageLoader(content);
         }
       } else {
-        pickerAttachImageLoader(content, parts.scrollViewport);
+        pickerFit(content, parts.scrollViewport);
+        pickerAttachImageLoader(content);
       }
     }
     for (const child of pickerNativeViews(parts, content)) {
@@ -6413,14 +6632,23 @@
   function pickerAttachSearch(panel, searchInput) {
     if (!searchInput || searchInput._ktePickerSearch) return;
     searchInput._ktePickerSearch = true;
+    const search = () => {
+      pickerSearchTimer = null;
+      if (!panel.isConnected || !pickerIsActive(panel)) return;
+      pickerRefreshContent(panel);
+      pickerApplyActiveState(panel);
+    };
     searchInput.addEventListener('input', () => {
       if (pickerSearchTimer) clearTimeout(pickerSearchTimer);
-      pickerSearchTimer = setTimeout(() => {
-        pickerSearchTimer = null;
-        if (!panel.isConnected || !pickerIsActive(panel)) return;
-        pickerRefreshContent(panel);
-        pickerApplyActiveState(panel);
-      }, PICKER_SEARCH_DELAY);
+      pickerSearchTimer = setTimeout(search, PICKER_SEARCH_DELAY);
+    });
+    searchInput.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.isComposing || !searchInput.value.trim() || !pickerIsActive(panel)) return;
+      if (pickerSearchTimer) {
+        clearTimeout(pickerSearchTimer);
+        search();
+      }
+      if (pickerInsertFirst(panel)) e.preventDefault();
     });
   }
 

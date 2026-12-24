@@ -24,7 +24,6 @@
 // ── Config for this repo ────────────────────────────────────────────────────
 var SCRIPT = 'kick-third-party-emotes.user.js';
 var EXCEPTIONS = {
-  'radius 4px': "the emote cells in Kick's old picker design",
   'font 9px':   "the favourite star over an emote cell",
   '#475054':    "inside a Kick class name copied for the picker tab's underline",
 };

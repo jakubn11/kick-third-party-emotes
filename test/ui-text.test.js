@@ -37,7 +37,7 @@ var src = ['settingsPage', 'settingsProvidersPage', 'settingsGlobalsPage', 'sett
   .map(fnSource).join('\n');
 check('the panel takes its words from uiText()', /const t = uiText\(\);/.test(src) &&
   !/'(Providers|Global emotes|Options|Recently used|Cancel|Confirm clear|Close emote settings)'/.test(src));
-var pickerSrc = ['pickerBuildButton', 'pickerBuildFooter', 'pickerBuildContent', 'pickerEmptyMessage', 'pickerBuildTab']
+var pickerSrc = ['pickerBuildButton', 'pickerBuildFooter', 'pickerBuildContent', 'pickerGroupLabel', 'pickerBuildRail', 'pickerDockShow', 'pickerEmptyMessage', 'pickerBuildTab']
   .map(fnSource).join('\n');
 check('…and so does the picker tab', !/'(Load more|Show less|Loading\.\.\.|Favourites'\, favourites|No matching emotes|Third-party emotes|7TV \/ BTTV \/ FFZ emotes)'/.test(pickerSrc) &&
   !/`(Insert|Showing|Show or hide) /.test(pickerSrc));
