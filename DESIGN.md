@@ -41,7 +41,7 @@ Three uses, and no others:
 | Emotes | The favourite star, the picker tab's face, the plus of **Load more** |
 | Side chat | The divider while it is pointed at or dragged; the chevron of the open **Show more** |
 
-Text stays white or quiet grey except where the table names it. Notices and the stream info over the video have no green.
+Text stays white or quiet grey except where the table names it. Notices over the video have no green; the stream info has it only on its viewers icon.
 
 ## Palette
 
@@ -139,7 +139,7 @@ Numbers that line up or tick (times, counts) use `font-variant-numeric: tabular-
 
 **Edge and shadow.** A surface of ours has a `1px` white `.08` edge. A menu's shadow is `0 20px 60px rgba(0,0,0,.5)`, a notice's `0 8px 28px rgba(0,0,0,.4)`. Emote panels have no edge and Kick's dialog shadow: `0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3)`. Nothing in chat or on a card has a shadow.
 
-**Stream info over the video** has no box, so it has a shadow: `text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 6px rgba(0,0,0,.5)`.
+**Text over the video without a bar behind it** (the stream info's soft, glass and clear backdrops) has a shadow: `text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 6px rgba(0,0,0,.5)`.
 
 **No blur** behind anything, and nothing dims the page. The stream stays sharp behind a menu, so a change can be seen as it is made.
 
@@ -221,7 +221,7 @@ A clone of Kick's own row, chevron included, with our icon in green. An optional
 
 kick-fullscreen-chat's stream info and overlay chat lie on moving video. The viewer sets how dark they are.
 
-- **Stream info:** two lines of text, the title and then name · category · viewers, on a gradient that fades from the edge of the video. The other backdrops (solid, glass, none) are options. No border and no green.
+- **Stream info:** one bar with round ends, `56px` tall, the surface at `.88` with the usual edge and a notice's shadow. From the start: the `44px` round picture, `6px` in; the title (`700 15px`, two lines at most) over the name (`13px`, quiet text); a `1px` × `28px` white `.14` line; the channel's rank and the viewers, each a `16px` icon and a number (`600 14px`). The rank's icon is Kick's cyan, `#6ee7f9`, the viewers' is `#4ade80`. An icon says what the number is, so there are no words beside it. Kick's buttons, when they are on, go in a row outside the bar. The other backdrops (soft gradient, glass, none) are options with the same layout.
 - **Overlay chat:** a gradient from its edge, not a box. Kick's own cards, pop-ups and message box on it stay solid.
 - **Don't cover each other.** A notice stays beside a chat docked on the left (`--kfc-video-shift`, `--kfc-control-shift`). Anything new over the video has to look for the others first.
 
