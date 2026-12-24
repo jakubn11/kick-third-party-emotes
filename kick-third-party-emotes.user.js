@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.24.2
+// @version      2.24.3
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -25,7 +25,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.24.2';
+  const VERSION = '2.24.3';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -2293,14 +2293,18 @@
   //   { page, label, value, icon }                opens another page
   //   { pick, label, checked, unpin, unpinLabel } neighbours share a track, the
   //                                               chosen one lit in green
+  //   … with { pic }                              a picture (a node) over the label
+  //   … with { level }                            a bar that high (0 to 1), lowest first; `lit` for those under the chosen one
+  //   … with { group }                            the track's name, for screen readers
   //   { tap, label, title }                       neighbours share a grid of buttons
   //   { head }                                    the name of the track under it
-  //   { flip, label, on }                         a switch
+  //   { flip, label, on, icon }                   a switch
   //   { slide, label, value, min, max, step, now }
   //   { run, label, danger, confirm, cancel }     confirm: asks once more
   //   { label, value } text   { note }   { line } divider   { node }
   //   { warn, text }                              "Kick changed something"
   //   { remove, label, value, removeLabel }       an entry in a list
+  // A page can be `{ title, strip }` instead: one row (a node) with no header.
 
   function createFamilyMenu({ id, words, host, anchor, dock = () => null, keepOpen = () => false, onToggle = () => {}, onRefresh = () => {} }) {
     let card = null;
@@ -2324,6 +2328,13 @@
       return node;
     };
 
+    const isLevel = (row) => row.level !== undefined;
+    const levelBar = (row) => {
+      const bar = familyNode('span', row.lit ? 'fm-level fm-lit' : 'fm-level');
+      bar.style.height = `${Math.round(24 + row.level * 68)}px`;
+      return bar;
+    };
+
     const renderRow = (row) => {
       if (row.line) return familyNode('div', 'fm-line');
       if (row.node) return row.node;
@@ -2339,13 +2350,13 @@
           row.icon ? familyIcon(row.icon, 20) : null, label(row), familyNode('span', 'fm-value', String(row.value ?? '')), familyIcon(FAMILY_ICONS.next, 16));
       }
       if (row.flip) {
-        const node = button(row, act(row.flip), label(row), familyNode('span', 'fm-switch', familyNode('i')));
+        const node = button(row, act(row.flip), row.icon ? familyIcon(row.icon, 20) : null, label(row), familyNode('span', 'fm-switch', familyNode('i')));
         node.setAttribute('role', 'switch');
         node.setAttribute('aria-checked', String(!!row.on));
         return node;
       }
       if (row.pick) {
-        const node = button(row, act(row.pick), label(row));
+        const node = button(row, act(row.pick), row.pic || (isLevel(row) ? levelBar(row) : null), label(row));
         node.setAttribute('aria-pressed', String(!!row.checked));
         if (!row.unpin) return node;
         const unpin = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.pin, 16));
@@ -2402,13 +2413,13 @@
       const node = familyNode('div', kind, ...cells);
       node.setAttribute('role', 'group');
       if (name) node.setAttribute('aria-label', name);
-      const columns = cells.length === 4 ? 2 : Math.min(cells.length, 3);
+      const columns = kind.includes(' ') ? cells.length : cells.length === 4 ? 2 : Math.min(cells.length, 3);
       node.style.gridTemplateColumns = `repeat(${columns}, minmax(min-content, 1fr))`;
       return node;
     };
     const renderRows = (rows) => {
       const nodes = [];
-      const kindOf = (row) => (row.pick ? 'fm-track' : row.tap ? 'fm-keys' : '');
+      const kindOf = (row) => (row.pick ? `fm-track${row.pic ? ' fm-pics' : isLevel(row) ? ' fm-scale' : ''}` : row.tap ? 'fm-keys' : '');
       let kind = '';
       let cells = [];
       let name = '';
@@ -2420,7 +2431,7 @@
       for (const row of rows.filter(Boolean)) {
         if (kindOf(row) !== kind) flush();
         kind = kindOf(row);
-        if (row.head) name = row.head;
+        if (row.head || row.group) name = row.head || row.group;
         (kind ? cells : nodes).push(renderRow(row));
       }
       flush();
@@ -2481,6 +2492,7 @@
       const before = focusables().indexOf(document.activeElement);
       const scroll = fresh ? 0 : body.scrollTop;
       const page = stack[stack.length - 1]();
+      card.classList.toggle('fm-strip', !!page.strip);
       const title = familyNode('div', 'fm-title', page.title);
       const head = familyNode('div', 'fm-bar');
       const inner = stack.length > 1;
@@ -2499,9 +2511,9 @@
       x.title = words().close;
       x.addEventListener('click', () => close());
       head.append(title, x);
-      body = familyNode('div', 'fm-body', ...renderRows(page.rows));
+      body = familyNode('div', 'fm-body', ...(page.strip ? [page.strip] : renderRows(page.rows)));
       card.setAttribute('aria-label', page.title);
-      card.replaceChildren(head, body);
+      card.replaceChildren(...(page.strip ? [body] : [head, body]));
       body.scrollTop = scroll;
       if (before >= 0) {
         const list = focusables();
@@ -2523,7 +2535,8 @@
       const inside = card.contains(active);
       // Someone writing in the chat keeps their keys.
       if (!inside && active?.closest?.('input, textarea, [contenteditable]:not([contenteditable="false"])')) return;
-      if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      const strip = card.classList.contains('fm-strip'); // one row, so its neighbours are left and right
+      if (!strip && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
         if (inside && active.type === 'range') return;
         // Kick's player would seek the stream behind the open menu.
         e.preventDefault();
@@ -2532,10 +2545,10 @@
         if (e.key === backKey && stack.length > 1) goBack();
         return;
       }
-      if (!['Tab', 'ArrowDown', 'ArrowUp'].includes(e.key)) return;
+      if (!['Tab', 'ArrowDown', 'ArrowUp', ...(strip ? ['ArrowLeft', 'ArrowRight'] : [])].includes(e.key)) return;
       const list = focusables();
       const at = list.indexOf(document.activeElement);
-      const back = e.shiftKey || e.key === 'ArrowUp';
+      const back = e.shiftKey || e.key === 'ArrowUp' || e.key === 'ArrowLeft';
       e.preventDefault();
       e.stopPropagation();
       const next = at < 0 ? (back ? list.length - 1 : 0) : (at + (back ? -1 : 1) + list.length) % list.length;
@@ -2594,6 +2607,7 @@
       open,
       close,
       refresh: () => refresh(),
+      go: (page) => { if (card) { stack.push(page); refresh(true); } },
       toggle: (page, options) => { if (card) close(); else open(page, options); },
       isOpen: () => !!card,
       contains: (el) => !!card && card.contains(el),
@@ -2684,6 +2698,17 @@
         scrollbar-width: thin;
         scrollbar-color: rgba(255,255,255,.14) transparent;
       }
+      ${root}.fm-strip {
+        display: block;
+        width: max-content;
+        max-width: calc(100vw - 24px);
+        overflow: visible;
+        border-radius: 14px;
+      }
+      ${root}.fm-strip .fm-body {
+        overflow: visible;
+        padding: 3px;
+      }
       ${root} .fm-row {
         display: flex;
         align-items: center;
@@ -2769,6 +2794,56 @@
         background-color: rgba(34,197,94,.15);
         color: #4ade80;
         font-weight: 600;
+      }
+      ${root} .fm-pics .fm-row {
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 6px;
+        padding: 6px 2px 8px;
+        font-size: 13px;
+        line-height: 1.25;
+      }
+      ${root} .fm-pics .fm-row > svg {
+        width: 100%;
+        max-width: 72px;
+        height: auto;
+      }
+      ${root} .fm-pics [aria-pressed="true"] > svg {
+        color: #4ade80;
+      }
+      ${root} .fm-pics .fm-label,
+      ${root} .fm-scale .fm-label {
+        flex: none;
+        max-width: 100%;
+      }
+      ${root} .fm-scale {
+        align-items: end;
+        padding: 14px 8px 4px;
+      }
+      ${root} .fm-scale .fm-row {
+        flex-direction: column;
+        gap: 6px;
+        padding: 0 0 6px;
+        font-size: 12px;
+      }
+      ${root} .fm-scale .fm-row,
+      ${root} .fm-scale .fm-row:hover {
+        background: none;
+      }
+      ${root} .fm-level {
+        width: 100%;
+        border-radius: 8px;
+        background: rgba(255,255,255,.08);
+      }
+      ${root} .fm-scale .fm-lit {
+        background: rgba(255,255,255,.28);
+      }
+      ${root} .fm-scale .fm-row:hover > .fm-level {
+        background: rgba(255,255,255,.4);
+      }
+      ${root} .fm-scale [aria-pressed="true"] > .fm-level,
+      ${root} .fm-scale [aria-pressed="true"]:hover > .fm-level {
+        background: #22c55e;
       }
       ${root} .fm-pair {
         display: flex;

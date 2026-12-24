@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [2.24.3] - 2026-12-24
+
+### Changed
+- The menu code all five scripts share can now show pictures, bars and a strip of steps, which the other four use. Nothing looks different here.
+
 ## [2.24.2] - 2026-12-24
 
 ### Fixed
