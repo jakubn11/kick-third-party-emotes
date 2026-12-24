@@ -2455,6 +2455,18 @@
       card.style.maxHeight = g ? `min(640px, ${innerHeight - g.y - 12}px)` : '';
     };
 
+    // The menu stays with its button: Kick's bar comes back, a banner above the
+    // player opens or closes, and none of that is a scroll or a resize.
+    const follow = (shown, seen) => {
+      if (!card || card !== shown) return;
+      const box = dock();
+      const el = box && box.getClientRects().length ? box : anchor();
+      const r = el && el.isConnected && el.getClientRects().length ? el.getBoundingClientRect() : null;
+      const at = r ? [r.left, r.top, r.right, r.bottom].map(Math.round).join() : seen;
+      if (at !== seen) place();
+      requestAnimationFrame(() => follow(shown, at));
+    };
+
     const focusables = () => Array.from(card.querySelectorAll('button, input, a[href]'))
       .filter((el) => !el.disabled && el.getClientRects().length > 0);
 
@@ -2537,6 +2549,7 @@
     };
 
     function open(page, { from = null } = {}) {
+      const fresh = !card;
       if (!card) {
         familyMenuStyles(id);
         opener = from;
@@ -2561,6 +2574,7 @@
       stack = [page];
       armed = null;
       refresh(true);
+      if (fresh) requestAnimationFrame(() => follow(card, ''));
       onToggle(true);
     }
     function close() {
