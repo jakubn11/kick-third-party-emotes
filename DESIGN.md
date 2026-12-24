@@ -151,7 +151,7 @@ Everything a script offers for the player: quality (kick-quality-saver); stream 
 - It sits in Kick's control bar, in a slot of ours: `right`, before Kick's gear, or `left`, after Kick's play button. All scripts share one slot per side, sorted by `order`: quality, stream info, layout, chat, settings on the right; back, forward on the left.
 - Neighbours in a slot form one group: `40px` tall, `14px` corners, the surface at `.88`, a hairline edge, `3px` inside. A button in it is `34px` tall and at least `40px` wide, `10px` corners, a `20px` line icon with a `2px` stroke. The skip buttons' icon is `28px`, since it has a number in it.
 - Hover and focus: white `.08`. On: green icon. Menu open: the green tint. Off: grey icon. Disabled: `opacity: .3`.
-- Kick takes the bar out of the page when it fades and builds a new one when it returns, so the buttons are put back each time. Without a bar to be found, they float in the player's top right corner while the pointer is over it.
+- Kick takes the bar out of the page when it fades and builds a new one when it returns, so the buttons are put back each time. Only when the pointer has moved over the player for four seconds without a bar (an ad) do they float in its top right corner, until it leaves. A bar that has faded is never a reason to float.
 - `aria-label` and `title` say what a press does; `aria-pressed` for a toggle, `aria-expanded` for a button with a menu.
 - Only a real press counts (`isTrusted`), and none within 350 ms of the window coming back to the front.
 - A press that is held (450 ms) or a right click may open more of the same: kick-vod-resume's other steps. The tooltip says so.
@@ -160,7 +160,7 @@ Everything a script offers for the player: quality (kick-quality-saver); stream 
 
 Every setting and list: one column of rows, with pages. Shared code: *menu*.
 
-- `340px` wide, `20px` corners, `#121417`, a hairline edge, the shadow, `12px` padding, at most `76vh` or `640px` tall. It opens above its button, clear of the seek bar (to the right from a button on the bar's left), and fades in over `.12s`. With no button to open from, it is centred.
+- `340px` wide, `20px` corners, `#121417`, a hairline edge, the shadow, `12px` padding, at most `76vh` or `640px` tall. It opens above its button, clear of the seek bar (to the right from a button on the bar's left), and fades in over `.12s`. With no button to open from, it is centred. It stays with its button when that moves.
 - **Header:** `56px`. The title on the left, a ✕ on the right; a back arrow before the title on inner pages.
 - **Rows:** `44px`, `12px` corners, white label on the left, grey value on the right. Hover and focus: white `.05`.
   - *Page:* a `20px` grey line icon, the current value and a `›`.

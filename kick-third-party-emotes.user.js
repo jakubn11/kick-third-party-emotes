@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kick Third-Party Emotes
 // @namespace    https://kick.com
-// @version      2.24.1
+// @version      2.24.2
 // @description  Adds BetterTTV, 7TV & FrankerFaceZ emotes to Kick.com chat — animated & zero-width emotes, usage-ranked autocomplete, favourites, hover previews, right-click emote menu, native picker tab with recents, and settings for providers, global sets, animation, emote size, previews & autocomplete
 // @author       jakubnl94@gmail.com
 // @license      GPL-3.0-only
@@ -25,7 +25,7 @@
   // It names the running build in the boot line and in the duplicate warning
   // below — the only way to tell which copy is running once auto-update, a
   // Greasy Fork install and a manual copy can all be in play.
-  const VERSION = '2.24.1';
+  const VERSION = '2.24.2';
 
   // ── Words in Kick's language ───────────────────────────────────────────
   // Every word the script shows, in Kick's language, English for any other:
@@ -2455,6 +2455,18 @@
       card.style.maxHeight = g ? `min(640px, ${innerHeight - g.y - 12}px)` : '';
     };
 
+    // The menu stays with its button: Kick's bar comes back, a banner above the
+    // player opens or closes, and none of that is a scroll or a resize.
+    const follow = (shown, seen) => {
+      if (!card || card !== shown) return;
+      const box = dock();
+      const el = box && box.getClientRects().length ? box : anchor();
+      const r = el && el.isConnected && el.getClientRects().length ? el.getBoundingClientRect() : null;
+      const at = r ? [r.left, r.top, r.right, r.bottom].map(Math.round).join() : seen;
+      if (at !== seen) place();
+      requestAnimationFrame(() => follow(shown, at));
+    };
+
     const focusables = () => Array.from(card.querySelectorAll('button, input, a[href]'))
       .filter((el) => !el.disabled && el.getClientRects().length > 0);
 
@@ -2537,6 +2549,7 @@
     };
 
     function open(page, { from = null } = {}) {
+      const fresh = !card;
       if (!card) {
         familyMenuStyles(id);
         opener = from;
@@ -2561,6 +2574,7 @@
       stack = [page];
       armed = null;
       refresh(true);
+      if (fresh) requestAnimationFrame(() => follow(card, ''));
       onToggle(true);
     }
     function close() {

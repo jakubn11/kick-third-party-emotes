@@ -4,6 +4,10 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
+**2.24.2** — The settings stay in place
+
+- **Fixed:** the settings stay where they opened in the chat when the page moves under them.
+
 **2.24.1** — The settings open next to other scripts
 
 - **Fixed:** with some other scripts or extensions on the page, the settings opened as an empty line.
