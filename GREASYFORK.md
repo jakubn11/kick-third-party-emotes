@@ -35,7 +35,7 @@ Full history: [CHANGELOG.md](https://github.com/jakubn11/kick-third-party-emotes
 - **Suggestions** while typing — one strip of emotes above the message box, favourites first, then your most-used emotes, with keyboard navigation
 - **Favourites** — star emotes from the right-click menu; up to 100 are kept
 - **Right-click menu** — the emote large, with favourite, copy name or image URL, its 7TV/BTTV/FFZ page, and the emote settings
-- **7TV+ picker tab** inside Kick's emote picker: Favourites, Recently used, the channel's emotes and the global ones, with search (closest names first) and **Load more** / **Show less** (40 at a time)
+- **7TV+ picker tab** inside Kick's emote picker: Favourites, Recently used, then 7TV, BetterTTV and FFZ, each in its colour, with search (closest names first) and **Load more** / **Show less** (40 at a time)
 - **Settings** — a menu opened from Kick's chat settings: turn 7TV, BTTV or FFZ off, or only their global emotes, set how animated emotes play, resize emotes in chat (24, 28 or 36 px), turn suggestions or the large preview off, and clear your recently used emotes. Changes apply instantly and carry over to your other open Kick tabs. Everything the script shows follows the language Kick is shown in (28 languages, English otherwise)
 - **Fast repeat visits** — emote sets are cached locally and refreshed in the background
 - Emotes in chat look like Kick's own; the picker's tab and the settings match the other kick-* userscripts

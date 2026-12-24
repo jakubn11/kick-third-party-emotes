@@ -57,6 +57,7 @@ The function-by-function map — in [docs/implementation-notes.md](docs/implemen
 - `size` is the `--kte-emote-size` CSS variable, not a re-render. `autocomplete: false` leaves the listeners attached and returns early. `preview: false` drops only the image.
 - Context-menu item actions stay inside the menu's guard, not their own `click` listeners.
 - **Kick keeps the pages you came from in the document, hidden**, chat input and all, so "still connected" is not "still in use". `attemptAcAttach()` (run by the chat observer) attaches to every input `acInputs()` finds and measures nothing; `acFindInput()` prefers the visible one.
+- **Picker images**: `PICKER_MAX_LOADED` never takes out an emote in view, and what it does take out is queued again once in view (`pickerEvictFarOrCapped()`): the observer won't report it.
 - **Picker tab**: `pickerBuildTab()` clones a native tab button (one with an `svg`) and swaps the icon via `pickerBuildTabIcon()`. A `data-active` the script clears on Kick's tab is remembered and put back (`pickerClearNativeActive()` / `pickerRestoreNativeActive()`). Don't hand-write it. Size lives in `flex-basis` with `width: auto`, and the floor stays above the 28px icon. Don't copy size attributes onto the icon or give it a backplate. Don't hide the strip's scrollbar.
 
 ## External APIs
@@ -135,10 +136,10 @@ The family spec is [DESIGN.md](DESIGN.md), identical in every kick-* repo and ch
 
 - Every value is a literal in `_style.textContent`. The script defines **no CSS variables** for colours; don't add `var(--kte-…)`.
 - **Emote UI is native, the settings menu and the picker tab's look are ours** (the user's rule). `#kte-ac`, `#kte-tip` and `#kte-menu` use Kick's greys, corners and hover, and must look like Kick's; no family panel, tint or provider colour in them. The chat-settings row is a clone of Kick's row; only its icon (`EMOTE_ICON`, green) is ours.
-- Providers are words in grey (`sourceName()`, `pickerSources()`), never brand colours. The favourite star is green.
+- Providers are words in grey (`sourceName()`), except in the picker tab, where each has a category in its own colour: 7TV `#4da6ff`, BetterTTV `#ff6b6b`, FFZ `#c084fc` (the user's wish; listed in `test/family-style.js`). The favourite star is green.
 - `#kte-ac` is one strip (`.kte-ac-strip`) with a line for the highlighted emote (`acShowName()`). Left / Right move only once an emote is highlighted, so they keep moving the text cursor before that.
 - `#kte-menu` heads its actions with the emote, its name and provider. Its rows are Kick's: a `20px` grey icon, `12px` corners.
-- **The picker tab** has the layout of Kick's tabs and the style of our menus (the user turned down another layout): sections Favourites, Recently used, channel, global (`pickerBuildContent()`), each a track of emotes under its name and providers (`pickerBuildSection()`). It has no settings of its own. The strip's track is drawn only in Kick's old design.
+- **The picker tab** has the layout of Kick's tabs and the style of our menus (the user turned down another layout): sections Favourites, Recently used, then one per provider in `PROVIDERS` order with its channel and global emotes together (`pickerBuildContent()`), each a track of emotes under its name and count (`pickerBuildSection()`). It has no settings of its own. The strip's track is drawn only in Kick's old design.
 - The preview goes only through `showTooltip()` / `hideTooltip()`, never a native `title`. It tracks its anchor via `tipAnchor` plus a capture-phase `scroll` listener.
 - **Settings** are the family menu (`createFamilyMenu()`, `settingsMenu`), docked where Kick's chat settings were, with `back` to them (`chatGear()`). Pages: Providers · Global emotes · Emote size · Animated emotes · Recently used, then the two switches. *Clear recently used* is there only with something to clear.
 - The code between `── Family: …` and `── End of family` is identical in all five scripts: change it everywhere at once. `test/family-style.js` compares the copies.

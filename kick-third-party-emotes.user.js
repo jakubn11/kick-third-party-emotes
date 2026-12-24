@@ -2095,6 +2095,8 @@
   // cache sweep.
 
   const PROVIDERS = ['7TV', 'BTTV', 'FFZ'];
+  // What heads a provider's category in the picker, where it isn't the short name.
+  const PROVIDER_TITLES = { BTTV: 'BetterTTV' };
   // 'always' animates everywhere, 'hover' shows still frames until the pointer
   // is on the emote, 'never' keeps them still. Only 7TV and FFZ serve a still
   // frame, so BTTV's animated emotes move in every mode.
@@ -2176,7 +2178,6 @@
   // ── State ────────────────────────────────────────────────────────────────
 
   const emoteMap = new Map(); // code → { url, source, animated, zeroWidth }
-  const channelEmoteCodes = new Set(); // the codes in emoteMap that are this channel's own
   const memoryCache = new Map(); // provider key → { ts, data }, avoids sync localStorage parse on SPA nav
   const pendingLoads = new Map(); // provider key → Promise<{ entries, degraded }>, deduplicates in-flight API fetches
 
@@ -3242,8 +3243,8 @@
       gap: 6px;
       min-width: 0;
     }
-    /* A section's name with its providers across from it, over a track of
-       emotes: what a page of choices looks like in the menus. */
+    /* A section's name with its count across from it, over a track of emotes:
+       what a page of choices looks like in the menus. */
     .kte-picker-provider {
       display: flex;
       align-items: baseline;
@@ -3259,11 +3260,14 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .kte-picker-sources {
+    .kte-picker-count {
       flex: none;
       font-size: 12px;
       font-weight: 400;
     }
+    .kte-picker-section[data-kte-source="7TV"] .kte-picker-name { color: #4da6ff; }
+    .kte-picker-section[data-kte-source="BTTV"] .kte-picker-name { color: #ff6b6b; }
+    .kte-picker-section[data-kte-source="FFZ"] .kte-picker-name { color: #c084fc; }
     /* As many 36px columns as fit, stretched to share the row's width the way
        Kick's own picker grid does. Fixed-width wrapping items left the row's
        remainder (up to a whole slot) as a gap on the right. */
@@ -3275,6 +3279,9 @@
       border-radius: 14px;
       background: rgba(255,255,255,.05);
     }
+    .kte-picker-section[data-kte-source="7TV"] .kte-picker-grid { background: rgba(77,166,255,.1); }
+    .kte-picker-section[data-kte-source="BTTV"] .kte-picker-grid { background: rgba(255,107,107,.1); }
+    .kte-picker-section[data-kte-source="FFZ"] .kte-picker-grid { background: rgba(192,132,252,.1); }
     .kte-picker-btn {
       position: relative;
       min-width: 0;
@@ -3416,17 +3423,36 @@
        row instead of folding its label. */
     .kte-picker-more,
     .kte-picker-less {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       flex: none;
       min-height: 34px;
       margin: 0;
-      padding: 0 12px;
+      padding: 0 12px 0 10px;
       border: 0;
       border-radius: 10px;
       background: rgba(255,255,255,.08);
       color: #fff;
-      font: 600 14px/1.2 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 600 14px/20px Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       white-space: nowrap;
       cursor: pointer;
+    }
+    /* A disc with a plus or a minus cut out of it. */
+    .kte-picker-more::before,
+    .kte-picker-less::before {
+      content: '';
+      flex: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background:
+        linear-gradient(#101013, #101013) center / 8px 2px no-repeat,
+        linear-gradient(#101013, #101013) center / 2px 8px no-repeat,
+        #22c55e;
+    }
+    .kte-picker-less::before {
+      background: linear-gradient(#101013, #101013) center / 8px 2px no-repeat, #a9adb5;
     }
     .kte-picker-more:hover,
     .kte-picker-more:focus-visible,
@@ -3786,7 +3812,6 @@
   // whenever a provider updates or is toggled in settings.
   function rebuildEmoteMap() {
     emoteMap.clear();
-    channelEmoteCodes.clear();
     const ranked = [...activeLoaders].sort((a, b) => loaderRank(a) - loaderRank(b));
     for (const loader of ranked) {
       if (!providerEnabled(loader.provider)) continue;
@@ -3794,9 +3819,7 @@
       const entries = loadedProviders.get(loader.key);
       if (!Array.isArray(entries)) continue;
       for (const [code, e] of entries) {
-        if (emoteMap.has(code)) continue;
-        emoteMap.set(code, e);
-        if (loader.isChannel) channelEmoteCodes.add(code);
+        if (!emoteMap.has(code)) emoteMap.set(code, e);
       }
     }
   }
@@ -5455,7 +5478,7 @@
   const PICKER_IMAGE_VIEWPORT_BUFFER = 180;
   const PICKER_IMAGE_UNLOAD_BUFFER = 200;
   // Hard cap on simultaneously loaded picker images. Even within the unload
-  // zone, anything past this count gets evicted (furthest from viewport first).
+  // zone, anything out of view past this count gets evicted (furthest first).
   // Has to be tight because in fullscreen the video player is already holding
   // a large GPU texture, so we share what's left with very little headroom.
   const PICKER_MAX_LOADED = 40;
@@ -5520,6 +5543,7 @@
     const url = safeUrl(img.dataset.kteSrc ?? '');
     if (!url) return;
     img.dataset.kteLoaded = '1';
+    delete img.dataset.kteCapped;
     img.src = url;
   }
 
@@ -5593,20 +5617,31 @@
     const unloadBottom = viewportRect.bottom + PICKER_IMAGE_UNLOAD_BUFFER;
     const center = (viewportRect.top + viewportRect.bottom) / 2;
     const survivors = [];
+    const inView = rect => rect.bottom > viewportRect.top && rect.top < viewportRect.bottom;
     content.querySelectorAll('img[data-kte-loaded="1"]').forEach(img => {
       const rect = (img.parentElement ?? img).getBoundingClientRect();
       if (rect.bottom < unloadTop || rect.top > unloadBottom) {
         pickerUnloadImg(img);
         return;
       }
-      survivors.push({ img, dist: Math.abs((rect.top + rect.bottom) / 2 - center) });
+      survivors.push({ img, seen: inView(rect), dist: Math.abs((rect.top + rect.bottom) / 2 - center) });
     });
     if (survivors.length > PICKER_MAX_LOADED) {
       survivors.sort((a, b) => b.dist - a.dist);
-      for (let i = 0; i < survivors.length - PICKER_MAX_LOADED; i++) {
-        pickerUnloadImg(survivors[i].img);
+      for (const { img, seen } of survivors.slice(0, survivors.length - PICKER_MAX_LOADED)) {
+        if (seen) continue;
+        pickerUnloadImg(img);
+        img.dataset.kteCapped = '1';
       }
     }
+    // The observer still counts an image the cap took out as intersecting, so
+    // it says nothing when that image is scrolled into view.
+    content.querySelectorAll('img[data-kte-capped]').forEach(img => {
+      if (img.dataset.kteQueued === '1' || !inView((img.parentElement ?? img).getBoundingClientRect())) return;
+      img.dataset.kteQueued = '1';
+      content._kteImageQueue.push(img);
+    });
+    pickerPumpImageQueue(content);
   }
 
   function pickerObserveButton(content, btn) {
@@ -5990,23 +6025,22 @@
 
   // `key` names the section for the shown-count restore (pickerShownCounts),
   // so it stays the same whatever language `label` is in.
-  function pickerBuildSection(label, emotes, savedShown, key = label, sources = '') {
+  function pickerBuildSection(label, emotes, savedShown, key = label) {
     const section = document.createElement('div');
     section.className = 'kte-picker-section';
     section.dataset.kteLabel = key;
+    if (PROVIDERS.includes(key)) section.dataset.kteSource = key;
 
     const hdr = document.createElement('div');
     hdr.className = 'kte-picker-provider';
     const name = document.createElement('span');
     name.className = 'kte-picker-name';
     name.textContent = label;
+    const count = document.createElement('span');
+    count.className = 'kte-picker-count';
+    count.textContent = String(emotes.length);
     hdr.appendChild(name);
-    if (sources) {
-      const from = document.createElement('span');
-      from.className = 'kte-picker-sources';
-      from.textContent = sources;
-      hdr.appendChild(from);
-    }
+    hdr.appendChild(count);
     section.appendChild(hdr);
 
     const grid = pickerBuildGrid();
@@ -6054,11 +6088,10 @@
 
     const t = uiText();
     const lower = (query ?? '').trim().toLowerCase();
-    const own = [];
-    const everywhere = [];
+    const byProvider = new Map(PROVIDERS.map(name => [name, []]));
     for (const [code, emote] of emoteMap) {
       if (lower && !code.toLowerCase().includes(lower)) continue;
-      (channelEmoteCodes.has(code) ? own : everywhere).push({ code, emote });
+      byProvider.get(sourceName(emote.source))?.push({ code, emote });
     }
 
     let any = false;
@@ -6075,13 +6108,12 @@
       sectionsContainer.appendChild(pickerBuildSection(t.recent, recent, savedShown.get('Recently used'), 'Recently used'));
     }
 
-    // As Kick heads its own: the channel's emotes, then the ones that work in
-    // every channel.
-    for (const [key, label, emotes] of [['channel', channelSlug, own], ['everywhere', t.globals, everywhere]]) {
+    // One category per provider, its channel and global emotes together.
+    for (const [name, emotes] of byProvider) {
       if (!emotes.length) continue;
       any = true;
       emotes.sort(pickerCompareEmotes(lower));
-      sectionsContainer.appendChild(pickerBuildSection(label, emotes, savedShown.get(key), key, pickerSources(emotes)));
+      sectionsContainer.appendChild(pickerBuildSection(PROVIDER_TITLES[name] ?? name, emotes, savedShown.get(name), name));
     }
 
     if (!any) {
@@ -6090,12 +6122,6 @@
       wrap.appendChild(sectionsContainer);
     }
     return wrap;
-  }
-
-  // The providers a section's emotes come from, in the family's order.
-  function pickerSources(emotes) {
-    const names = new Set(emotes.map(({ emote }) => sourceName(emote.source)));
-    return [...PROVIDERS.filter(name => names.has(name)), ...[...names].filter(name => !PROVIDERS.includes(name))].join(', ');
   }
 
   // The 7TV+ tab's message when it has no emotes to show. Loading is

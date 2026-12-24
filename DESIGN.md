@@ -38,7 +38,7 @@ Three uses, and no others:
 | Kick's chat settings | The icon of a row a script added, and the count on it |
 | VOD card | The progress line, and the check before *Watched* |
 | Chat | The check on the line about an unban, and on an unban in the history |
-| Emotes | The favourite star, the picker tab's face |
+| Emotes | The favourite star, the picker tab's face, the plus of **Load more** |
 | Side chat | The divider while it is pointed at or dragged; the chevron of the open **Show more** |
 
 Text stays white or quiet grey except where the table names it. Notices and the stream info over the video have no green.
@@ -208,7 +208,7 @@ A clone of Kick's own row, chevron included, with our icon in green. An optional
 
 - **Suggestions:** one strip of emotes above the message box, `#181b1f`, `12px` corners. Under it the highlighted emote's name, its provider and the key that inserts it. The highlighted one is on `#23272b`, as in Kick's own grid.
 - **Preview and menu:** the emote large, its name in white, its provider in grey. A right click adds the actions under it, as rows with a `20px` grey line icon, like Kick's own menus.
-- **In Kick's picker:** one section under another, as in Kick's own tabs. Each is a track (white `.05`, `14px` corners, `4px` inside) of `38px` emote cells with `10px` corners, white `.1` when pointed at. Its name stands above it in grey `600 13px`, as over any track, with its providers across from it in `12px`: words, never brand colours. A long section ends with how many it shows, in grey `12px`, and **Load more** / **Show less** as text buttons.
+- **In Kick's picker:** one section under another, as in Kick's own tabs. Each is a track (white `.05`, `14px` corners, `4px` inside) of `38px` emote cells with `10px` corners, white `.1` when pointed at. Its name stands above it in grey `600 13px`, as over any track, with how many emotes it has across from it in `12px`. Favourites and Recently used come first, then a category for each provider: 7TV in blue `#4da6ff`, BetterTTV in red `#ff6b6b`, FFZ in purple `#c084fc`. The colour is the name's and, at `.1`, the track's, and is used nowhere else. A long section ends with how many it shows, in grey `12px`, and **Load more** / **Show less** as text buttons with a `16px` disc in front: green with a plus, grey with a minus.
 
 ### VOD cards
 
