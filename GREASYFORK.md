@@ -4,6 +4,10 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
+**2.24.3** — Shared menu code
+
+- **Changed:** the menu code shared with the sibling scripts is up to date. Nothing looks different here.
+
 **2.24.2** — The settings stay in place
 
 - **Fixed:** the settings stay where they opened in the chat when the page moves under them.
