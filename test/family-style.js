@@ -24,9 +24,14 @@
 // ── Config for this repo ────────────────────────────────────────────────────
 var SCRIPT = 'kick-third-party-emotes.user.js';
 var EXCEPTIONS = {
-  'radius 4px': "the emote cells in Kick's old picker design",
   'font 9px':   "the favourite star over an emote cell",
   '#475054':    "inside a Kick class name copied for the picker tab's underline",
+  '#4da6ff':    "7TV's category in the picker",
+  '#ff6b6b':    "BetterTTV's category in the picker",
+  '#c084fc':    "FFZ's category in the picker",
+  'rgb(77,166,255)':  "the tint of 7TV's track in the picker",
+  'rgb(255,107,107)': "the tint of BetterTTV's track in the picker",
+  'rgb(192,132,252)': "the tint of FFZ's track in the picker",
 };
 
 // ── Shared code: keep everything below identical in every kick-* repo ──────

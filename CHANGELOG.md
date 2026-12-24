@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- **The emote picker's tab is sorted by provider again, each in its colour.** Under Favourites and Recently used come 7TV in blue, BetterTTV in red and FFZ in purple, each with the channel's and the global emotes together. Each section is a rounded group of emotes under its name, with how many there are across from it.
+- **Load more** and **Show less** are buttons with a plus and a minus again, in the style of the settings menus.
+
+### Fixed
+- **Emotes in the picker no longer stay blank.** The limit on loaded pictures was smaller than what fits on screen, and a picture it had dropped didn't come back when you scrolled to it.
+- **An emote picked in the picker goes where your text cursor was.** It landed in front of what you had already typed.
+
 ## [2.24.3] - 2026-12-24
 
 ### Changed

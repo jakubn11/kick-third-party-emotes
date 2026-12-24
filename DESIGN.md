@@ -14,7 +14,7 @@ Each repo's `AGENTS.md` (*UI Design System*) keeps only what is specific to that
 
 1. **Use Kick's places.** A control for the player goes in the player's control bar. A setting goes in a menu. Something that happened in chat is a line in chat. A mark on a VOD goes on its card. Nothing of ours floats over the video in a box, except a menu the viewer opened and a notice that goes by itself.
 2. **Our own look.** Menus, notices, the group in the control bar, marks on cards and lines in chat follow this file, not Kick. Flat surfaces, hairlines instead of boxes, icons without a tile behind them.
-3. **Emotes and Kick's settings are native.** The suggestions, the preview, the right-click menu and the picker tab use Kick's greys, corners and hover. A row in Kick's chat settings is a clone of Kick's own; only its icon is ours. Someone who doesn't know the script should not see where Kick ends.
+3. **Emotes in chat and Kick's settings are native.** The suggestions, the preview and the right-click menu use Kick's greys, corners and hover. Our tab in Kick's emote picker keeps the layout of Kick's own tabs, in the style of our menus. A row in Kick's chat settings is a clone of Kick's own; only its icon is ours. Someone who doesn't know the script should not see where Kick ends.
 4. **Green, in small amounts.** `#22c55e` marks what is on; a soft tint of it, with `#4ade80` text, marks what is chosen: see *Green*. Never a solid green button, panel, border or shadow. Kick's own neon `#53fc18` is never used.
 5. **Say it in words.** Notices are plain text with at most one button. No icons to decode, no cards to close.
 6. **Family colours only.** Every colour comes from the palette below, at an alpha this file documents for it. A script that needs another lists it in its `test/family-style.js` `EXCEPTIONS` with the reason.
@@ -38,10 +38,10 @@ Three uses, and no others:
 | Kick's chat settings | The icon of a row a script added, and the count on it |
 | VOD card | The progress line, and the check before *Watched* |
 | Chat | The check on the line about an unban, and on an unban in the history |
-| Emotes | The favourite star, the picker tab's face |
+| Emotes | The favourite star, the picker tab's face, the plus of **Load more** |
 | Side chat | The divider while it is pointed at or dragged; the chevron of the open **Show more** |
 
-Text stays white or quiet grey except where the table names it. Notices and the stream info over the video have no green.
+Text stays white or quiet grey except where the table names it. Notices over the video have no green; the stream info has it only on its viewers icon.
 
 ## Palette
 
@@ -135,11 +135,11 @@ Numbers that line up or tick (times, counts) use `font-variant-numeric: tabular-
 
 ## Shape and depth
 
-**Radii.** The rounder the bigger: `20px` for menus; `14px` for a track, a notice and the group in the control bar; `12px` for rows; `10px` for what sits inside a track, a notice or the bar, and for a line in chat; `8px` for a chip; `6px` for a tag; `999px` and `50%` for switches and thumbs. Emote UI has Kick's: `18px` panels, `12px` cells and rows. The one other reason to depart is an element inside Kick's own component: the emote picker's cells in Kick's old design are `4px`.
+**Radii.** The rounder the bigger: `20px` for menus; `14px` for a track, a notice and the group in the control bar; `12px` for rows; `10px` for what sits inside a track, a notice or the bar, and for a line in chat; `8px` for a chip; `6px` for a tag; `999px` and `50%` for switches and thumbs. Emote UI has Kick's: `18px` panels, `12px` cells and rows.
 
 **Edge and shadow.** A surface of ours has a `1px` white `.08` edge. A menu's shadow is `0 20px 60px rgba(0,0,0,.5)`, a notice's `0 8px 28px rgba(0,0,0,.4)`. Emote panels have no edge and Kick's dialog shadow: `0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3)`. Nothing in chat or on a card has a shadow.
 
-**Stream info over the video** has no box, so it has a shadow: `text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 6px rgba(0,0,0,.5)`.
+**Text over the video without a bar behind it** (the stream info's soft, glass and clear backdrops) has a shadow: `text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 6px rgba(0,0,0,.5)`.
 
 **No blur** behind anything, and nothing dims the page. The stream stays sharp behind a menu, so a change can be seen as it is made.
 
@@ -208,7 +208,7 @@ A clone of Kick's own row, chevron included, with our icon in green. An optional
 
 - **Suggestions:** one strip of emotes above the message box, `#181b1f`, `12px` corners. Under it the highlighted emote's name, its provider and the key that inserts it. The highlighted one is on `#23272b`, as in Kick's own grid.
 - **Preview and menu:** the emote large, its name in white, its provider in grey. A right click adds the actions under it, as rows with a `20px` grey line icon, like Kick's own menus.
-- **In Kick's picker:** sections with Kick's plain headings, Kick's cell size and hover. Providers are words, never brand colours.
+- **In Kick's picker:** one section under another, as in Kick's own tabs. Each is a track (white `.05`, `14px` corners, `4px` inside) of `38px` emote cells with `10px` corners, white `.1` when pointed at. Its name stands above it in grey `600 13px`, as over any track, with how many emotes it has across from it in `12px`. Favourites and Recently used come first, then a category for each provider: 7TV in blue `#4da6ff`, BetterTTV in red `#ff6b6b`, FFZ in purple `#c084fc`. The colour is the name's and, at `.1`, the track's, and is used nowhere else. A long section ends with how many it shows, in grey `12px`, and **Load more** / **Show less** as text buttons with a `16px` disc in front: green with a plus, grey with a minus.
 
 ### VOD cards
 
@@ -221,7 +221,7 @@ A clone of Kick's own row, chevron included, with our icon in green. An optional
 
 kick-fullscreen-chat's stream info and overlay chat lie on moving video. The viewer sets how dark they are.
 
-- **Stream info:** two lines of text, the title and then name · category · viewers, on a gradient that fades from the edge of the video. The other backdrops (solid, glass, none) are options. No border and no green.
+- **Stream info:** one bar with round ends, `56px` tall, the surface at `.88` with the usual edge and a notice's shadow. From the start: the `44px` round picture, `6px` in; the title (`700 15px`, two lines at most) over the name (`13px`, quiet text); a `1px` × `28px` white `.14` line; the channel's rank, the viewers and how long the stream has been live, each a `16px` icon and a number or a time (`600 14px`). The rank's icon is Kick's cyan, `#6ee7f9`, the viewers' is `#4ade80`, the clock's is the quiet grey `#a9adb5`. An icon says what the number is, so there are no words beside it. Kick's buttons, when they are on, go in a row outside the bar. The other backdrops (soft gradient, glass, none) are options with the same layout.
 - **Overlay chat:** a gradient from its edge, not a box. Kick's own cards, pop-ups and message box on it stay solid.
 - **Don't cover each other.** A notice stays beside a chat docked on the left (`--kfc-video-shift`, `--kfc-control-shift`). Anything new over the video has to look for the others first.
 
