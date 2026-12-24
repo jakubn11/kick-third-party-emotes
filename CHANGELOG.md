@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 - **The emote picker's tab has the look of the settings menus.** Each section is a rounded group of emotes under its name, with its providers across from it, and **Load more** / **Show less** are proper buttons. The sections, their order, the size of the emotes and the search are as they were.
 
+### Fixed
+- **An emote picked in the picker goes where your text cursor was.** It landed in front of what you had already typed.
+
 ## [2.24.3] - 2026-12-24
 
 ### Changed

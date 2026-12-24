@@ -5892,9 +5892,43 @@
     return footer;
   }
 
+  // Where the text cursor last was in a chat input. Opening the picker moves the
+  // focus to its search box, and focusing a contenteditable again puts the
+  // cursor at its start, in front of what is already typed.
+  let inputCaret = null;
+
+  function rememberInputCaret() {
+    const sel = window.getSelection();
+    const node = sel?.rangeCount ? sel.focusNode : null;
+    const el = (node?.nodeType === Node.TEXT_NODE ? node.parentElement : node)?.closest?.('[contenteditable]');
+    if (el?._kteAC) inputCaret = { el, node, offset: sel.focusOffset };
+  }
+
+  document.addEventListener('selectionchange', rememberInputCaret);
+
+  function restoreInputCaret(el) {
+    const sel = window.getSelection();
+    if (!sel) return;
+    if (inputCaret?.el === el && el.contains(inputCaret.node)) {
+      const { node, offset } = inputCaret;
+      const length = node.nodeType === Node.TEXT_NODE ? node.data.length : node.childNodes.length;
+      sel.collapse(node, Math.min(offset, length));
+      return;
+    }
+    // Kick rebuilt the text since, or it was never focused: after the last of it.
+    let last = el;
+    while (last.lastChild) last = last.lastChild;
+    if (last.nodeType === Node.TEXT_NODE) sel.collapse(last, last.data.length);
+    else {
+      sel.selectAllChildren(el);
+      sel.collapseToEnd();
+    }
+  }
+
   function pickerInsert(code) {
     const el = acFindInput();
     if (!el) return;
+    const wasFocused = el.contains(document.activeElement);
     el.focus();
     if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
       const pos = el.selectionStart ?? el.value.length;
@@ -5907,6 +5941,7 @@
       el.setSelectionRange(newPos, newPos);
       el.dispatchEvent(new Event('input', { bubbles: true }));
     } else {
+      if (!wasFocused) restoreInputCaret(el);
       const sel = window.getSelection();
       const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
       const before = range?.startContainer.nodeType === Node.TEXT_NODE
