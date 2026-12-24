@@ -34,10 +34,10 @@ Three uses, and no others:
 | Where | What is green |
 |---|---|
 | Control bar | Solid: the icon of a button that is on. Tint: the button whose menu is open |
-| Menu | Solid: a switch that is on, a slider up to its thumb. Tint: the chosen option in a track |
+| Menu | Solid: a switch that is on, a slider up to its thumb. the bar of the chosen quality. Tint: the chosen option or picture in a track, the skip step pointed at |
 | Kick's chat settings | The icon of a row a script added, and the count on it |
 | VOD card | The progress line, and the check before *Watched* |
-| Chat | The check on the line about an unban |
+| Chat | The check on the line about an unban, and on an unban in the history |
 | Emotes | The favourite star, the picker tab's face |
 | Side chat | The divider while it is pointed at or dragged; the chevron of the open **Show more** |
 
@@ -62,13 +62,13 @@ White alphas (`rgba(255,255,255,…)`):
 
 | Alpha | Use |
 |---|---|
-| `.05` | The hover wash in menus; the track behind options; the box of a line in chat |
-| `.08` | Hairlines: the edge of a menu, notice or bar group, the line between rows. The fill of a text button and of a tag in chat |
+| `.05` | The hover wash in menus; the track behind options and pictures; the box of a line in chat |
+| `.08` | Hairlines: the edge of a menu, notice or bar group, the line between rows. The fill of a text button, of a tag in chat, and of a quality bar above the chosen one |
 | `.1` | The hover in Kick's control bar and emote grid, which mirrors Kick's own |
-| `.14` | A text button when pointed at; scrollbar thumb; the side chat's divider at rest |
+| `.14` | A text button when pointed at; scrollbar thumb; the side chat's divider at rest; the short lines in the skip strip |
 | `.18` | A switch track when off; a slider after its thumb |
-| `.28` | The rest of a progress line; disabled text |
-| `.4` | The thin dividers in kick-fullscreen-chat's overlay chat |
+| `.28` | The rest of a progress line; disabled text; a quality bar below the chosen one |
+| `.4` | The thin dividers in kick-fullscreen-chat's overlay chat; a quality bar pointed at |
 
 Green (`rgba(34,197,94,…)`):
 
@@ -126,7 +126,8 @@ Always the family stack: `Inter, "Inter Fallback", system-ui, -apple-system, "Se
 | `600 14px/24px` | Chips on a VOD card |
 | `600 14px/1.3` | An emote's name |
 | `400 13px/1.4` | A moderation line in chat (Kick's own chat size) |
-| `12px` | Notes under rows; the tag after a removed message, in `600` |
+| `13px` | The word under a picture; a deleted message in the history |
+| `12px` | Notes under rows; the word under a quality bar; the count on a filter; times and moderators in the history; the tag after a removed message, in `600` |
 
 Numbers that line up or tick (times, counts) use `font-variant-numeric: tabular-nums`.
 
@@ -146,15 +147,16 @@ Numbers that line up or tick (times, counts) use `font-variant-numeric: tabular-
 
 ### Bar button
 
-Everything a script offers for the player: quality (kick-quality-saver); stream info, layout, chat and settings (kick-fullscreen-chat); 30 seconds back and forward (kick-vod-resume). Shared code: *the player's control bar*.
+Everything a script offers for the player: quality (kick-quality-saver); chat and layout (kick-fullscreen-chat); 30 seconds back and forward (kick-vod-resume). Shared code: *the player's control bar*.
 
-- It sits in Kick's control bar, in a slot of ours: `right`, before Kick's gear, or `left`, after Kick's play button. All scripts share one slot per side, sorted by `order`: quality, stream info, layout, chat, settings on the right; back, forward on the left.
+- It sits in Kick's control bar, in a slot of ours: `right`, before Kick's gear, or `left`, after Kick's play button. All scripts share one slot per side, sorted by `order`: quality, chat, layout on the right; back, forward on the left.
 - Neighbours in a slot form one group: `40px` tall, `14px` corners, the surface at `.88`, a hairline edge, `3px` inside. A button in it is `34px` tall and at least `40px` wide, `10px` corners, a `20px` line icon with a `2px` stroke. The skip buttons' icon is `28px`, since it has a number in it.
 - Hover and focus: white `.08`. On: green icon. Menu open: the green tint. Off: grey icon. Disabled: `opacity: .3`.
 - Kick takes the bar out of the page when it fades and builds a new one when it returns, so the buttons are put back each time. Only when the pointer has moved over the player for four seconds without a bar (an ad) do they float in its top right corner, until it leaves. A bar that has faded is never a reason to float.
 - `aria-label` and `title` say what a press does; `aria-pressed` for a toggle, `aria-expanded` for a button with a menu.
 - Only a real press counts (`isTrusted`), and none within 350 ms of the window coming back to the front.
-- A press that is held (450 ms) or a right click may open more of the same: kick-vod-resume's other steps. The tooltip says so.
+- A button whose menu is a whole page of settings may have its name beside the icon (**Layout**).
+- A press that is held (450 ms) or a right click may open more of the same: kick-vod-resume's skip strip. The tooltip says so.
 
 ### Menu
 
@@ -165,18 +167,22 @@ Every setting and list: one column of rows, with pages. Shared code: *menu*.
 - **Rows:** `44px`, `12px` corners, white label on the left, grey value on the right. Hover and focus: white `.05`.
   - *Page:* a `20px` grey line icon, the current value and a `›`.
   - *Choice:* the options sit side by side in a track (white `.05`, `14px` corners, `4px` inside), three to a line, or two by two when there are four. The chosen one has the green tint, `aria-pressed="true"`. A page with more than one track names each above it, `600 13px` grey.
-  - *Buttons:* things to do rather than choose (the skip steps) use the same grid without the track, each on white `.08`.
-  - *Switch:* `42×24px`; green track when on, white `.18` when off, a white `18px` thumb. The whole row flips it.
+  - *Pictures:* a choice that is easier seen than read is drawn: a small line picture over a `13px` word, in one track (kick-fullscreen-chat's four layouts). Grey, `#4ade80` on the tint when chosen.
+  - *Scale:* a choice with an order is a row of bars in one track, lowest first, each higher than the last (`24px` to `92px`, `8px` corners) with a `12px` word under it: kick-quality-saver's qualities. The chosen bar is solid green, those below it white `.28`, those above it `.08`; with none chosen all are `.08`. What isn't on the scale (Auto, Off) is a track under it.
+  - *Buttons:* things to do rather than choose use the same grid without the track, each on white `.08`.
+  - *Switch:* `42×24px`; green track when on, white `.18` when off, a white `18px` thumb. The whole row flips it. It may have a `20px` grey line icon, as a page row does.
   - *Slider:* full width under its label, a `4px` line, green up to a white `18px` thumb, its value in white `600`.
   - *Action:* its words. A destructive one is `#fca5a5`; the first press arms it and the row splits into two buttons: the confirm words on red `.18`, and **Cancel**. Esc, Cancel or leaving the page disarms it. It isn't shown when there is nothing to clear.
   - *Value only:* no hover, since it isn't a control.
   - *Note:* `12px` grey, under the row it explains.
 - A `1px` line separates groups. A longer list of switches is a page.
+- **Strip:** a menu that is one row of steps has no header: as wide as its steps, `14px` corners, `3px` inside, `40px` steps in `600 14px`. The step pointed at has the green tint, and what it leads to stands in a small label above it. kick-vod-resume's skip strip: back on the left, forward on the right, the settings last. The press that opened it can slide to a step and let go there.
 - **Order:** what applies right now · the choices · saved data with its destructive action · options, debug last.
 - **Empty state:** centred grey text in place of the list.
 - **Closing:** ✕, Esc, a click outside, leaving the page, entering or leaving fullscreen. Focus stays inside while open, arrow keys move between rows, and it returns to the button.
 - **Kick-changed warning** (the self-check's result): first on the first page, only while a part has stopped working. Amber `.12`, a `1px` amber `.35` border, `12px` corners, an amber "!".
-- A list with filters (Moderation history) has them as a track under the header.
+- A list with filters (Moderation history) has them as a track under the header, each with how many it holds.
+- **Moderation history** is grouped by person, the latest action first: the name in white `600`, then a row per action with a `24px` round icon on white `.05`, the action in its colour, the moderator and time in grey on the right, and a deleted message's words under it.
 
 ### Notice
 
@@ -206,7 +212,7 @@ A clone of Kick's own row, chevron included, with our icon in green. An optional
 
 ### VOD cards
 
-- **Chip:** `24px` tall, `8px` corners, the surface at `.88`, `600 14px` white, `6px` in from the corner Kick leaves free. It says where you stopped, or *Watched* with a green check.
+- **Chip:** `24px` tall, `8px` corners, the surface at `.88`, `600 14px` white, `6px` in from the corner Kick leaves free. It says how much is left (*1h 38m left*), or *Watched* with a green check. When the length isn't known it says where you stopped.
 - **Progress:** a `4px` line along the picture's bottom edge, green on white `.28`.
 - **Watched:** the picture is dimmed with `rgba(9,11,15,.6)`, until it is pointed at.
 - **Mark watched / unwatched** takes the chip's place while the card is pointed at: `#121417`, `8px` corners.
