@@ -57,6 +57,7 @@ Open Kick's emote picker and choose the **7TV+** tab to browse and search; the s
 
 - `@grant GM_xmlhttpRequest` and `@grant GM.xmlHttpRequest` (the same function under Greasemonkey 4's name), used only to fetch emote lists from `api.betterttv.net`, `7tv.io` and `api.frankerfacez.com`, the three hosts in `@connect`. Those requests are sent without cookies.
 - Emote images are ordinary page images, loaded only from `cdn.betterttv.net`, `cdn.7tv.app` and `cdn.frankerfacez.com`. They don't go through the grant.
+- What the emote sites can see: like any site your browser loads something from, they get your IP address, and from the emote set asked for they can tell which channel you have open. Your chat messages and your Kick login are never sent to them.
 - `@grant GM_registerMenuCommand`, used only to add **Emote settings** to your userscript manager's menu.
 - Settings (`kte_v2_settings`), favourites (`kte_v2_favs`), emote usage counts (`kte_v2_usage`) and the emote-set cache (`kte_v5_*` keys) are kept in `localStorage` and never leave your machine. No analytics, no tracking.
 
