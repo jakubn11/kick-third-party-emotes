@@ -298,5 +298,5 @@ Before committing any change, always:
 - Parts: chat messages, the channel lookup, the picker tab, the chat settings row and suggestions. Drawn by `panelKickNote()` under the panel's header.
 - **Channel lookup:** `KICK_CHANNEL_APIS` lists v2, then v1 (checked live 2026-12-22: v1 also has `user_id` and `user.username`). Both answering 404 while the channel's chat is on the page is a moved address, not a missing channel, so it rejects and the cached sets stay.
 - **Messages:** `messageSelector()` falls back to whole rows (`setMsgRowFallback()`), skipping every button in them.
-- **Picker:** `pickerPanelByParts()` finds a renamed panel around its `emote-picker-section-*` sections.
+- **Picker:** `pickerPanelByParts()` finds a renamed panel around its `emote-picker-section-*` sections. It reads the whole page, so the chat observer asks through `lookForRenamedPicker()`, at most every 500 ms: on every message it was a third of the script's cost in a busy chat (2026-12-28).
 - **Settings row:** a menu with no `ChevronRight` is looked up by shape, only after a click on the chat gear, 500 ms later; the verdict falls at 1500 ms. **Emote settings** in the right-click menu is the way in that needs nothing from Kick's menu.
