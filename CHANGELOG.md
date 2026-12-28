@@ -7,7 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Changed
-- **The emote picker's tab is sorted by provider again, each in its colour.** Under Favourites and Recently used come 7TV in blue, BetterTTV in red and FFZ in purple, each with the channel's and the global emotes together. Each section is a rounded group of emotes under its name, with how many there are across from it.
+- **A new look, based on the original one.** Menus are dark cards again, with a box for each subject, white titles, green icons and a green outline on what you chose.
+- **The settings are one page**, with the providers as buttons in their colours. Recently used still has a page of its own.
+- **Suggestions, the preview and the right-click menu** are cards in the same style, with green icons in the menu.
+- **The emote picker's tab is sorted by provider again.** Under Favourites and Recently used come 7TV, BetterTTV and FFZ, each in a box with a dot in its colour, and with the channel's and the global emotes together.
 - **Load more** and **Show less** are buttons with a plus and a minus again, in the style of the settings menus.
 - The script's `@author` is now the GitHub username, `jakubn11`.
 - The Greasy Fork page says what the emote sites can see: your IP address and which channel you have open.

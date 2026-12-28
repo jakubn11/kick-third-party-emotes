@@ -94,7 +94,7 @@ check('init() adds the row at startup, after starting the observer', observerAt 
   globalThis.chatSettingsRowOpen = () => {};
   loadConst(['CHAT_SETTINGS_ROW_LABELS']);
   loadConst(['FAMILY_SVG_NS', 'EMOTE_ICON']);
-  load(['familyIcon', 'kickLang', 'chatSettingsRowLabel', 'chatSettingsBuildRow']);
+  load(['familyIcon', 'emoteIcon', 'kickLang', 'chatSettingsRowLabel', 'chatSettingsBuildRow']);
 
   var li = new Node('li', 'h-10 px-1.5');
   var div = li.appendChild(new Node('div', 'flex items-center hover:bg-surface-tint rounded'));

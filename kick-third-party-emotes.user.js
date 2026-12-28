@@ -2288,21 +2288,24 @@
   }
 
   // ── Family: menu ───────────────────────────────────────────────────────────
-  // A card with a title, a ✕ and one column of rows. `page` functions return
-  // `{ title, rows }` and are called again on every refresh, so a row never has
-  // to be kept in step by hand. Rows:
+  // A card with a header (an icon, a title and a line saying what is set now) and
+  // boxes of rows. `page` functions return `{ title, icon, status, more, rows }`
+  // and are called again on every refresh, so a row never has to be kept in step
+  // by hand. Rows:
+  //   { head, tag, columns }                      starts a box: its name, a value beside it,
+  //                                               how many choices go side by side
+  //   { line }                                    ends the box: what follows stands apart
   //   { page, label, value, icon }                opens another page
-  //   { pick, label, checked, unpin, unpinLabel } neighbours share a track, the
-  //                                               chosen one lit in green
+  //   { pick, label, checked }                    neighbours share a grid, the chosen one
+  //                                               outlined in green
   //   … with { pic }                              a picture (a node) over the label
-  //   … with { level }                            a bar that high (0 to 1), lowest first; `lit` for those under the chosen one
-  //   … with { group }                            the track's name, for screen readers
-  //   { tap, label, title }                       neighbours share a grid of buttons
-  //   { head }                                    the name of the track under it
+  //   … with { wide }                             the last one: a whole line rather than
+  //                                               alone at the start of one
   //   { flip, label, on, icon }                   a switch
+  //   … with { chip, colour }                     a choice that goes on and off by itself
   //   { slide, label, value, min, max, step, now }
-  //   { run, label, danger, confirm, cancel }     confirm: asks once more
-  //   { label, value } text   { note }   { line } divider   { node }
+  //   { run, label, danger, confirm, cancel }     a button; confirm: asks once more
+  //   { label, value } text   { note }   { node }
   //   { warn, text }                              "Kick changed something"
   //   { remove, label, value, removeLabel }       an entry in a list
   // A page can be `{ title, strip }` instead: one row (a node) with no header.
@@ -2329,17 +2332,8 @@
       return node;
     };
 
-    const isLevel = (row) => row.level !== undefined;
-    const levelBar = (row) => {
-      const bar = familyNode('span', row.lit ? 'fm-level fm-lit' : 'fm-level');
-      bar.style.height = `${Math.round(24 + row.level * 68)}px`;
-      return bar;
-    };
-
     const renderRow = (row) => {
-      if (row.line) return familyNode('div', 'fm-line');
       if (row.node) return row.node;
-      if (row.head) return familyNode('div', 'fm-group', row.head);
       if (row.note) return familyNode('div', 'fm-note', row.note);
       if (row.warn) {
         const node = familyNode('div', 'fm-warn', familyNode('b', '', row.warn), familyNode('span', '', row.text));
@@ -2350,26 +2344,18 @@
         return button(row, () => { armed = null; stack.push(row.page); refresh(true); },
           row.icon ? familyIcon(row.icon, 20) : null, label(row), familyNode('span', 'fm-value', String(row.value ?? '')), familyIcon(FAMILY_ICONS.next, 16));
       }
+      if (row.pick || row.chip) {
+        const node = button(row, act(row.pick || row.flip), row.pic || null, label(row));
+        node.classList.add('fm-chip');
+        if (row.pic) node.classList.add('fm-pic');
+        if (row.colour) node.style.setProperty('--fm-colour', row.colour);
+        node.setAttribute('aria-pressed', String(!!(row.pick ? row.checked : row.on)));
+        return node;
+      }
       if (row.flip) {
         const node = button(row, act(row.flip), row.icon ? familyIcon(row.icon, 20) : null, label(row), familyNode('span', 'fm-switch', familyNode('i')));
         node.setAttribute('role', 'switch');
         node.setAttribute('aria-checked', String(!!row.on));
-        return node;
-      }
-      if (row.pick) {
-        const node = button(row, act(row.pick), row.pic || (isLevel(row) ? levelBar(row) : null), label(row));
-        node.setAttribute('aria-pressed', String(!!row.checked));
-        if (!row.unpin) return node;
-        const unpin = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.pin, 16));
-        unpin.title = row.unpinLabel;
-        unpin.setAttribute('aria-label', row.unpinLabel);
-        unpin.addEventListener('click', act(row.unpin));
-        return familyNode('div', 'fm-pair', node, unpin);
-      }
-      if (row.tap) {
-        const node = button(row, act(row.tap), label(row));
-        node.title = row.title;
-        node.setAttribute('aria-label', row.title);
         return node;
       }
       if (row.slide) {
@@ -2399,44 +2385,68 @@
           if (!row.confirm || isArmed) { act(row.run)(); return; }
           armed = row.label;
           refresh();
-        }, familyNode('span', 'fm-label', isArmed ? row.confirm : row.label), value(row));
+        }, familyNode('span', 'fm-label', isArmed ? row.confirm : row.label));
+        node.classList.add('fm-chip');
         if (row.danger) node.classList.add('fm-danger');
         if (!isArmed) return node;
         node.classList.add('fm-armed');
         const cancel = button(row, act(() => {}), familyNode('span', 'fm-label', row.cancel));
+        cancel.classList.add('fm-chip');
         return familyNode('div', 'fm-two', node, cancel);
       }
       return familyNode('div', 'fm-row fm-static', label(row), value(row));
     };
 
-    // Four go two by two, so none is left alone on a line.
-    const grid = (kind, name, cells) => {
-      const node = familyNode('div', kind, ...cells);
-      node.setAttribute('role', 'group');
-      if (name) node.setAttribute('aria-label', name);
-      const columns = kind.includes(' ') ? cells.length : cells.length === 4 ? 2 : Math.min(cells.length, 3);
-      node.style.gridTemplateColumns = `repeat(${columns}, minmax(min-content, 1fr))`;
-      return node;
-    };
+    // Boxes of rows. What needs no box (a warning, a list, a button on its own)
+    // stands between them.
+    let grids = [];
     const renderRows = (rows) => {
       const nodes = [];
-      const kindOf = (row) => (row.pick ? `fm-track${row.pic ? ' fm-pics' : isLevel(row) ? ' fm-scale' : ''}` : row.tap ? 'fm-keys' : '');
-      let kind = '';
-      let cells = [];
-      let name = '';
-      const flush = () => {
-        if (cells.length) nodes.push(grid(kind, name, cells));
-        cells = [];
-        name = '';
+      let box = null;
+      let head = {};
+      let cells = null;
+      const startBox = (row) => {
+        head = row;
+        box = familyNode('div', 'fm-box', row.head
+          ? familyNode('div', 'fm-group', familyNode('span', 'fm-label', row.head), row.tag ? familyNode('span', 'fm-tag', row.tag) : null)
+          : null);
+        nodes.push(box);
       };
       for (const row of rows.filter(Boolean)) {
-        if (kindOf(row) !== kind) flush();
-        kind = kindOf(row);
-        if (row.head || row.group) name = row.head || row.group;
-        (kind ? cells : nodes).push(renderRow(row));
+        const chip = row.pick || row.chip;
+        if (!chip || row.head) cells = null;
+        if (row.line) { box = null; continue; }
+        if (row.head) { startBox(row); continue; }
+        if (!box && (row.warn || row.node || row.note || row.run)) {
+          nodes.push(renderRow(row));
+          continue;
+        }
+        if (!box) startBox({});
+        if (chip && !cells) {
+          cells = familyNode('div', 'fm-grid');
+          cells.setAttribute('role', 'group');
+          if (head.head) cells.setAttribute('aria-label', head.head);
+          grids.push({ node: cells, columns: head.columns || 0, wide: false });
+          box.appendChild(cells);
+        }
+        if (row.wide) grids[grids.length - 1].wide = true;
+        (cells || box).appendChild(renderRow(row));
       }
-      flush();
       return nodes;
+    };
+    // As many choices side by side as asked for, or as few as their words need in
+    // the language Kick is shown in.
+    const fit = () => {
+      for (const { node, columns, wide } of grids) {
+        const cells = Array.from(node.children);
+        const most = columns || (cells.length > 4 ? 3 : cells.length);
+        const last = cells[cells.length - 1];
+        for (const n of [most, 3, 2, 1].filter((k, i) => !i || (k < most && !(k === 3 && cells.length === 4)))) {
+          node.style.gridTemplateColumns = `repeat(${n}, minmax(min-content, 1fr))`;
+          last.style.gridColumn = wide && n > 1 && cells.length % n === 1 ? '1 / -1' : '';
+          if (!(node.scrollWidth > node.clientWidth)) break;
+        }
+      }
     };
 
     const place = () => {
@@ -2494,7 +2504,9 @@
       const scroll = fresh ? 0 : body.scrollTop;
       const page = stack[stack.length - 1]();
       card.classList.toggle('fm-strip', !!page.strip);
-      const title = familyNode('div', 'fm-title', page.title);
+      const status = page.status || page.more ? familyNode('div', 'fm-status',
+        page.status ? familyNode('b', '', String(page.status)) : null, page.status && page.more ? ' · ' : null, page.more) : null;
+      const title = familyNode('div', 'fm-names', familyNode('div', 'fm-title', page.title), status);
       const head = familyNode('div', 'fm-bar');
       const inner = stack.length > 1;
       if (inner || page.back) {
@@ -2506,15 +2518,19 @@
           else { close(); page.back(); }
         });
         head.append(back);
+      } else if (page.icon) {
+        head.append(familyNode('span', 'fm-mark', Array.isArray(page.icon) ? familyIcon(page.icon, 20) : page.icon));
       }
       const x = familyNode('button', 'fm-icon', familyIcon(FAMILY_ICONS.close, 18));
       x.setAttribute('aria-label', words().close);
       x.title = words().close;
       x.addEventListener('click', () => close());
       head.append(title, x);
+      grids = [];
       body = familyNode('div', 'fm-body', ...(page.strip ? [page.strip] : renderRows(page.rows)));
       card.setAttribute('aria-label', page.title);
       card.replaceChildren(...(page.strip ? [body] : [head, body]));
+      fit();
       body.scrollTop = scroll;
       if (before >= 0) {
         const list = focusables();
@@ -2636,7 +2652,7 @@
         z-index: 2147483647;
         display: grid;
         grid-template-rows: auto minmax(0, 1fr);
-        width: min(340px, calc(100vw - 24px));
+        width: min(348px, calc(100vw - 24px));
         max-height: 76vh;
         overflow: hidden;
         border: 1px solid rgba(255,255,255,.08);
@@ -2644,7 +2660,7 @@
         background: #121417;
         box-shadow: 0 20px 60px rgba(0,0,0,.5);
         color: #fff;
-        font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font: 500 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         text-align: start;
         animation: fm-in .12s ease-out;
       }
@@ -2670,18 +2686,42 @@
       ${root} .fm-bar {
         display: flex;
         align-items: center;
-        gap: 6px;
-        min-height: 56px;
-        padding: 4px 10px 0 20px;
+        gap: 12px;
+        padding: 16px 16px 12px;
       }
-      ${root} .fm-title {
+      ${root} .fm-mark {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: rgba(34,197,94,.14);
+        color: #22c55e;
+      }
+      ${root} .fm-mark > svg {
+        width: 20px;
+        height: 20px;
+      }
+      ${root} .fm-names {
         flex: 1;
         min-width: 0;
-        font: 600 17px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      ${root} .fm-title {
+        font: 600 17px/1.25 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
         letter-spacing: -.2px;
       }
-      ${root} .fm-bar > .fm-icon:first-child {
-        margin-inline-start: -12px;
+      ${root} .fm-status {
+        overflow: hidden;
+        color: #a9adb5;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      ${root} .fm-status > b {
+        color: #4ade80;
+        font-weight: 600;
       }
       ${root} .fm-icon {
         display: grid;
@@ -2690,12 +2730,25 @@
         width: 36px;
         height: 36px;
         padding: 0;
-        border-radius: 10px;
+        border-radius: 12px;
+      }
+      ${root} .fm-icon:hover,
+      ${root} .fm-icon:focus-visible,
+      ${root} .fm-bar > .fm-icon {
+        background-color: rgba(255,255,255,.08);
+      }
+      ${root} .fm-bar > .fm-icon:hover,
+      ${root} .fm-bar > .fm-icon:focus-visible {
+        background-color: rgba(255,255,255,.14);
       }
       ${root} .fm-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        gap: 10px;
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: 4px 12px 12px;
+        padding: 0 16px 16px;
         scrollbar-width: thin;
         scrollbar-color: rgba(255,255,255,.14) transparent;
       }
@@ -2707,26 +2760,65 @@
         border-radius: 14px;
       }
       ${root}.fm-strip .fm-body {
+        display: block;
         overflow: visible;
         padding: 3px;
+      }
+      ${root} .fm-box {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        padding: 8px 14px;
+        border-radius: 14px;
+        background: rgba(255,255,255,.05);
+      }
+      ${root} .fm-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 36px;
+        font-weight: 600;
+      }
+      ${root} .fm-tag,
+      ${root} .fm-head > .fm-value {
+        flex: none;
+        max-width: 60%;
+        overflow: hidden;
+        padding: 3px 8px;
+        border-radius: 8px;
+        background: rgba(34,197,94,.14);
+        color: #4ade80;
+        font: 600 12px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-variant-numeric: tabular-nums;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       ${root} .fm-row {
         display: flex;
         align-items: center;
         gap: 12px;
         width: 100%;
-        min-height: 44px;
-        padding: 6px 8px;
-        border-radius: 12px;
+        min-height: 40px;
+        padding: 4px 8px;
+        border-radius: 11px;
+      }
+      /* The wash of a row pointed at reaches past its words, which line up with
+         the box's name. */
+      ${root} .fm-box > .fm-row:not(.fm-chip) {
+        width: calc(100% + 16px);
+        margin-inline: -8px;
+      }
+      ${root} button.fm-row:hover,
+      ${root} button.fm-row:focus-visible {
+        background-color: rgba(255,255,255,.05);
       }
       ${root} .fm-row > svg:first-child {
-        color: #a9adb5;
+        color: #22c55e;
       }
       ${root} .fm-label {
         flex: 1;
         min-width: 0;
       }
-      ${root} .fm-value {
+      ${root} .fm-row > .fm-value {
         flex: none;
         max-width: 50%;
         color: #a9adb5;
@@ -2739,144 +2831,81 @@
         margin-inline-start: -8px;
         color: #a9adb5;
       }
-      ${root} .fm-head > .fm-value {
-        color: #fff;
-        font-weight: 600;
-      }
       ${root} .fm-static {
         cursor: default;
       }
+      ${root} .fm-static > .fm-value {
+        padding: 4px 8px;
+        border-radius: 8px;
+        background: rgba(255,255,255,.08);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+      }
       ${root} .fm-static > .fm-icon {
-        margin: -4px -4px -4px 0;
+        margin: -2px -8px;
         color: #a9adb5;
       }
-      ${root} button.fm-row:hover,
-      ${root} button.fm-row:focus-visible,
-      ${root} .fm-icon:hover,
-      ${root} .fm-icon:focus-visible {
-        background-color: rgba(255,255,255,.05);
-      }
-      ${root} .fm-track,
-      ${root} .fm-keys {
+      ${root} .fm-grid {
         display: grid;
-        gap: 4px;
-        margin: 4px 4px 10px;
-      }
-      ${root} .fm-track {
-        padding: 4px;
-        border-radius: 14px;
-        background: rgba(255,255,255,.05);
-      }
-      ${root} .fm-keys {
         gap: 8px;
+        padding: 4px 0 6px;
       }
-      ${root} .fm-track .fm-row,
-      ${root} .fm-keys .fm-row {
+      ${root} button.fm-chip {
         justify-content: center;
-        min-height: 40px;
         padding: 4px 6px;
-        border-radius: 10px;
+        border: 1.5px solid transparent;
+        background-color: rgba(255,255,255,.08);
+        font: 600 13px/1.25 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-variant-numeric: tabular-nums;
         text-align: center;
       }
-      ${root} .fm-keys .fm-row,
-      ${root} .fm-two > .fm-row {
-        background-color: rgba(255,255,255,.08);
-        font-weight: 600;
-      }
-      ${root} .fm-keys .fm-row:hover,
-      ${root} .fm-keys .fm-row:focus-visible,
-      ${root} .fm-two > .fm-row:hover,
-      ${root} .fm-two > .fm-row:focus-visible {
+      ${root} button.fm-chip:hover,
+      ${root} button.fm-chip:focus-visible {
         background-color: rgba(255,255,255,.14);
       }
-      ${root} .fm-track > [aria-pressed="true"],
-      ${root} .fm-track > .fm-pair {
-        border-radius: 10px;
-        background-color: rgba(34,197,94,.15);
-        color: #4ade80;
-        font-weight: 600;
+      ${root} button.fm-chip[aria-pressed="true"] {
+        border-color: var(--fm-colour, #22c55e);
+        background-color: rgba(34,197,94,.14);
       }
-      ${root} .fm-pics .fm-row {
+      ${root} button.fm-chip[aria-pressed="true"]:hover {
+        background-color: rgba(34,197,94,.18);
+      }
+      ${root} button.fm-chip[style*="--fm-colour"][aria-pressed="true"] {
+        background-color: color-mix(in srgb, var(--fm-colour) 14%, transparent);
+      }
+      ${root} button.fm-pic {
         flex-direction: column;
         justify-content: flex-start;
         gap: 6px;
-        padding: 6px 2px 8px;
-        font-size: 13px;
-        line-height: 1.25;
+        padding: 9px 4px 8px;
       }
-      ${root} .fm-pics .fm-row > svg {
+      ${root} .fm-pic > svg:first-child {
         width: 100%;
-        max-width: 72px;
+        max-width: 60px;
         height: auto;
+        color: #a9adb5;
       }
-      ${root} .fm-pics [aria-pressed="true"] > svg {
-        color: #4ade80;
+      ${root} .fm-pic[aria-pressed="true"] > svg:first-child {
+        color: #22c55e;
       }
-      ${root} .fm-pics .fm-label,
-      ${root} .fm-scale .fm-label {
+      ${root} .fm-pic .fm-label {
         flex: none;
         max-width: 100%;
       }
-      ${root} .fm-scale {
-        align-items: end;
-        padding: 14px 8px 4px;
-      }
-      ${root} .fm-scale .fm-row {
-        flex-direction: column;
-        gap: 6px;
-        padding: 0 0 6px;
-        font-size: 12px;
-      }
-      ${root} .fm-scale .fm-row,
-      ${root} .fm-scale .fm-row:hover {
-        background: none;
-      }
-      ${root} .fm-level {
-        width: 100%;
-        border-radius: 8px;
-        background: rgba(255,255,255,.08);
-      }
-      ${root} .fm-scale .fm-lit {
-        background: rgba(255,255,255,.28);
-      }
-      ${root} .fm-scale .fm-row:hover > .fm-level {
-        background: rgba(255,255,255,.4);
-      }
-      ${root} .fm-scale [aria-pressed="true"] > .fm-level,
-      ${root} .fm-scale [aria-pressed="true"]:hover > .fm-level {
-        background: #22c55e;
-      }
-      ${root} .fm-pair {
-        display: flex;
-        align-items: center;
-      }
-      ${root} .fm-pair > .fm-row {
-        flex: 1;
-        width: auto;
-        padding-inline-end: 0;
-      }
-      ${root} .fm-pair > .fm-icon {
-        width: 26px;
-        height: 40px;
-      }
-      ${root} .fm-pair > .fm-row:hover {
-        background: none;
+      ${root} .fm-box > .fm-chip,
+      ${root} .fm-box > .fm-two {
+        margin: 2px 0 6px;
       }
       ${root} .fm-two {
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
-        margin: 4px 4px 0;
-      }
-      ${root} .fm-two > .fm-row {
-        text-align: center;
       }
       ${root} .fm-danger {
         color: #fca5a5;
       }
-      ${root} button.fm-danger:hover,
-      ${root} button.fm-danger:focus-visible,
-      ${root} .fm-two > .fm-armed {
+      ${root} .fm-two > button.fm-armed {
         background-color: rgba(248,113,113,.18);
       }
       ${root} .fm-switch {
@@ -2905,21 +2934,22 @@
         transform: translateX(18px);
       }
       ${root} .fm-slide {
-        padding: 10px 8px 12px;
+        padding: 6px 0 10px;
       }
       ${root} .fm-head {
         display: flex;
+        align-items: center;
         gap: 12px;
         margin-bottom: 8px;
       }
       ${root} input[type="range"] {
         display: block;
         width: 100%;
-        height: 20px;
+        height: 24px;
         margin: 0;
         border-radius: 8px;
-        background: linear-gradient(#22c55e, #22c55e) left / var(--fm-at) 4px no-repeat,
-          linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18)) left / 100% 4px no-repeat;
+        background: linear-gradient(#22c55e, #22c55e) left / var(--fm-at) 6px no-repeat,
+          linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.18)) left / 100% 6px no-repeat;
         appearance: none;
         -webkit-appearance: none;
         cursor: pointer;
@@ -2928,8 +2958,8 @@
         background-position: right;
       }
       ${root} input[type="range"]::-webkit-slider-thumb {
-        width: 18px;
-        height: 18px;
+        width: 20px;
+        height: 20px;
         border: 0;
         border-radius: 50%;
         background: #fff;
@@ -2937,36 +2967,27 @@
         -webkit-appearance: none;
       }
       ${root} input[type="range"]::-moz-range-thumb {
-        width: 18px;
-        height: 18px;
+        width: 20px;
+        height: 20px;
         border: 0;
         border-radius: 50%;
         background: #fff;
         box-shadow: 0 1px 4px rgba(0,0,0,.5);
       }
-      ${root} .fm-line {
-        height: 1px;
-        margin: 6px 8px;
-        background: rgba(255,255,255,.08);
-      }
-      ${root} .fm-group {
-        padding: 10px 8px 2px;
-        color: #a9adb5;
-        font: 600 13px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      }
       ${root} .fm-note {
-        padding: 4px 8px 8px;
+        padding: 2px 0 6px;
         color: #a9adb5;
         font-size: 12px;
+      }
+      ${root} .fm-body > .fm-note {
+        padding: 0 2px;
       }
       ${root} .fm-warn {
         display: grid;
         gap: 4px;
-        margin: 4px 4px 8px;
-        padding: 10px 12px;
-        border: 1px solid rgba(251,146,60,.35);
-        border-radius: 12px;
-        background: rgba(251,146,60,.12);
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(251,146,60,.18);
       }
       ${root} .fm-warn > b {
         font-weight: 600;
@@ -2984,7 +3005,6 @@
         text-align: center;
       }
       ${root} .fm-warn > span {
-        color: #a9adb5;
         font-size: 12px;
       }
       @keyframes fm-in {
@@ -3044,16 +3064,16 @@
       display: none;
       position: fixed;
       transform: translateX(-50%);
-      background: #181b1f;
+      background: #121417;
       color: #fff;
       font: 600 14px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-      padding: 8px 12px;
-      border-radius: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
       white-space: nowrap;
       pointer-events: none;
       /* Above the settings menu, for its Recently used emotes. */
       z-index: 2147483647;
-      box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 20px 60px rgba(0,0,0,.5);
       flex-direction: column;
       align-items: center;
       gap: 8px;
@@ -3083,10 +3103,10 @@
       position: fixed;
       z-index: 99999;
       box-sizing: border-box;
-      padding: 8px;
-      border-radius: 12px;
-      background: #181b1f;
-      box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
+      padding: 10px;
+      border-radius: 20px;
+      background: #121417;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 20px 60px rgba(0,0,0,.5);
       color: #fff;
       font: 400 14px/1.3 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
@@ -3109,7 +3129,7 @@
       max-width: 72px;
       height: 52px;
       padding: 0 4px;
-      border-radius: 8px;
+      border-radius: 11px;
       cursor: pointer;
       user-select: none;
     }
@@ -3117,7 +3137,7 @@
       background: rgba(255,255,255,.05);
     }
     .kte-ac-cell.kte-focused {
-      background: #23272b;
+      background: rgba(255,255,255,.14);
     }
     .kte-ac-cell img {
       width: 100%;
@@ -3131,7 +3151,7 @@
     .kte-ac-name {
       display: flex;
       gap: 8px;
-      padding: 6px 4px 0;
+      padding: 8px 6px 0;
     }
     .kte-ac-code {
       min-width: 0;
@@ -3152,19 +3172,19 @@
       z-index: 2147483647;
       box-sizing: border-box;
       width: min(260px, calc(100vw - 16px));
-      padding: 8px;
-      border-radius: 18px;
-      background: #181b1f;
-      box-shadow: 0 -1px 8px rgba(9,11,15,.3), 0 4px 32px rgba(9,11,15,.3);
+      padding: 12px;
+      border-radius: 20px;
+      background: #121417;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 20px 60px rgba(0,0,0,.5);
       color: #fff;
-      font: 400 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      font: 500 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
       text-align: start;
     }
     .kte-menu-header {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 4px 12px 10px;
+      padding: 4px 8px 10px;
     }
     .kte-menu-header img {
       flex: none;
@@ -3187,11 +3207,11 @@
       gap: 12px;
       box-sizing: border-box;
       width: 100%;
-      min-height: 44px;
+      min-height: 40px;
       margin: 0;
-      padding: 6px 12px;
+      padding: 6px 8px;
       border: 0;
-      border-radius: 12px;
+      border-radius: 11px;
       background: none;
       color: inherit;
       font: inherit;
@@ -3204,7 +3224,7 @@
     }
     .kte-menu-item > svg {
       flex: none;
-      color: #a9adb5;
+      color: #22c55e;
     }
     .kte-menu-item:hover,
     .kte-menu-item:focus-visible {
@@ -3236,23 +3256,25 @@
     #kte-picker-content[hidden] { display: none !important; }
     .kte-picker-sections {
       display: grid;
-      gap: 14px;
+      gap: 10px;
     }
     .kte-picker-section {
       display: grid;
       gap: 6px;
       min-width: 0;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.05);
     }
-    /* A section's name with its count across from it, over a track of emotes:
-       what a page of choices looks like in the menus. */
+    /* A section is a box, as in the menus: its name, how many emotes it has
+       across from it, and the emotes. */
     .kte-picker-provider {
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      padding: 2px 8px 0;
-      color: #a9adb5;
-      font: 600 13px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
+      min-height: 28px;
+      padding: 0 6px;
+      font: 600 14px/1.4 Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     .kte-picker-name {
       min-width: 0;
@@ -3262,12 +3284,23 @@
     }
     .kte-picker-count {
       flex: none;
-      font-size: 12px;
-      font-weight: 400;
+      margin-inline-start: auto;
+      color: #a9adb5;
+      font-size: 13px;
+      font-weight: 500;
     }
-    .kte-picker-section[data-kte-source="7TV"] .kte-picker-name { color: #4da6ff; }
-    .kte-picker-section[data-kte-source="BTTV"] .kte-picker-name { color: #ff6b6b; }
-    .kte-picker-section[data-kte-source="FFZ"] .kte-picker-name { color: #c084fc; }
+    /* The provider's colour, as a dot before its name. */
+    .kte-picker-section[data-kte-source] .kte-picker-provider::before {
+      content: '';
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--kte-provider);
+    }
+    .kte-picker-section[data-kte-source="7TV"] { --kte-provider: #4da6ff; }
+    .kte-picker-section[data-kte-source="BTTV"] { --kte-provider: #ff6b6b; }
+    .kte-picker-section[data-kte-source="FFZ"] { --kte-provider: #c084fc; }
     /* As many 36px columns as fit, stretched to share the row's width the way
        Kick's own picker grid does. Fixed-width wrapping items left the row's
        remainder (up to a whole slot) as a gap on the right. */
@@ -3275,19 +3308,13 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
       gap: 2px;
-      padding: 4px;
-      border-radius: 14px;
-      background: rgba(255,255,255,.05);
     }
-    .kte-picker-section[data-kte-source="7TV"] .kte-picker-grid { background: rgba(77,166,255,.1); }
-    .kte-picker-section[data-kte-source="BTTV"] .kte-picker-grid { background: rgba(255,107,107,.1); }
-    .kte-picker-section[data-kte-source="FFZ"] .kte-picker-grid { background: rgba(192,132,252,.1); }
     .kte-picker-btn {
       position: relative;
       min-width: 0;
       height: 38px;
       border: 0;
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 3px;
       display: flex;
       align-items: center;
@@ -3300,7 +3327,7 @@
     }
     .kte-picker-btn:hover,
     .kte-picker-btn:focus-visible {
-      background: rgba(255,255,255,.1);
+      background: rgba(255,255,255,.14);
     }
     .kte-picker-btn img {
       max-width: 32px;
@@ -3427,11 +3454,11 @@
       align-items: center;
       gap: 8px;
       flex: none;
-      min-height: 34px;
+      min-height: 36px;
       margin: 0;
-      padding: 0 12px 0 10px;
+      padding: 0 13px 0 11px;
       border: 0;
-      border-radius: 10px;
+      border-radius: 11px;
       background: rgba(255,255,255,.08);
       color: #fff;
       font: 600 14px/20px Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -3475,7 +3502,9 @@
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 4px;
-      padding: 0 12px 8px;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.05);
     }
     .kte-recent-emote {
       position: relative;
@@ -5018,13 +5047,7 @@
   // row in Kick's chat settings, the emote menu and the userscript manager's
   // menu. Every change applies at once.
 
-  const MENU_ICONS = {
-    providers: ['M12 3l9 5-9 5-9-5z', 'M3 13l9 5 9-5'],
-    globals: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M3 12h18', 'M12 3c3 2.5 4 5.5 4 9s-1 6.5-4 9c-3-2.5-4-5.5-4-9s1-6.5 4-9z'],
-    size: ['M4 14v6h6', 'M20 10V4h-6', 'M4 20l7-7', 'M20 4l-7 7'],
-    motion: ['M7 4l13 8-13 8z'],
-    recent: ['M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z', 'M12 7v5l3.5 2'],
-  };
+  const PROVIDER_COLOURS = { '7TV': '#4da6ff', BTTV: '#ff6b6b', FFZ: '#c084fc' };
 
   const settingsMenu = createFamilyMenu({
     id: 'kte-settings',
@@ -5063,18 +5086,47 @@
   function settingsPage(back) {
     const t = uiText();
     const store = settingsLoad();
-    const shown = isOn => PROVIDERS.filter(isOn).join(', ') || '–';
     const used = usageLoad().size;
+    const motion = prefersReducedMotion() ? 'never' : store.motion;
     return {
       title: chatSettingsRowLabel(),
+      icon: emoteIcon(20),
+      status: PROVIDERS.filter(providerEnabled).map(name => PROVIDER_TITLES[name] ?? name).join(', ') || '–',
+      more: t[motion],
       back,
       rows: [
         settingsKickNote(t),
-        { page: settingsProvidersPage, icon: MENU_ICONS.providers, label: t.providers, value: shown(providerEnabled) },
-        { page: settingsGlobalsPage, icon: MENU_ICONS.globals, label: t.globals, value: shown(globalsEnabled) },
-        { page: settingsSizePage, icon: MENU_ICONS.size, label: t.size, value: t[store.size] },
-        { page: settingsMotionPage, icon: MENU_ICONS.motion, label: t.animated, value: t[prefersReducedMotion() ? 'never' : store.motion] },
-        { page: settingsRecentPage, icon: MENU_ICONS.recent, label: t.recent, value: used || '' },
+        { head: t.providers },
+        ...settingsProviderRows(providerEnabled, (next, provider) => {
+          next.providers[provider] = !next.providers[provider];
+        }),
+        { note: t.providersNote },
+        { head: t.size, columns: 3 },
+        ...Object.keys(EMOTE_SIZES).map(size => ({
+          pick: () => {
+            settingsUpdate(next => { next.size = size; });
+            applyEmoteSize();
+            hideTooltip(); // anchored to an emote that just changed size
+          },
+          label: t[size],
+          checked: store.size === size,
+        })),
+        { head: t.animated, columns: 3 },
+        ...MOTION_MODES.map(mode => ({
+          pick: () => {
+            settingsUpdate(next => { next.motion = mode; });
+            rerenderEmotes();
+            pickerRefreshIfBuilt();
+          },
+          label: t[mode],
+          checked: store.motion === mode,
+        })),
+        { note: prefersReducedMotion() ? t.reducedNote : t.bttvNote },
+        { head: t.globals },
+        ...settingsProviderRows(globalsEnabled, (next, provider) => {
+          next.globals[provider] = !next.globals[provider];
+        }),
+        { note: t.globalsNote },
         { line: true },
         {
           flip: () => settingsUpdate(next => {
@@ -5085,6 +5137,7 @@
           on: store.autocomplete,
         },
         { flip: () => settingsUpdate(next => { next.preview = !next.preview; }), label: t.preview, on: store.preview },
+        { page: settingsRecentPage, label: t.recent, value: used || '' },
       ],
     };
   }
@@ -5103,70 +5156,11 @@
         applyProviderSettings(); // hides the tooltip and re-renders chat
         pickerRefreshIfBuilt();
       },
-      label: provider,
+      label: PROVIDER_TITLES[provider] ?? provider,
       on: isOn(provider),
+      chip: true,
+      colour: PROVIDER_COLOURS[provider],
     }));
-  }
-
-  function settingsProvidersPage() {
-    const t = uiText();
-    return {
-      title: t.providers,
-      rows: [
-        ...settingsProviderRows(providerEnabled, (store, provider) => {
-          store.providers[provider] = !store.providers[provider];
-        }),
-        { note: t.providersNote },
-      ],
-    };
-  }
-
-  function settingsGlobalsPage() {
-    const t = uiText();
-    return {
-      title: t.globals,
-      rows: [
-        ...settingsProviderRows(globalsEnabled, (store, provider) => {
-          store.globals[provider] = !store.globals[provider];
-        }),
-        { note: t.globalsNote },
-      ],
-    };
-  }
-
-  function settingsSizePage() {
-    const t = uiText();
-    return {
-      title: t.size,
-      rows: Object.keys(EMOTE_SIZES).map(size => ({
-        pick: () => {
-          settingsUpdate(store => { store.size = size; });
-          applyEmoteSize();
-          hideTooltip(); // anchored to an emote that just changed size
-        },
-        label: t[size],
-        checked: settingsLoad().size === size,
-      })),
-    };
-  }
-
-  function settingsMotionPage() {
-    const t = uiText();
-    return {
-      title: t.animated,
-      rows: [
-        ...MOTION_MODES.map(mode => ({
-          pick: () => {
-            settingsUpdate(store => { store.motion = mode; });
-            rerenderEmotes();
-            pickerRefreshIfBuilt();
-          },
-          label: t[mode],
-          checked: settingsLoad().motion === mode,
-        })),
-        { note: prefersReducedMotion() ? t.reducedNote : t.bttvNote },
-      ],
-    };
   }
 
   function settingsRecentPage() {
@@ -5292,6 +5286,12 @@
     'M58.7 48.7Q62.9 44.5 67 48.7',
   ];
 
+  function emoteIcon(size) {
+    const icon = familyIcon(EMOTE_ICON, size, 6);
+    icon.setAttribute('viewBox', '20 20 68 68');
+    return icon;
+  }
+
   function chatSettingsBuildRow(template) {
     const row = template.cloneNode(true);
     for (const node of [row, ...row.querySelectorAll('[id], [data-testid]')]) {
@@ -5323,8 +5323,7 @@
     // The row keeps everything of Kick's but its icon.
     const lead = [...row.querySelectorAll('svg')].find(icon => icon.getAttribute('data-ds-icon') !== 'ChevronRight');
     if (lead) {
-      const icon = familyIcon(EMOTE_ICON, lead.getAttribute('width') || 20, 6);
-      icon.setAttribute('viewBox', '20 20 68 68');
+      const icon = emoteIcon(lead.getAttribute('width') || 20);
       icon.style.color = '#22c55e'; // says a script added the row
       const kickClass = lead.getAttribute('class');
       if (kickClass) icon.setAttribute('class', kickClass);
