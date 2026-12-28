@@ -40,7 +40,7 @@
 - Third-party emote tab inside Kick's native emote picker: **Favourites**, **Recently used**, then 7TV, BetterTTV and FFZ, each in its colour, with search, animated emotes, and **Load more** / **Show less**
 - Stale-while-revalidate local cache per provider to show repeat-visit emotes immediately while refreshing in the background
 - Works with Kick's SPA routing — no page reload needed when switching channels
-- Emotes in chat, suggestions and the right-click menu look like Kick's own; the picker's tab and the settings menu have the look of the sibling [kick-fullscreen-chat](https://github.com/jakubn11/kick-fullscreen-chat), kick-quality-saver, kick-chat-utils, and kick-vod-resume userscripts
+- Emotes in chat look like Kick's own; the suggestions, the right-click menu, the picker's tab and the settings menu have the look of the sibling [kick-fullscreen-chat](https://github.com/jakubn11/kick-fullscreen-chat), kick-quality-saver, kick-chat-utils, and kick-vod-resume userscripts
 
 ## Requirements
 
@@ -101,7 +101,7 @@ Open any Kick channel. Emotes load automatically and replace matching words in c
 
 **Favourites:** starred emotes get a ★ marker wherever they appear, a **Favourites** section at the top of the picker (most recently starred first), and first place in the autocomplete ranking, ahead of your most-used emotes. Up to 100 are kept locally; starring a 101st drops the oldest.
 
-**Settings:** open **Third-party emotes** in Kick's chat settings menu (the gear beside **Chat**). The script's menu opens in the same place, with an arrow back to Kick's. **Emote settings** in an emote's right-click menu, and in your userscript manager's menu where it has one, opens it too. Changes apply straight away — already-rendered messages update in place. Everything the script shows follows Kick's language (English otherwise). Each of the first five has a page of its own, and the first page shows what applies:
+**Settings:** open **Third-party emotes** in Kick's chat settings menu (the gear beside **Chat**). The script's menu opens in the same place, with an arrow back to Kick's. **Emote settings** in an emote's right-click menu, and in your userscript manager's menu where it has one, opens it too. Changes apply straight away — already-rendered messages update in place. Everything the script shows follows Kick's language (English otherwise). Everything but the recently used emotes is on one page:
 
 - **Providers** — 7TV, BTTV and FFZ on or off. A hidden provider is still fetched in the background, so switching it back on is instant.
 - **Global emotes** — each provider's global set on or off. Turn them off to keep only the streamer's own emotes.

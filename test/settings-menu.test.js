@@ -1,10 +1,9 @@
-// The settings menu's pages (settingsPage and the pages under it): plain
+// The settings menu's pages (settingsPage and settingsRecentPage): plain
 // descriptions of rows, which the shared menu draws. Their order, what each
 // value says, and what each row changes.
 
-loadConst(['UI_TEXT', 'PROVIDERS', 'MOTION_MODES', 'EMOTE_SIZES', 'KICK_CHECK_WORDS', 'MENU_ICONS']);
-load(['settingsPage', 'settingsKickNote', 'settingsProviderRows', 'settingsProvidersPage', 'settingsGlobalsPage',
-  'settingsSizePage', 'settingsMotionPage', 'settingsRecentPage']);
+loadConst(['UI_TEXT', 'PROVIDERS', 'PROVIDER_TITLES', 'MOTION_MODES', 'EMOTE_SIZES', 'KICK_CHECK_WORDS', 'PROVIDER_COLOURS']);
+load(['settingsPage', 'settingsKickNote', 'settingsProviderRows', 'settingsRecentPage']);
 
 var t = UI_TEXT.en;
 var store = {
@@ -12,6 +11,7 @@ var store = {
   motion: 'always', size: 'medium', autocomplete: true, preview: true,
 };
 var usage = new Map();
+var emoteIcon = () => null;
 var reduced = false;
 var brokenParts = [];
 var did = [];
@@ -33,15 +33,23 @@ var rerenderEmotes = note('chat'), applyEmoteSize = note('size'), acHide = note(
 
 function rows() { return settingsPage(null).rows.filter(Boolean); }
 function row(label, page) { return (page ? page.rows : rows()).find(r => r && r.label === label); }
+// The rows of one box.
+function box(head) {
+  var all = rows(), from = all.findIndex(r => r.head === head) + 1;
+  var to = all.findIndex((r, i) => i >= from && (r.head || r.line));
+  return all.slice(from, to < 0 ? undefined : to);
+}
+function inBox(head, label) { return box(head).find(r => r.label === label); }
 
-check('order: what shows, how it looks, what is remembered, then the switches',
-  rows().map(r => r.label || '-').join(' | ') ===
-  [t.providers, t.globals, t.size, t.animated, t.recent, '-', t.suggest, t.preview].join(' | '));
-check('each row says what is set now', row(t.providers).value === '7TV, BTTV, FFZ' && row(t.size).value === 'Medium' &&
-  row(t.animated).value === 'Always' && row(t.recent).value === '');
+check('order: what shows, how it looks, then the switches and what is remembered',
+  rows().filter(r => r.head || r.line || !(r.pick || r.chip || r.note)).map(r => r.head || r.label || '-').join(' | ') ===
+  [t.providers, t.size, t.animated, t.globals, '-', t.suggest, t.preview, t.recent].join(' | '));
+check('the header says what is set now', settingsPage(null).status === '7TV, BetterTTV, FFZ' && settingsPage(null).more === 'Always' &&
+  row(t.recent).value === '');
+check('each provider in its colour', box(t.providers).filter(r => r.chip).every(r => r.colour && r.colour === PROVIDER_COLOURS[r.label === 'BetterTTV' ? 'BTTV' : r.label]));
 reduced = true;
-check('Reduce motion: the row reads Never, and its page says why', row(t.animated).value === 'Never' &&
-  settingsMotionPage().rows[3].note === t.reducedNote);
+check('Reduce motion: the header reads Never, and a note says why', settingsPage(null).more === 'Never' &&
+  box(t.animated)[3].note === t.reducedNote);
 reduced = false;
 
 var back = () => {};
@@ -55,17 +63,17 @@ check('every part has a name in every language', Object.keys(UI_TEXT).every(l =>
   Object.values(KICK_CHECK_WORDS).every(k => !!UI_TEXT[l][k])));
 brokenParts = [];
 
-row('BTTV', settingsProvidersPage()).flip();
+inBox(t.providers, 'BetterTTV').flip();
 check('switching a provider off redraws chat and the picker', store.providers.BTTV === false && did.join() === 'chat,picker');
-check('…and shows on the first page', row(t.providers).value === '7TV, FFZ' && !row('BTTV', settingsProvidersPage()).on);
-check('…without touching its emotes for every channel', store.globals.BTTV === true && row(t.globals).value === '7TV, BTTV, FFZ');
-PROVIDERS.forEach(p => { store.globals[p] = false; });
-check('none on reads as a dash', row(t.globals).value === '–');
+check('…and the header leaves it out', settingsPage(null).status === '7TV, FFZ' && !inBox(t.providers, 'BetterTTV').on);
+check('…without touching its emotes for every channel', store.globals.BTTV === true && inBox(t.globals, 'BetterTTV').on);
+PROVIDERS.forEach(p => { store.providers[p] = false; });
+check('none on reads as a dash', settingsPage(null).status === '–');
 
-row('Large', settingsSizePage()).pick();
-check('a size is applied at once', store.size === 'large' && did.includes('size') && row('Large', settingsSizePage()).checked);
-row('On hover', settingsMotionPage()).pick();
-check('and so is an animation mode', store.motion === 'hover' && row('On hover', settingsMotionPage()).checked);
+row('Large').pick();
+check('a size is applied at once', store.size === 'large' && did.includes('size') && row('Large').checked);
+row('On hover').pick();
+check('and so is an animation mode', store.motion === 'hover' && row('On hover').checked);
 
 did = [];
 row(t.suggest).flip();

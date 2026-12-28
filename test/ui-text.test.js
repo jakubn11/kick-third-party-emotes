@@ -33,7 +33,7 @@ check('each placeholder is there, once', langs.every(l => [['insert', '{code}'],
   ['showing', '{shown}'], ['showing', '{total}'], ['openOn', '{provider}']].every(([k, ph]) => UI_TEXT[l][k].split(ph).length === 2)));
 
 // No English left behind in the panel itself.
-var src = ['settingsPage', 'settingsProvidersPage', 'settingsGlobalsPage', 'settingsSizePage', 'settingsMotionPage', 'settingsRecentPage']
+var src = ['settingsPage', 'settingsRecentPage']
   .map(fnSource).join('\n');
 check('the panel takes its words from uiText()', /const t = uiText\(\);/.test(src) &&
   !/'(Providers|Global emotes|Options|Recently used|Cancel|Confirm clear|Close emote settings)'/.test(src));

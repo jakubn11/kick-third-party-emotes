@@ -26,19 +26,15 @@ var SCRIPT = 'kick-third-party-emotes.user.js';
 var EXCEPTIONS = {
   'font 9px':   "the favourite star over an emote cell",
   '#475054':    "inside a Kick class name copied for the picker tab's underline",
-  '#4da6ff':    "7TV's category in the picker",
-  '#ff6b6b':    "BetterTTV's category in the picker",
-  '#c084fc':    "FFZ's category in the picker",
-  'rgb(77,166,255)':  "the tint of 7TV's track in the picker",
-  'rgb(255,107,107)': "the tint of BetterTTV's track in the picker",
-  'rgb(192,132,252)': "the tint of FFZ's track in the picker",
+  '#4da6ff':    "7TV, in the picker and the emote settings",
+  '#ff6b6b':    "BetterTTV, in the picker and the emote settings",
+  '#c084fc':    "FFZ, in the picker and the emote settings",
 };
 
 // ── Shared code: keep everything below identical in every kick-* repo ──────
 var FAMILY = [
-  '#121417',          // surface: menus, notices, the control bar's group
-  '#181b1f',          // Kick's surface: what shows emotes
-  '#23272b',          // Kick's raised grey: a highlighted emote, the own-ban notice
+  '#121417',          // surface: menus and other cards
+  '#23272b',          // the Mark watched button when pointed at
   '#101013',          // icon.svg's square and the cut-outs in its mark
   '#ffffff',          // text
   '#a9adb5',          // quiet text
@@ -50,9 +46,9 @@ var FAMILY = [
   'rgb(0,0,0)',       // text shadows, gradients over the video
   'rgb(34,197,94)',   // the tint behind what is chosen
   'rgb(18,20,23)',    // the surface over the video, let through a little
-  'rgb(9,11,15)',     // Kick's dialog shadow, the dimming of a watched VOD
-  'rgb(248,113,113)', // an armed destructive row
-  'rgb(251,146,60)',  // the warning's tint
+  'rgb(9,11,15)',     // the dimming of a watched VOD
+  'rgb(248,113,113)', // behind a ban, an armed destructive button
+  'rgb(251,146,60)',  // behind a timeout, the warning
 ];
 var REPOS = ['kick-chat-utils', 'kick-fullscreen-chat', 'kick-quality-saver', 'kick-third-party-emotes', 'kick-vod-resume'];
 var SELF = SCRIPT.replace(/\.user\.js$/, '');
@@ -187,7 +183,7 @@ if (design !== null) {
 }
 
 // 5. Shape and type.
-var RADII = [6, 8, 10, 12, 14, 18, 20, 999];
+var RADII = [6, 8, 11, 12, 14, 16, 20, 999];
 var oddShape = {}, usedShape = {};
 function shape(key, bad) {
   if (!bad) return;
