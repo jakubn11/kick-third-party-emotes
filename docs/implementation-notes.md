@@ -15,6 +15,7 @@ What the sections below say about the settings panel (`#kte-panel`, `panel…()`
 - **Settings.** `settingsMenu` is the shared `createFamilyMenu()`; `settingsPage` holds everything but `settingsRecentPage`, as functions returning rows, redrawn by `settingsRefresh()` (also on a sync from another tab).
 - **The chat-settings row** is a plain clone of Kick's row, chevron included, with our icon in green. The *Family rows* CSS is gone.
 - **Loading, caching, rendering in chat and syncing are unchanged.**
+- **Checked live 2026-12-29** (the look of 2026-12-28, Chrome, signed in): the picker's sections, preview, search, favourites, a picked emote going into the message box, the right-click menu, the strip with Tab, the row in Kick's chat settings, the settings and **Recently used** pages, and the way back. Not checked: Safari, sending a message.
 - **Checked live 2026-12-22** in Chrome: chat, the strip with Tab, the right-click menu, the picker tab, the row and the menu. Not checked: Safari.
 
 ## Implementation Map

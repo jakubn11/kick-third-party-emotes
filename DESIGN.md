@@ -126,7 +126,8 @@ Always the family stack: `Inter, "Inter Fallback", system-ui, -apple-system, "Se
 | `600 13px/26px` | Chips on a VOD card |
 | `400 13px/1.4` | A moderation line in chat (Kick's own chat size) |
 | `13px` | The words under a menu's title; how many emotes a section has |
-| `600 12px/1.4` | Tags and badges |
+| `400 14px/1.3` | The line under the emote suggestions, the emote preview (its name in `600`) |
+| `600 12px/1.4` | Tags and badges; `600 12px/1.2` for the tag after a message in chat |
 | `12px` | Notes |
 
 Numbers that line up or tick (times, counts) use `font-variant-numeric: tabular-nums`.
@@ -135,7 +136,7 @@ Numbers that line up or tick (times, counts) use `font-variant-numeric: tabular-
 
 ## Shape and depth
 
-**Radii.** The rounder the bigger: `20px` for a card (menus, the emote suggestions and right-click menu, the overlay chat, the stream info's solid backdrop); `16px` for a notice; `14px` for a box in a card, the group in the control bar and a line in chat; `12px` for a row; `11px` for an option, a button and an emote cell; `8px` for a tag and a chip on a card; `6px` for a clickable name; `999px` and `50%` for switches and thumbs.
+**Radii.** The rounder the bigger: `20px` for a card (menus, the emote suggestions and right-click menu, the overlay chat, the stream info's solid backdrop); `16px` for a notice; `14px` for a box in a card, the group in the control bar, the skip strip, the emote preview and a line in chat; `12px` for the mark, the ✕ and the back arrow in a menu's header; `11px` for a menu row, an option, a button and an emote cell; `8px` for a tag and a chip on a card; `6px` for a clickable name; `999px` and `50%` for switches and thumbs.
 
 **Edge and shadow.** A card has a `1px` white `.08` edge, and a box has none. A menu's shadow is `0 20px 60px rgba(0,0,0,.5)`, a notice's `0 8px 28px rgba(0,0,0,.4)`. Nothing in chat or on a VOD card has a shadow.
 
@@ -194,9 +195,9 @@ One line above the seek bar, at the left: "Resumed at 1:24:05 **Start over**". S
 
 kick-chat-utils, without adding a node to a chat row: attributes and CSS only.
 
-- **A ban, timeout or unban** is a line under the message it followed, on its colour's tint (red `.18`, amber `.18`, green `.14`) with `14px` corners: a `16px` line icon in that colour, the name in white `600`, the rest in grey.
+- **A ban, timeout or unban** is a line under the message it followed, on its colour's tint (red `.18`, amber `.18`, green `.14`) with `14px` corners, `10px` in from the sides of the chat, where Kick's own cards end: a `16px` line icon in that colour, the name in white `600`, the rest in grey. A second line starts under the first.
 - **A removed message** stays, its words in grey, with a small tag after it, `600 12px`, `8px` corners: "deleted" grey on white `.08`, "banned · mod" red and "timeout 10m · mod" amber, each on its own tint.
-- **Your own ban or timeout** is the same shape on red or amber `.18`, directly above the message box, with a ✕, until it is closed or lifted.
+- **Your own ban or timeout** is the same shape in the same place on red or amber `.18`, directly above the message box, with a ✕, until it is closed or lifted.
 
 ### Rows in Kick's chat settings
 
@@ -261,7 +262,9 @@ Things fade, they don't fly. Under `@media (prefers-reduced-motion: reduce)` eve
 | `z-index` | Use |
 |---|---|
 | `2147483647` | Menus and the emote preview |
-| `2147483646` | kick-fullscreen-chat's divider and stream info |
+| `2147483646` | kick-fullscreen-chat's divider |
+| `2147483645` | Kick's thread panel over the video |
+| `2147483640` | The stream info |
 | `99999` | The suggestion strip |
 | `300` | Notices: above Kick's control bar (202), below Kick's menus (701) |
 | `202`–`203` | Chips on a VOD card, level with Kick's |
