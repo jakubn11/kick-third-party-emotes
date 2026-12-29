@@ -6222,6 +6222,30 @@
     return null;
   }
 
+  // A picker without its id shows in no node the chat observer is handed. Finding
+  // it means reading the whole page, which on every message was the script's
+  // biggest cost in a busy chat, so it looks at most once per PICKER_LOOK_MS, and
+  // once more after the last change. Not while an inject is pending: a busy chat
+  // would push it back forever.
+  const PICKER_LOOK_MS = 500;
+  let pickerLookedAt = 0;
+  let pickerLookTimer = null;
+
+  function lookForRenamedPicker() {
+    if (pickerLookTimer || pickerInjectTimer || document.getElementById(PICKER_PANEL_ID)) return;
+    const wait = pickerLookedAt + PICKER_LOOK_MS - Date.now();
+    if (wait > 0) {
+      pickerLookTimer = setTimeout(() => {
+        pickerLookTimer = null;
+        lookForRenamedPicker();
+      }, wait);
+      return;
+    }
+    pickerLookedAt = Date.now();
+    const panel = pickerPanelByParts();
+    if (panel && !panel.querySelector('#kte-picker-tab')) queuePickerInject(panel);
+  }
+
   function pickerPanelOf(node) {
     const byId = node?.closest?.(`#${PICKER_PANEL_ID}`);
     if (byId || !node) return byId ?? null;
@@ -6655,12 +6679,7 @@
         }
       }
 
-      // A picker without its id shows in no added node above. Not while an
-      // inject is pending: a busy chat would push it back forever.
-      if (!pickerPanelToInject && !pickerInjectTimer && !document.getElementById(PICKER_PANEL_ID)) {
-        const panel = pickerPanelByParts();
-        if (panel && !panel.querySelector('#kte-picker-tab')) pickerPanelToInject = panel;
-      }
+      if (!pickerPanelToInject) lookForRenamedPicker();
       if (pickerPanelToInject) queuePickerInject(pickerPanelToInject);
       if (chatSettingsChanged) chatSettingsInject(chatSettingsPanel());
       // Kick brings a new chat input on channel switches; this observer already

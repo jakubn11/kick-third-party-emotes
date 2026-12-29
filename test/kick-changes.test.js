@@ -4,9 +4,9 @@
 
 loadConst(['MSG_SELECTORS', 'MSG_SELECTOR', 'MSG_ROW_SELECTORS', 'MSG_ROW_SELECTOR', 'CHAT_LIST_SELECTOR',
   'PICKER_PANEL_ID', 'PICKER_SEARCH_SELECTORS', 'CHAT_SETTINGS_ROW_ID', 'CHAT_SETTINGS_CHEVRON',
-  'KICK_CHECK_MS', 'KICK_CHECK_GRACE_MS']);
+  'KICK_CHECK_MS', 'KICK_CHECK_GRACE_MS', 'PICKER_LOOK_MS']);
 load(['createKickHealth', 'isOnScreen', 'messageSelector', 'setMsgRowFallback', 'checkChatMessages',
-  'pickerFindSearchInput', 'pickerPanel', 'pickerPanelByParts', 'pickerPanelOf', 'checkPickerTab',
+  'pickerFindSearchInput', 'pickerPanel', 'pickerPanelByParts', 'pickerPanelOf', 'lookForRenamedPicker', 'checkPickerTab',
   'chatSettingsOpenDialog', 'chatSettingsMenuRowOf', 'chatSettingsMenuList', 'chatSettingsIsMenuRow', 'chatSettingsListByShape',
   'chatSettingsInject']);
 
@@ -137,3 +137,29 @@ document.querySelectorAll = (s) => s === '[role="dialog"]' ? [dialog] : [];
 check('a dialog opened by the click is the menu', chatSettingsOpenDialog([]) === dialog);
 check('…one that was open before it is not', chatSettingsOpenDialog([dialog]) === null);
 document.querySelectorAll = realQueryAll;
+
+// ─── looking for a renamed picker ─────────────────────────────────────────
+// It reads the whole page, so a busy chat must not have it look every time.
+{
+  const keep = { setTimeout: globalThis.setTimeout, now: Date.now, doc: globalThis.document, parts: pickerPanelByParts };
+  let clock = 1e7, looks = 0, timers = [], found = null, injected = 0;
+  Date.now = () => clock;
+  globalThis.setTimeout = (fn, ms) => { timers.push({ fn, at: clock + ms }); return timers.length; };
+  const tickTo = t => { clock = t; const due = timers.filter(x => x.at <= t); timers = timers.filter(x => x.at > t); due.forEach(x => x.fn()); };
+  globalThis.document = { getElementById: () => null };
+  pickerPanelByParts = () => { looks++; return found; };
+  globalThis.queuePickerInject = () => { injected++; };
+  pickerInjectTimer = null; pickerLookTimer = null; pickerLookedAt = 0;
+
+  lookForRenamedPicker();
+  check('the first change looks at once', looks === 1);
+  for (let i = 0; i < 40; i++) { tickTo(clock + 10); lookForRenamedPicker(); }
+  check('40 messages in 400 ms: no second look yet', looks === 1);
+  found = { querySelector: () => null };
+  tickTo(clock + 200);
+  check('one look after the last of them, which finds the picker', looks === 2 && injected === 1);
+  pickerInjectTimer = 1; tickTo(clock + 1000); lookForRenamedPicker();
+  check('none while an inject is pending', looks === 2);
+
+  globalThis.setTimeout = keep.setTimeout; Date.now = keep.now; globalThis.document = keep.doc; pickerPanelByParts = keep.parts;
+}
