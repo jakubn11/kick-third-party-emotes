@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+- `docs/implementation-notes.md`, the long form of `AGENTS.md`, describes the current code again: what it said about parts that are gone (cards, toasts, the old settings panels and buttons) is out.
+
 ## [2.25.0] - 2026-12-31
 
 ### Changed
