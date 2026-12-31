@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - The Greasy Fork page says what the emote sites can see: your IP address and which channel you have open.
 
 ### Fixed
+- **Closing the settings from the keyboard** puts the focus back on the chat's gear instead of losing it.
 - **Less work in a busy chat.** The script looked through the whole page for the emote picker on every new message. It now does so at most twice a second.
 - **Emotes in the picker no longer stay blank.** The limit on loaded pictures was smaller than what fits on screen, and a picture it had dropped didn't come back when you scrolled to it.
 - **An emote picked in the picker goes where your text cursor was.** It landed in front of what you had already typed.
