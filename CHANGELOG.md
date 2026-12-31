@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ## [Unreleased]
 
 ### Changed
+- **The settings open as a window in the middle of the stream** instead of over the chat. In fullscreen too.
 - **A new look, based on the original one.** Menus are dark cards again, with a box for each subject, white titles, green icons and a green outline on what you chose.
 - **The settings are one page**, with the providers as buttons in their colours. Recently used still has a page of its own.
 - **Suggestions, the preview and the right-click menu** are cards in the same style, with green icons in the menu.

@@ -2310,7 +2310,21 @@
   //   { remove, label, value, removeLabel }       an entry in a list
   // A page can be `{ title, strip }` instead: one row (a node) with no header.
 
-  function createFamilyMenu({ id, words, host, anchor, dock = () => null, keepOpen = () => false, onToggle = () => {}, onRefresh = () => {} }) {
+  // The part of the stream that is in view: the biggest video, as the page also
+  // holds previews and hidden ones. Null when too little of it shows.
+  function familyStream() {
+    let best = null;
+    for (const video of document.querySelectorAll('video')) {
+      const r = video.getBoundingClientRect();
+      const box = { left: Math.max(0, r.left), top: Math.max(0, r.top), right: Math.min(innerWidth, r.right), bottom: Math.min(innerHeight, r.bottom) };
+      const size = (box.right - box.left) * (box.bottom - box.top);
+      if (box.right - box.left >= 320 && box.bottom - box.top >= 180 && !(best && best.size >= size)) best = { ...box, size };
+    }
+    return best;
+  }
+
+  // `over`: a window in the middle of the stream instead of a menu at its button.
+  function createFamilyMenu({ id, words, host, anchor = () => null, over = false, keepOpen = () => false, onToggle = () => {}, onRefresh = () => {} }) {
     let card = null;
     let body = null;
     let stack = [];
@@ -2452,11 +2466,20 @@
     const place = () => {
       if (!card) return;
       const el = anchor();
-      const box = dock();
-      if (box && box.getClientRects().length) {
-        // Kick's own chat menus lie in the bottom corner of the chat, over the message box.
-        const r = box.getBoundingClientRect();
-        geometry = { right: Math.max(10, innerWidth - r.right + 10), y: Math.max(10, innerHeight - r.bottom + 10), below: false };
+      card.style.left = '';
+      const stream = over ? familyStream() : null;
+      if (stream) {
+        // Sized before it is measured, so it never hangs out of the window.
+        card.classList.remove('fm-centred');
+        card.style.right = card.style.bottom = '';
+        card.style.maxHeight = `${Math.min(640, innerHeight - 24, Math.max(360, stream.bottom - stream.top - 24))}px`;
+        const within = (at, size, all) => Math.round(Math.max(12, Math.min(at - size / 2, all - size - 12)));
+        card.style.left = `${within((stream.left + stream.right) / 2, card.offsetWidth, innerWidth)}px`;
+        card.style.top = `${within((stream.top + stream.bottom) / 2, card.offsetHeight, innerHeight)}px`;
+        return;
+      }
+      if (over) {
+        geometry = null;
       } else if (el && el.isConnected && el.getClientRects().length) {
         const r = el.getBoundingClientRect();
         const below = r.top < innerHeight / 2;
@@ -2481,9 +2504,8 @@
     // player opens or closes, and none of that is a scroll or a resize.
     const follow = (shown, seen) => {
       if (!card || card !== shown) return;
-      const box = dock();
-      const el = box && box.getClientRects().length ? box : anchor();
-      const r = el && el.isConnected && el.getClientRects().length ? el.getBoundingClientRect() : null;
+      const el = over ? null : anchor();
+      const r = over ? familyStream() : el && el.isConnected && el.getClientRects().length ? el.getBoundingClientRect() : null;
       const at = r ? [r.left, r.top, r.right, r.bottom].map(Math.round).join() : seen;
       if (at !== seen) place();
       requestAnimationFrame(() => follow(shown, at));
@@ -5053,8 +5075,7 @@
     id: 'kte-settings',
     words: uiText,
     host: overlayParent,
-    anchor: chatGear,
-    dock: () => chatGear()?.closest('#chatroom-footer') || null,
+    over: true,
     onToggle: hideTooltip, // may be anchored to a Recently used emote
     onRefresh: () => { if (tipAnchor && !tipAnchor.isConnected) hideTooltip(); },
   });

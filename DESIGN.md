@@ -163,7 +163,7 @@ Everything a script offers for the player: quality (kick-quality-saver); chat an
 
 Every setting and list: a card of boxes. Shared code: *menu*.
 
-- `348px` wide, `20px` corners, `#121417`, a hairline edge, the shadow, `16px` padding, at most `76vh` or `640px` tall. It opens above its button, clear of the seek bar (to the right from a button on the bar's left), and fades in over `.12s`. With no button to open from, it is centred. It stays with its button when that moves.
+- `348px` wide, `20px` corners, `#121417`, a hairline edge, the shadow, `16px` padding, at most `76vh` or `640px` tall. It opens above its button, clear of the seek bar (to the right from a button on the bar's left), and fades in over `.12s`. A menu opened from a row in Kick's chat settings (the emote settings, **Moderation history**) is a window in the middle of the stream, no taller than the stream where that leaves `360px`. With no button and no stream in view, a menu is centred on the page. It stays with its button when that moves.
 - **Header:** a `40px` mark (the script's icon in green on the tint, `12px` corners), the title, and under it one line of `13px`: what is in effect in `#4ade80`, then a detail in grey ("**720p60** · pinned to emberby"). A ✕ on white `.08` on the right. On an inner page a back arrow takes the mark's place.
 - **Boxes:** white `.05`, `14px` corners, `10px` apart, one per subject. The title is white `600 14px`; a small green tag across from it may repeat the value in use.
   - *Options* sit side by side, `40px` tall on white `.08`, `11px` corners, three to a line, or two by two when there are four longer ones. The chosen one has the outline, `aria-pressed="true"`. When a language's words don't fit, the shared code uses fewer columns. An option that stands apart (Off) may take a whole line.
@@ -181,7 +181,7 @@ Every setting and list: a card of boxes. Shared code: *menu*.
 - **Empty state:** grey text in place of the list.
 - **Closing:** ✕, Esc, a click outside, leaving the page, entering or leaving fullscreen. Focus stays inside while open, arrow keys move between rows, and it returns to the button.
 - **Kick-changed warning** (the self-check's result): first on the first page, only while a part has stopped working. Amber `.18`, `14px` corners, an amber "!".
-- **Moderation history** has its filters as options under the header, each with how many it holds. Then a box per person, the latest action first: the name, then a row per action, first to last: the time in grey, the action as a badge in its colour (red, amber, green, grey), and a deleted message's words or the moderator. The note and **Copy** stay in view at the bottom.
+- **Moderation history** is `480px` tall whatever it holds. Its filters are options under the header, each with an `8px` dot in the colour of what it shows (red `#fca5a5`, amber `#fb923c`, green `#22c55e`, grey `#a9adb5`), and how many it holds; the chosen one has its outline and tint in that colour, **All** in green. Then a box per person, the latest action first: the name, then a row per action, first to last: the time in grey, the action as a badge in its colour (red, amber, green, grey), and a deleted message's words or the moderator. Nothing sits under the list.
 
 ### Notice
 
@@ -201,7 +201,7 @@ kick-chat-utils, without adding a node to a chat row: attributes and CSS only.
 
 ### Rows in Kick's chat settings
 
-A clone of Kick's own row, chevron included, with our icon in green. An optional count sits where Kick puts a value, in green. It opens our menu where Kick's was, and the back arrow returns to Kick's.
+A clone of Kick's own row, chevron included, with our icon in green. An optional count sits where Kick puts a value, in green. It opens our menu as a window in the middle of the stream, and the back arrow returns to Kick's.
 
 ### Emotes
 
