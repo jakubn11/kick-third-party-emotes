@@ -126,7 +126,8 @@ Always the family stack: `Inter, "Inter Fallback", system-ui, -apple-system, "Se
 | `600 13px/26px` | Chips on a VOD card |
 | `400 13px/1.4` | A moderation line in chat (Kick's own chat size) |
 | `13px` | The words under a menu's title; how many emotes a section has |
-| `600 12px/1.4` | Tags and badges |
+| `400 14px/1.3` | The line under the emote suggestions, the emote preview (its name in `600`) |
+| `600 12px/1.4` | Tags and badges; `600 12px/1.2` for the tag after a message in chat |
 | `12px` | Notes |
 
 Numbers that line up or tick (times, counts) use `font-variant-numeric: tabular-nums`.
@@ -135,7 +136,7 @@ Numbers that line up or tick (times, counts) use `font-variant-numeric: tabular-
 
 ## Shape and depth
 
-**Radii.** The rounder the bigger: `20px` for a card (menus, the emote suggestions and right-click menu, the overlay chat, the stream info's solid backdrop); `16px` for a notice; `14px` for a box in a card, the group in the control bar and a line in chat; `12px` for a row; `11px` for an option, a button and an emote cell; `8px` for a tag and a chip on a card; `6px` for a clickable name; `999px` and `50%` for switches and thumbs.
+**Radii.** The rounder the bigger: `20px` for a card (menus, the emote suggestions and right-click menu, the overlay chat, the stream info's solid backdrop); `16px` for a notice; `14px` for a box in a card, the group in the control bar, the skip strip, the emote preview and a line in chat; `12px` for the mark, the ✕ and the back arrow in a menu's header; `11px` for a menu row, an option, a button and an emote cell; `8px` for a tag and a chip on a card; `6px` for a clickable name; `999px` and `50%` for switches and thumbs.
 
 **Edge and shadow.** A card has a `1px` white `.08` edge, and a box has none. A menu's shadow is `0 20px 60px rgba(0,0,0,.5)`, a notice's `0 8px 28px rgba(0,0,0,.4)`. Nothing in chat or on a VOD card has a shadow.
 
@@ -162,7 +163,7 @@ Everything a script offers for the player: quality (kick-quality-saver); chat an
 
 Every setting and list: a card of boxes. Shared code: *menu*.
 
-- `348px` wide, `20px` corners, `#121417`, a hairline edge, the shadow, `16px` padding, at most `76vh` or `640px` tall. It opens above its button, clear of the seek bar (to the right from a button on the bar's left), and fades in over `.12s`. With no button to open from, it is centred. It stays with its button when that moves.
+- `348px` wide, `20px` corners, `#121417`, a hairline edge, the shadow, `16px` padding, at most `76vh` or `640px` tall. It opens above its button, clear of the seek bar (to the right from a button on the bar's left), and fades in over `.12s`. A menu opened from a row in Kick's chat settings (the emote settings, **Moderation history**) is a window in the middle of the stream, no taller than the stream where that leaves `360px`. With no button and no stream in view, a menu is centred on the page. It stays with its button when that moves.
 - **Header:** a `40px` mark (the script's icon in green on the tint, `12px` corners), the title, and under it one line of `13px`: what is in effect in `#4ade80`, then a detail in grey ("**720p60** · pinned to emberby"). A ✕ on white `.08` on the right. On an inner page a back arrow takes the mark's place.
 - **Boxes:** white `.05`, `14px` corners, `10px` apart, one per subject. The title is white `600 14px`; a small green tag across from it may repeat the value in use.
   - *Options* sit side by side, `40px` tall on white `.08`, `11px` corners, three to a line, or two by two when there are four longer ones. The chosen one has the outline, `aria-pressed="true"`. When a language's words don't fit, the shared code uses fewer columns. An option that stands apart (Off) may take a whole line.
@@ -176,11 +177,11 @@ Every setting and list: a card of boxes. Shared code: *menu*.
   - *Note:* `12px` grey, under what it explains.
 - **Few pages.** What belongs together is on one page that scrolls; a page of its own is for a list, or for settings few people need.
 - **Strip:** a menu that is one row of steps has no header: as wide as its steps, `14px` corners, `3px` inside, `36px` steps in `600 14px`. The step pointed at has the outline, and what it leads to stands in a small label above it. kick-vod-resume's skip strip: back on the left, forward on the right, the settings last. The press that opened it can slide to a step and let go there. Notices move up above it.
-- **Order:** what applies right now · the choices · saved data with its destructive action · options, debug last.
+- **Order:** what applies right now · the choices · saved data with its destructive action · options. A debug log is switched on in the console, never in a menu. A setting is in one place only.
 - **Empty state:** grey text in place of the list.
 - **Closing:** ✕, Esc, a click outside, leaving the page, entering or leaving fullscreen. Focus stays inside while open, arrow keys move between rows, and it returns to the button.
 - **Kick-changed warning** (the self-check's result): first on the first page, only while a part has stopped working. Amber `.18`, `14px` corners, an amber "!".
-- **Moderation history** has its filters as options under the header, each with how many it holds. Then a box per person, the latest action first: the name, then a row per action, first to last: the time in grey, the action as a badge in its colour (red, amber, green, grey), and a deleted message's words or the moderator. The note and **Copy** stay in view at the bottom.
+- **Moderation history** is `480px` tall whatever it holds. Its filters are options under the header, each with an `8px` dot in the colour of what it shows (red `#fca5a5`, amber `#fb923c`, green `#22c55e`, grey `#a9adb5`), and how many it holds; the chosen one has its outline and tint in that colour, **All** in green. Then a box per person, the latest action first: the name, then a row per action, first to last: the time in grey, the action as a badge in its colour (red, amber, green, grey), and a deleted message's words or the moderator. Nothing sits under the list.
 
 ### Notice
 
@@ -194,13 +195,13 @@ One line above the seek bar, at the left: "Resumed at 1:24:05 **Start over**". S
 
 kick-chat-utils, without adding a node to a chat row: attributes and CSS only.
 
-- **A ban, timeout or unban** is a line under the message it followed, on its colour's tint (red `.18`, amber `.18`, green `.14`) with `14px` corners: a `16px` line icon in that colour, the name in white `600`, the rest in grey.
+- **A ban, timeout or unban** is a line under the message it followed, on its colour's tint (red `.18`, amber `.18`, green `.14`) with `14px` corners, `10px` in from the sides of the chat, where Kick's own cards end: a `16px` line icon in that colour, the name in white `600`, the rest in grey. A second line starts under the first.
 - **A removed message** stays, its words in grey, with a small tag after it, `600 12px`, `8px` corners: "deleted" grey on white `.08`, "banned · mod" red and "timeout 10m · mod" amber, each on its own tint.
-- **Your own ban or timeout** is the same shape on red or amber `.18`, directly above the message box, with a ✕, until it is closed or lifted.
+- **Your own ban or timeout** is the same shape in the same place on red or amber `.18`, directly above the message box, with a ✕, until it is closed or lifted.
 
 ### Rows in Kick's chat settings
 
-A clone of Kick's own row, chevron included, with our icon in green. An optional count sits where Kick puts a value, in green. It opens our menu where Kick's was, and the back arrow returns to Kick's.
+A clone of Kick's own row, chevron included, with our icon in green. An optional count sits where Kick puts a value, in green. It opens our menu as a window in the middle of the stream, and the back arrow returns to Kick's.
 
 ### Emotes
 
@@ -261,7 +262,9 @@ Things fade, they don't fly. Under `@media (prefers-reduced-motion: reduce)` eve
 | `z-index` | Use |
 |---|---|
 | `2147483647` | Menus and the emote preview |
-| `2147483646` | kick-fullscreen-chat's divider and stream info |
+| `2147483646` | kick-fullscreen-chat's divider |
+| `2147483645` | Kick's thread panel over the video |
+| `2147483640` | The stream info |
 | `99999` | The suggestion strip |
 | `300` | Notices: above Kick's control bar (202), below Kick's menus (701) |
 | `202`–`203` | Chips on a VOD card, level with Kick's |
