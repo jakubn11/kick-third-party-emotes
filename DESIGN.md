@@ -177,7 +177,7 @@ Every setting and list: a card of boxes. Shared code: *menu*.
   - *Note:* `12px` grey, under what it explains.
 - **Few pages.** What belongs together is on one page that scrolls; a page of its own is for a list, or for settings few people need.
 - **Strip:** a menu that is one row of steps has no header: as wide as its steps, `14px` corners, `3px` inside, `36px` steps in `600 14px`. The step pointed at has the outline, and what it leads to stands in a small label above it. kick-vod-resume's skip strip: back on the left, forward on the right, the settings last. The press that opened it can slide to a step and let go there. Notices move up above it.
-- **Order:** what applies right now · the choices · saved data with its destructive action · options, debug last.
+- **Order:** what applies right now · the choices · saved data with its destructive action · options. A debug log is switched on in the console, never in a menu. A setting is in one place only.
 - **Empty state:** grey text in place of the list.
 - **Closing:** ✕, Esc, a click outside, leaving the page, entering or leaving fullscreen. Focus stays inside while open, arrow keys move between rows, and it returns to the button.
 - **Kick-changed warning** (the self-check's result): first on the first page, only while a part has stopped working. Amber `.18`, `14px` corners, an amber "!".
