@@ -4,6 +4,14 @@ Brings **BetterTTV**, **7TV** and **FrankerFaceZ** emotes to **Kick.com chat** �
 
 ## Latest changes
 
+**2.25.0** — A new look
+
+- **Changed:** the picker's tab is sorted by provider again: Favourites, Recently used, then 7TV, BetterTTV and FFZ, each in a box with a dot in its colour.
+- **Changed:** the settings are one page, in a window in the middle of the stream, with the providers as buttons in their colours.
+- **Changed:** suggestions, the preview and the right-click menu are cards in the same style.
+- **Fixed:** emotes in the picker no longer stay blank, and an emote picked there goes where your text cursor was.
+- **Fixed:** less work in a busy chat.
+
 **2.24.3** — Shared menu code
 
 - **Changed:** the menu code shared with the sibling scripts is up to date. Nothing looks different here.
