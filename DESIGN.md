@@ -41,7 +41,7 @@ Four uses, and no others:
 | VOD | The progress line, the check before *Watched*, the outline of the skip step pointed at |
 | Chat | The line about an unban, and the badge of one in the history |
 | Emotes | The favourite star, the icons in the right-click menu, the picker tab's face, the plus of **Load more** |
-| Stream info | The icons in front of its numbers |
+| Stream info | The icons in front of its parts |
 | Side chat | The divider while it is pointed at or dragged; the chevron of the open **Show more** |
 
 Text stays white or quiet grey except where the table names it. A bar button that is off is white, as Kick's own are.
@@ -222,7 +222,7 @@ A clone of Kick's own row, chevron included, with our icon in green. An optional
 
 kick-fullscreen-chat's stream info and overlay chat lie on moving video. The viewer sets how dark they are.
 
-- **Stream info:** straight on the picture, over a soft dark gradient from its edge: no box. The `52px` round picture; the title (`700 19px`, two lines at most); under it one line of `14px`: the name in `600`, then the viewers, how long the stream has been live and the channel's rank, each a green `16px` icon and a number or a time. An icon says what the number is, so there are no words beside it. Kick's buttons, when they are on, go in a row under it. The other backdrops (solid: the surface at `.94`, `20px` corners; glass; none) are options with the same layout.
+- **Stream info:** straight on the picture, over a soft dark gradient from its edge: no box. The `52px` round picture; the title (`700 19px`, two lines at most); under it one row of `14px` with `16px` between all its parts and no dots: the name in `600`, then the followers, the category, the language and tags when they are on, the viewers, how long the stream has been live and the channel's rank, each a green `16px` icon and a word, a number or a time. An icon says what the number is, so there are no words beside it. Kick's buttons, when they are on, go in a row under it. The other backdrops (solid: the surface at `.94`, `20px` corners; glass; none) are options with the same layout.
 - **Overlay chat:** a card with `20px` corners, `12px` in from the edges of the picture, as dark as the viewer sets it. Kick's own cards, pop-ups and message box on it stay solid. The divider beside it shows only when it is pointed at.
 - **Don't cover each other.** A notice stays beside a chat docked on the left (`--kfc-video-shift`, `--kfc-control-shift`). Anything new over the video has to look for the others first.
 

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Changed
 - `docs/implementation-notes.md`, the long form of `AGENTS.md`, describes the current code again: what it said about parts that are gone (cards, toasts, the old settings panels and buttons) is out.
+- `DESIGN.md` describes the stream info in Kick Fullscreen Chat 0.38.1: one row with the same gap between all its parts, no dots, and a green icon for each.
 
 ## [2.25.0] - 2026-12-31
 
